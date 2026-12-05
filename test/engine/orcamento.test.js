@@ -86,6 +86,15 @@ test('R-5.3 cada emenda desvia 1 do orçamento do EXE e pontua para o LEG', () =
   assert.equal(e.placar.LEG.emendas, 2);
 });
 
+test('R-5.3 cada emenda tira 1 de legitimidade (custo político visível do fisiologismo)', () => {
+  let e = resolver(partidaEm('F2', 'proposta'), { EXE: { proposta: PROPOSTA } });
+  const antes = e.trilhas.legitimidade;
+  e = resolver(e, { LEG: { opcao: 'emendas', cortes: { saude: 1, educacao: 1 } } });
+  assert.equal(e.trilhas.legitimidade, antes - 2);
+  const sem = resolver(resolver(partidaEm('F2', 'proposta'), { EXE: { proposta: PROPOSTA } }), { LEG: { opcao: 'aprovar' } });
+  assert.equal(sem.trilhas.legitimidade, antes);
+});
+
 test('R-5.3 emendas além do disponível ou maiores que o envelope são recusadas', () => {
   const e = resolver(partidaEm('F2', 'proposta'), { EXE: { proposta: PROPOSTA } });
   assert.throws(() => resolver(e, { LEG: { opcao: 'emendas', cortes: { saude: 3, educacao: 1 } } }), /emendas suficiente/);

@@ -89,7 +89,7 @@ Os recursos se renovam no início de cada ano (F1). Sobras não acumulam, exceto
 
 **R-5.3 Deliberação do Legislativo.** O `LEG` escolhe uma opção:
 1. **Aprovar.**
-2. **Aprovar com emendas:** cada emenda desvia 1 de orçamento para as bases do `LEG` (pontua para o `LEG`, R-10) e reduz o orçamento livre do `EXE`.
+2. **Aprovar com emendas:** cada emenda desvia 1 de orçamento para as bases do `LEG` (pontua para o `LEG`, R-10), reduz o orçamento livre do `EXE` e tira 1 **[cal]** de `legitimidade`: o fisiologismo tem custo político visível.
 3. **Rejeitar:** o `EXE` executa o ano com 70% **[cal]** do orçamento proposto, arredondado para baixo.
 
 **R-5.4 Audiência pública.** Antes da deliberação, a `SOC` pode convocar audiência pública (2 de mobilização). Se o `EXE` remanejar ao menos 1 de orçamento para a área pedida, ganha +1 de `legitimidade`; se ignorar, a `confianca_civica` cai 1.
@@ -200,10 +200,10 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | Papel | Ganha pontos por |
 | --- | --- |
 | `EXE` | Entregas cumpridas; valor real final por área; reeleição |
-| `LEG` | Emendas executadas; julgamentos coerentes; CPI com achado |
+| `LEG` | Emendas executadas (2); julgamentos coerentes (3); CPI com achado (4); perde 1 por julgamento incoerente |
 | `CTL` | Achados; sanções aplicadas; ganho de `transp_fato` no mandato; perde por auditoria sem achado |
 | `SOC` | Demandas atendidas em audiência; denúncias comprovadas; programas coproduzidos |
-| `PAR` | Contratos executados sem sanção |
+| `PAR` | Contratos executados sem sanção (2), mais 1 se o contrato foi ganho com preço baixo |
 
 ---
 
@@ -229,3 +229,5 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | 05/12/2026 | R-2.5 (cenário) | Saúde Fiscal inicial de Porto Esperança passa de 4 para 6 | Balanceamento: com 4, a crise fiscal no ano 1 encerrava a partida em cerca de 2/3 dos sorteios; ver `docs/design-marco2.md`, seção 3 |
 | 05/12/2026 | R-10 (parâmetros) | Referências de normalização passam de 60/30/30/30/16 para 62/29/11/12/10 (EXE/LEG/CTL/SOC/PAR) | Proposta P11: no simulador do Marco 4, CTL, SOC e PAR nunca venciam; referência = percentil 90 dos pontos brutos observados |
 | 05/12/2026 | R-3.4, cartas | Novo campo `incentivo_gaming`: soma ao bônus de gaming da área, exceto perfil santo, até +2. Bônus por desempenho das escolas: 3 entregas e `incentivo_gaming` 1. Equipes de Saúde da Família: 1 vaga em vez de 2 | Proposta P12: cartas dominadas, nunca escolhidas pelos bots; o bônus vira tentação real que encarna "medir sem induzir gaming" |
+| 05/12/2026 | R-5.3, R-10 | Cada emenda tira 1 de `legitimidade`; julgamento coerente passa de 2 para 3 pontos e CPI com achado de 3 para 4 | Proposta P13: no simulador, o `LEG` fiscalizador nunca vencia e o fisiológico vencia 27% só com emendas |
+| 05/12/2026 | R-10 | `PAR` ganha +1 por contrato com preço baixo não sancionado | Proposta P14: o `PAR` quase nunca vencia (0,4%); o risco do preço baixo passa a compensar quando não há sanção |

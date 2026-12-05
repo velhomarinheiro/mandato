@@ -34,9 +34,10 @@ export function pontosBrutos(estado, { reeleito = false } = {}) {
       + pl.SOC.coproducoes * P.SOC.coproducao,
   };
   if (estado.papeis.PAR) {
-    const contratos = estado.programas.filter((p) => p.contratoPAR && !p.sancionado).length;
-    detalhes.PAR = { contratosSemSancao: contratos };
-    brutos.PAR = contratos * P.PAR.contrato_sem_sancao;
+    const limpos = estado.programas.filter((p) => p.contratoPAR && !p.sancionado);
+    const precoBaixo = limpos.filter((p) => p.detalhe?.preco === 'baixo').length;
+    detalhes.PAR = { contratosSemSancao: limpos.length, precoBaixoSemSancao: precoBaixo };
+    brutos.PAR = limpos.length * P.PAR.contrato_sem_sancao + precoBaixo * P.PAR.preco_baixo_sem_sancao;
   }
   return { brutos, detalhes };
 }

@@ -42,6 +42,7 @@ export const PARAMETROS = Object.freeze({
 
   // R-3.4 [cal]
   BONUS_GAMING: Object.freeze({ santo: 0, honesto: 0, gamer_reativo: 1, maniaco_racional: 2 }),
+  LEGITIMIDADE_POR_EMENDA: -1, // R-5.3 (P13): custo político de cada emenda
   BONUS_GAMING_MAX: 2, // R-3.4: teto do bônus, mesmo com incentivo forte de carta
   INCENTIVO_GAMING_MAX: 2,
   REGIMES_COM_GAMING: Object.freeze(['metas_com_punicao', 'ranking_publico']),
@@ -128,10 +129,10 @@ export const PARAMETROS = Object.freeze({
   // R-10: pontos brutos por evento e referência para normalizar a 0..100 [cal]
   PONTOS: Object.freeze({
     EXE: Object.freeze({ entrega: 1, valor_final: 1, reeleicao: 10 }),
-    LEG: Object.freeze({ emenda: 2, julgamento_coerente: 2, julgamento_incoerente: -1, cpi_com_achado: 3 }),
+    LEG: Object.freeze({ emenda: 2, julgamento_coerente: 3, julgamento_incoerente: -1, cpi_com_achado: 4 }), // P13
     CTL: Object.freeze({ achado: 2, sancao: 2, ganho_transp_fato: 1, auditoria_sem_achado: -1 }),
     SOC: Object.freeze({ audiencia_atendida: 2, denuncia_comprovada: 2, coproducao: 2 }),
-    PAR: Object.freeze({ contrato_sem_sancao: 2 }),
+    PAR: Object.freeze({ contrato_sem_sancao: 2, preco_baixo_sem_sancao: 1 }), // P14
   }),
   REFERENCIA_PONTUACAO: Object.freeze({ EXE: 62, LEG: 29, CTL: 11, SOC: 12, PAR: 10 }), // P11: percentil 90 do simulador (marco 4)
 });

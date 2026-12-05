@@ -151,6 +151,7 @@ export function resolverDeliberacao(copia, dados, decisoes) {
     if (n < 1) throw new RangeError('aprovar com emendas exige ao menos 1 emenda');
     gastarRecursoNaCopia(copia, 'LEG', 'emendas', n);
     pontuarNaCopia(copia, 'LEG', 'emendas', n);
+    aplicarDeltaSimplesNaCopia(copia, 'legitimidade', n * PARAMETROS.LEGITIMIDADE_POR_EMENDA); // P13
   } else if (opcao === 'rejeitar') {
     aprovado = cortarProporcional(proposta, PARAMETROS.FRACAO_ORCAMENTO_REJEITADO);
   } else {
