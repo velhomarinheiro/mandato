@@ -12,7 +12,7 @@ export function reconstruirPartida(dados, log) {
     if (ev.dados.fase !== estado.fase || ev.dados.etapa !== estado.etapa) {
       throw new RangeError(`log fora de ordem: esperado ${estado.fase}/${estado.etapa}, veio ${ev.dados.fase}/${ev.dados.etapa}`);
     }
-    estado = resolverEtapa(estado, dados, ev.dados.decisoes).estado;
+    estado = resolverEtapa(estado, dados, ev.dados.decisoes, ev.dados.explicacoes ?? {}).estado;
   }
   return estado;
 }

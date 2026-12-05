@@ -20,8 +20,9 @@ function anoCorrenteVisto(ac, papel) {
 /**
  * Devolve a visão do papel: estado público, recursos próprios e eventos do log
  * permitidos. O árbitro ('ARB') vê tudo. A visão é sempre uma cópia nova.
+ * Com { incluirLog: false } o log fica de fora (os bots não precisam dele).
  */
-export function visaoDoPapel(estado, papel) {
+export function visaoDoPapel(estado, papel, { incluirLog = true } = {}) {
   if (papel === PARAMETROS.PAPEL_ARBITRO) return { papel, ...structuredClone(estado) };
 
   const validos = [...PARAMETROS.PAPEIS_OBRIGATORIOS, ...PARAMETROS.PAPEIS_OPCIONAIS];
@@ -54,6 +55,6 @@ export function visaoDoPapel(estado, papel) {
       .map(({ id, valor }) => ({ id, valor })),
     crisesOcorridas: estado.crisesOcorridas,
     resultado: estado.resultado,
-    log: estado.log.filter((ev) => ev.visivel.includes('todos') || ev.visivel.includes(papel)),
+    log: incluirLog ? estado.log.filter((ev) => ev.visivel.includes('todos') || ev.visivel.includes(papel)) : [],
   });
 }

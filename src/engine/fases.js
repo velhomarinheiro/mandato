@@ -81,9 +81,10 @@ function primeiraEtapa(copia, fase, aPartirDe = 0) {
 /**
  * Resolve a etapa atual com as decisões dos papéis e avança para a próxima
  * (ou para a próxima fase, ou o próximo ano). Papéis sem decisão recebem a opção padrão.
+ * `explicacoes` ({ papel: frase }) registra a justificativa de cada bot (R-11.3).
  * Devolve { estado, eventos } com os eventos novos do log.
  */
-export function resolverEtapa(estado, dados, decisoes = {}) {
+export function resolverEtapa(estado, dados, decisoes = {}, explicacoes = {}) {
   if (estado.status !== 'em_andamento') throw new RangeError('partida não está em andamento');
   const def = definicaoDaEtapa(estado);
   const permitidos = def.papeis(estado, dados);
@@ -92,9 +93,16 @@ export function resolverEtapa(estado, dados, decisoes = {}) {
   }
   const tamanhoAntes = estado.log.length;
 
+  for (const papel of Object.keys(explicacoes)) {
+    if (!permitidos.includes(papel)) throw new RangeError(`${papel} não decide na etapa ${estado.fase}/${estado.etapa}`);
+  }
+
   let copia = structuredClone(estado);
+  for (const [papel, frase] of Object.entries(explicacoes)) {
+    registrarNaCopia(copia, 'explicacao_bot', { papel, etapa: estado.etapa, frase }, [papel]);
+  }
   def.resolver(copia, dados, decisoes);
-  registrarNaCopia(copia, 'etapa_resolvida', { fase: estado.fase, etapa: estado.etapa, decisoes }, ['ARB']);
+  registrarNaCopia(copia, 'etapa_resolvida', { fase: estado.fase, etapa: estado.etapa, decisoes, explicacoes }, ['ARB']);
   copia = verificarDerrotaColetiva(copia);
 
   if (copia.status === 'em_andamento') {
