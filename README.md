@@ -6,13 +6,14 @@ Projeto de Alberto Ferreira Filho (doutorado em Administração Pública, FGV EB
 
 ## Estado atual
 
-Marcos 1 a 3 concluídos: motor de regras completo em `src/engine/` (orçamento, execução, controle, crises, apuração, pontuação, neblina por papel e reconstrução pelo log) e carregamento com validação dos dados em `src/dados/`, com testes. Os próximos marcos estão descritos no `CLAUDE.md`.
+Marcos 1 a 4 concluídos: motor de regras completo em `src/engine/` (orçamento, execução, controle, crises, apuração, pontuação, neblina por papel e reconstrução pelo log), carregamento com validação dos dados em `src/dados/`, bots com dois perfis por papel em `src/bots/` e simulador em `src/simulacao/`, com testes. Os próximos marcos estão descritos no `CLAUDE.md`.
 
 ## Como começar
 
 ```
 npm test               # todos os testes
 npm run validar-dados  # valida os JSON de data/ (aponta campos faltando ou inválidos)
+npm run simular -- --partidas 1000   # partidas entre bots e estatísticas de balanceamento
 ```
 
 Requer Node.js 22 ou superior.
@@ -23,5 +24,6 @@ Requer Node.js 22 ou superior.
 - `docs/regras-v1.md`: livro de regras (fonte da verdade do motor)
 - `docs/design-estado.md`: estrutura do estado da partida e decisões de design
 - `docs/design-marco2.md`: etapas das fases, interpretações do livro e achados de balanceamento
+- `docs/marco4-simulacao.md`: bots, simulador e resultados de balanceamento
 - `docs/primeiro-prompt.md`: prompt para iniciar o Marco 1
 - `data/`: cenário, cartas de programa e catálogo de crises

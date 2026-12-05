@@ -9,7 +9,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "validar-dados": "node tools/validar-dados.js"
+    "validar-dados": "node tools/validar-dados.js",
+    "simular": "node tools/simular.js"
   },
   "license": "UNLICENSED"
 }

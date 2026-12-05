@@ -46,6 +46,7 @@ Se o código e o livro de regras divergirem, pare e pergunte ao autor qual deve 
 src/engine/      motor de regras puro (estado, fases, regras, rng, parâmetros)
 src/dados/       leitura (Node) e validação dos JSON de data/
 src/bots/        bots por papel e perfil
+src/simulacao/   simulador de partidas entre bots (estatísticas)
 src/server/      Express + Socket.IO, salas, persistência do log
 public/          cliente web
 data/            cenário, cartas e crises em JSON
