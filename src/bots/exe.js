@@ -1,7 +1,7 @@
 // Bot do Executivo (R-11). Perfis:
 // - resultadista: corre atrás de entregas e indicadores; aceita riscos (ranking, emergencial, favorecimento).
 // - prudente: responsabilidade fiscal e transparência; metas internas, publicação acessível, declaração honesta.
-import { NOME_AREA, NOME_ENVELOPE, nomeCarta, nomeCrise, listar, ordenarPor, areaMaisFraca, dividirEntreAreas, escolherRespostaDeCrise } from './comum.js';
+import { NOME_AREA, NOME_ENVELOPE, nomeCarta, nomeCrise, listar, ordenarPor, areaMaisFraca, rngDaVisao, escolherEntreOsMelhores, dividirEntreAreas, escolherRespostaDeCrise } from './comum.js';
 
 export const PERFIS_EXE = ['resultadista', 'prudente'];
 
@@ -42,12 +42,15 @@ function audiencia(visao, menu, perfil) {
 }
 
 const INTEGRIDADE = 'transversal-programa-integridade';
+const FAIXA_DE_ESCOLHA = 1.5; // pontos de diferença em que o bot considera duas cartas equivalentes
 
 function pontuarCarta(carta, perfil, jaTemIntegridade) {
-  if (perfil === 'resultadista') return carta.entregas * 2 + carta.efeitoValor * 1.5 + (carta.tipo === 'contrato' ? 1 : 0);
+  // Resultadista: entregas e indicadores; incentivo forte parece ótimo sob ranking (e induz gaming).
+  if (perfil === 'resultadista') return carta.entregas * 2 + carta.efeitoValor * 1.5 + (carta.tipo === 'contrato' ? 1 : 0) + carta.incentivoGaming * 1.5;
   // Prudente: valor e entregas com pouco risco; o programa de integridade vem primeiro, uma vez no mandato.
   if (carta.id === INTEGRIDADE) return jaTemIntegridade ? -Infinity : 10;
-  return carta.efeitoValor * 2 + carta.entregas - carta.risco + (carta.exigeSoc ? 1 : 0) + (carta.area === null ? 0.5 : 0);
+  return carta.efeitoValor * 2 + carta.entregas - carta.risco * 1.5 + (carta.exigeSoc ? 1 : 0) + (carta.area === null ? 0.5 : 0)
+    + (carta.efeitosExtras.transp_fato ?? 0) * 1.5 - carta.incentivoGaming * 2;
 }
 
 function execucao(visao, menu, dados, perfil) {
@@ -56,19 +59,21 @@ function execucao(visao, menu, dados, perfil) {
   let acoes = menu.limiteAcoes;
   const programas = [];
   const jaTemIntegridade = visao.programas.some((p) => p.carta === INTEGRIDADE);
-  const candidatas = ordenarPor(
-    menu.cartas.filter((c) => !(c.id === INTEGRIDADE && jaTemIntegridade)),
-    (c) => pontuarCarta(c, perfil, jaTemIntegridade),
-  );
-  let integridadeNesteAno = false;
-  for (const c of candidatas) {
-    if (acoes < 1 || c.vagas > vagas) continue;
-    if (c.id === INTEGRIDADE && integridadeNesteAno) continue;
-    const fonte = ordenarPor(c.fontes.filter((f) => saldo[f] >= c.custo), (f) => saldo[f])[0];
-    if (!fonte) continue;
+  const pontuar = (c) => pontuarCarta(c, perfil, jaTemIntegridade);
+  let restantes = menu.cartas.filter((c) => !(c.id === INTEGRIDADE && jaTemIntegridade));
+  let rng = rngDaVisao(visao, 'execucao');
+  const fonteDe = (c) => ordenarPor(c.fontes.filter((f) => saldo[f] >= c.custo), (f) => saldo[f])[0];
+  while (acoes >= 1) {
+    const viaveis = restantes.filter((c) => c.vagas <= vagas && fonteDe(c));
+    if (!viaveis.length) break;
+    // Cartas quase tão boas quanto a melhor disputam a vaga: o bot varia sem perder o perfil.
+    const escolha = escolherEntreOsMelhores(rng, viaveis, pontuar, FAIXA_DE_ESCOLHA);
+    rng = escolha.rng;
+    const c = escolha.item;
+    restantes = restantes.filter((x) => x.id !== c.id);
+    const fonte = fonteDe(c);
     saldo[fonte] -= c.custo;
     vagas -= c.vagas;
-    if (c.id === INTEGRIDADE) integridadeNesteAno = true;
     acoes -= 1;
     let publicacao = 'basica';
     if (perfil === 'prudente' && saldo.transparencia >= menu.custoPublicacaoAcessivel) {

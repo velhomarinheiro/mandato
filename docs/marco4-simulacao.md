@@ -21,45 +21,52 @@
 
 - **Simulador (`src/simulacao/simulador.js`) e CLI (`tools/simular.js`).** `npm run simular -- --partidas 1000` joga as partidas em rodízio pelas 32 combinações de perfis (16 com `--sem-par`) e imprime o relatório em Markdown. Opções: `--semente`, `--sem-par`, `--perfis EXE=prudente,LEG=fisiologico,...`, `--json`, `--pasta`, `--cenario`.
 
-## 2. Resultado de referência (`npm run simular -- --partidas 1000`, semente "sim", com PAR)
+## 2. Resultado antes das mudanças (`npm run simular -- --partidas 1000`, semente "sim", com PAR)
 
 | Indicador | Valor |
 | --- | ---: |
 | Mandato concluído | 90,8% |
-| Derrota coletiva | 9,2% (legitimidade 6,0%; fiscal 3,2%; 5,2% no ano 4) |
-| Reeleição (sobre concluídos) | 63,5% |
+| Derrota coletiva | 9,2% |
 | Vitória coletiva possível (sobre concluídos) | 43,2% |
-| Sem vitória por desequilíbrio (R-9.5) | 43,4% dos concluídos |
-| Sem vitória por transparência de fato < 3 | 26,4% dos concluídos |
+| Vitórias EXE / LEG / CTL / SOC / PAR | 23,1% / 16,2% / 0% / 0% / 0% |
+| Cartas nunca escolhidas | equipes de Saúde da Família, bônus por desempenho, ônibus em tempo real |
 
-| Papel | Vitórias | Pontuação média | Pontos brutos: média / p90 |
-| --- | ---: | ---: | ---: |
-| EXE | 23,1% | 76 | 47 / 62 |
-| LEG | 16,2% | 53 | 17 / 29 |
-| CTL | 0% | 20 | 6 / 11 |
-| SOC | 0% | 24 | 8 / 12 |
-| PAR | 0% | 25 | 4 / 10 |
+## 3. Mudanças aprovadas pelo autor (P11 e P12) e ajustes nos bots
 
-Cartas: 6,4 programas por partida. Três cartas nunca são escolhidas: Ampliação das equipes de Saúde da Família, Bônus por desempenho das escolas e Informação de ônibus em tempo real. Crises: a crise fiscal é a mais frequente (17%); todas as dez ocorrem.
+- **P11 (R-10):** referências de normalização passam a 62/29/11/12/10 (EXE/LEG/CTL/SOC/PAR), o percentil 90 dos pontos brutos observados.
+- **P12 (R-3.4 e cartas):** novo campo de carta `incentivo_gaming`, que soma ao bônus de gaming da área (exceto perfil santo, teto +2). Bônus por desempenho: 3 entregas e `incentivo_gaming` 1. Equipes de Saúde da Família: 1 vaga.
+  - O ônibus em tempo real já dava +1 de transparência de fato; a proposta de dar-lhe esse efeito partia de um diagnóstico errado. A carta não foi alterada: quem a ignorava era o bot, que não pesava `efeitos_extras`.
+- **Bots:** o menu da execução passou a informar `efeitosExtras` e `incentivoGaming`.
+  - O EXE prudente valoriza transparência de fato e evita incentivo forte; o resultadista é atraído por ele.
+  - Entre cartas a até 1,5 ponto da melhor, o EXE sorteia uma com um gerador semeado só pela visão do papel (`rngDaVisao`). Sem isso, o desempate pela ordem do catálogo decidia sozinho quais cartas existiam no jogo.
 
-A calibração fiscal do Marco 2 se confirma com bots: 9% de derrota coletiva, contra 12% com o roteiro.
+## 4. Resultado depois das mudanças (mesma configuração)
 
-## 3. Achados e propostas para o autor (não aplicadas)
+| Indicador | Valor |
+| --- | ---: |
+| Mandato concluído | 90,2% |
+| Derrota coletiva | 9,8% (legitimidade 7,1%; fiscal 2,7%; 6,3% no ano 4) |
+| Reeleição (sobre concluídos) | 58,4% |
+| Vitória coletiva possível (sobre concluídos) | 51,1% |
+| Sem vitória por desequilíbrio (R-9.5) | 42,0% dos concluídos |
+| Sem vitória por transparência de fato < 3 | 16,7% dos concluídos |
 
-**A1. Só EXE e LEG vencem.** As referências de normalização (R-10, `REFERENCIA_PONTUACAO` = 60/30/30/30/16) são altas demais para CTL, SOC e PAR: a pontuação bruta desses papéis raramente passa de um terço da referência. O LEG fisiológico vence em 32% das partidas só com emendas.
-- *Proposta P11:* referência no percentil 90 observado: EXE 62, LEG 29, CTL 11, SOC 12, PAR 10. Teste fora do repositório, nas 392 partidas com vitória possível: EXE 71, LEG 108, CTL 104, SOC 130, PAR 12 (empates contam para todos). As vitórias ficam distribuídas, e o PAR continua raro.
-- *Alternativa:* subir os pontos por ação de CTL e SOC em vez de mexer nas referências.
+| Papel | Vitórias | Pontuação média | Melhor perfil |
+| --- | ---: | ---: | --- |
+| EXE | 11,7% | 74 | resultadista 15,8% (prudente 7,6%) |
+| LEG | 13,5% | 55 | fisiológico 27,0% (fiscalizador 0%) |
+| CTL | 10,8% | 54 | rigoroso 15,2% (orientador 6,4%) |
+| SOC | 11,8% | 54 | colaborativa 15,5% (combativa 8,1%) |
+| PAR | 0,4% | 22 | confiável 0,8% (oportunista 0%) |
 
-**A2. O resultadista pontua mais e vence menos.** O EXE resultadista faz 91 pontos em média, contra 61 do prudente, mas vence em 11% das partidas, contra 35%. A diferença vem do desequilíbrio e da transparência de fato baixa que ele provoca, que impedem a vitória coletiva (R-9.5). É a tensão "medir sem induzir gaming" funcionando. Não há proposta: o achado serve de exemplo para o debriefing.
+Todas as onze cartas são jogadas. A mais frequente é o plano de contingência, com 1,22 por partida; a menos frequente são as equipes de Saúde da Família, com 0,10. Todas as dez crises ocorrem; a crise fiscal é a mais comum (16,5%).
 
-**A3. Cartas dominadas.**
-- Equipes de Saúde da Família custa 3 de orçamento e 2 vagas para 2 entregas; o contrato com OS dá 3 entregas com 1 vaga.
-- Bônus por desempenho e ônibus em tempo real perdem para o reforço escolar e o orçamento participativo, que custam o mesmo e entregam igual ou mais.
-- *Proposta P12:* reduzir para 1 vaga o custo das equipes de Saúde da Família, ou dar-lhes +1 de capacidade. Dar ao bônus por desempenho 3 entregas, mais risco de gaming sob ranking, para que vire uma tentação real. Dar ao ônibus em tempo real +1 de transparência de fato.
+## 5. Achados pendentes (novas propostas, não aplicadas)
 
-**A4. Ainda inalcançáveis.** A sobrecarga de publicação (R-6.3, mais de 4 publicações) continua sem ocorrer; os bots executam no máximo 3 programas por ano.
+**A5. O LEG fiscalizador nunca vence; o fisiológico vence 27%.** As emendas valem 2 pontos cada e são garantidas; os pontos do fiscalizador dependem de achados alheios (CPI com achado, julgamento coerente). A tensão "controlar sem paralisar" pede que o fiscalizador também tenha chance. *Proposta P13:* julgamento coerente passa a valer 3 e CPI com achado 4; ou a emenda cobra 1 de legitimidade do LEG por ano (custo político visível).
 
-## 4. Pendências
+**A6. O PAR quase nunca vence (0,4%).** Contrato sem sanção vale 2. Com no máximo 1 ou 2 contratos por ano, a referência de 10 limita a pontuação ao teto de 100 só em mandatos com 5 contratos limpos. *Proposta P14:* baixar a referência do PAR para 8, ou pontuar +1 por contrato executado com preço baixo e não sancionado (o risco do oportunista passa a compensar).
 
-- Decidir P11 e P12; aprovados, registrar na seção 12 do livro e rodar de novo o simulador.
-- Os bots são heurísticas simples. Se a calibração depender deles, vale acrescentar um terceiro perfil "aleatório legal" para medir a robustez (fica para depois do balanceamento).
+**A7. O resultadista vence o dobro do prudente.** Com a nova referência, os 87 pontos médios do resultadista superam com folga os 60 do prudente, quando há vitória possível. Mesmo assim, ele derruba a vitória coletiva com mais frequência. Pode ser uma boa discussão para o debriefing ("o gestor que maquia vence quando ninguém olha"), ou sinal de que a declaração a maior precisa custar mais. Sem proposta por ora.
+
+**A8. A sobrecarga de publicação (R-6.3, mais de 4 publicações) continua inalcançável:** os bots executam no máximo 3 programas por ano.

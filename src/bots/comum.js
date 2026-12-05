@@ -1,5 +1,7 @@
+import { criarRng, inteiro } from '../engine/rng.js';
 // Utilidades dos bots. Bots são funções puras e determinísticas:
-// (visao, menu, dados, perfil) → { decisao, explicacao }. Não sorteiam nada.
+// (visao, menu, dados, perfil) → { decisao, explicacao }. Quando variam, usam um gerador
+// semeado só pela visão do papel (rngDaVisao), nunca Math.random nem estado oculto.
 
 export const NOME_AREA = { saude: 'saúde', educacao: 'educação', mobilidade: 'mobilidade' };
 export const NOME_ENVELOPE = { ...NOME_AREA, transparencia: 'transparência', medicao: 'medição', reserva: 'reserva fiscal' };
@@ -46,4 +48,22 @@ export function dividirEntreAreas(total, prioridade) {
   const divisao = Object.fromEntries(prioridade.map((a) => [a, Math.floor(total / prioridade.length)]));
   for (let i = 0; i < total % prioridade.length; i++) divisao[prioridade[i]] += 1;
   return divisao;
+}
+
+/**
+ * Gerador determinístico derivado só do que o papel vê (R-11.4): mesma visão, mesma escolha.
+ * Dá variedade aos bots sem Math.random e sem ler estado oculto.
+ */
+export function rngDaVisao(visao, rotulo) {
+  const base = { rotulo, papel: visao.papel, ano: visao.ano, fase: visao.fase, etapa: visao.etapa, indicadores: visao.indicadores, trilhas: visao.trilhas, programas: visao.programas.map((p) => p.id) };
+  return criarRng(JSON.stringify(base));
+}
+
+/** Sorteia um item entre os que ficam a até `faixa` pontos do melhor. Devolve { item, rng }. */
+export function escolherEntreOsMelhores(rng, itens, pontuar, faixa) {
+  const pontos = itens.map(pontuar);
+  const melhor = Math.max(...pontos);
+  const finalistas = itens.filter((_, i) => pontos[i] >= melhor - faixa);
+  const r = inteiro(rng, 0, finalistas.length - 1);
+  return { item: finalistas[r.valor], rng: r.rng };
 }
