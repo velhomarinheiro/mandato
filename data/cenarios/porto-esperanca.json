@@ -1,0 +1,32 @@
+{
+  "id": "porto-esperanca",
+  "nome": "Porto Esperança",
+  "descricao": "Município fictício de cerca de 600 mil habitantes. A gestão começa com caixa apertado, transparência baixa e legitimidade mediana.",
+  "anos": 4,
+  "areas": ["saude", "educacao", "mobilidade"],
+  "trilhas_iniciais": {
+    "valor": { "saude": 4, "educacao": 4, "mobilidade": 3 },
+    "legitimidade": 5,
+    "capacidade": 5,
+    "fiscal": 4,
+    "transp_direito": 3,
+    "transp_fato": 2,
+    "risco_integridade": 3
+  },
+  "confianca_civica_inicial": 5,
+  "perfis_unidade_chances": {
+    "santo": 0.2,
+    "honesto": 0.4,
+    "gamer_reativo": 0.3,
+    "maniaco_racional": 0.1
+  },
+  "passivos_ocultos": { "quantidade": 2, "valor_min": 1, "valor_max": 3 },
+  "recursos_anuais": {
+    "EXE": { "orcamento_base": 10, "orcamento_minimo": 4, "capital_politico": 3 },
+    "LEG": { "emendas": 3, "cpi_por_mandato": 1 },
+    "CTL": { "fichas_auditoria": 3 },
+    "SOC": { "mobilizacao_base": 3 },
+    "PAR": { "propostas": 2 }
+  },
+  "fonte": "Parâmetros iniciais de calibragem, a ajustar no simulador (docs/regras-v1.md, R-2.5)."
+}

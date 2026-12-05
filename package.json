@@ -1,0 +1,14 @@
+{
+  "name": "mandato",
+  "version": "0.1.0",
+  "description": "MANDATO: jogo educativo multiusuário de governança pública",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "UNLICENSED"
+}
