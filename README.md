@@ -6,7 +6,7 @@ Projeto de Alberto Ferreira Filho (doutorado em Administração Pública, FGV EB
 
 ## Estado atual
 
-Marcos 1 a 5 concluídos: motor de regras completo em `src/engine/` (orçamento, execução, controle, crises, apuração, pontuação, neblina por papel e reconstrução pelo log), carregamento com validação dos dados em `src/dados/`, bots com dois perfis por papel em `src/bots/`, simulador em `src/simulacao/` e servidor de salas (Express + Socket.IO, log de eventos no Postgres) em `src/server/`, com testes. Os próximos marcos estão descritos no `CLAUDE.md`.
+Marcos 1 a 6 concluídos: motor de regras completo em `src/engine/` (orçamento, execução, controle, crises, apuração, pontuação, neblina por papel e reconstrução pelo log), carregamento com validação dos dados em `src/dados/`, bots com dois perfis por papel em `src/bots/`, simulador em `src/simulacao/` e servidor de salas (Express + Socket.IO, log de eventos no Postgres) em `src/server/` e interface web acessível em `public/` (tabuleiro, mão de cartas, painel do professor e Relatório de Mandato), com testes. Os próximos marcos estão descritos no `CLAUDE.md`.
 
 ## Como começar
 
@@ -27,5 +27,6 @@ Requer Node.js 22 ou superior.
 - `docs/design-marco2.md`: etapas das fases, interpretações do livro e achados de balanceamento
 - `docs/marco4-simulacao.md`: bots, simulador e resultados de balanceamento
 - `docs/marco5-servidor.md`: servidor de salas, API, eventos e persistência
+- `docs/marco6-interface.md`: telas, formulários, acessibilidade e testes da interface
 - `docs/primeiro-prompt.md`: prompt para iniciar o Marco 1
 - `data/`: cenário, cartas de programa e catálogo de crises
