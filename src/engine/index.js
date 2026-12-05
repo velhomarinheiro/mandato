@@ -7,3 +7,4 @@ export { verificarDerrotaColetiva, encerrarMandato, avaliarCondicaoColetiva } fr
 export { calcularPontuacao } from './pontuacao.js';
 export { PARAMETROS } from './parametros.js';
 export { acoesLegais } from './acoes.js';
+export { relatorioDeMandato } from './relatorio.js';

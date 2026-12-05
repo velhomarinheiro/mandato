@@ -33,7 +33,8 @@ export function criarApp({ servico, registrarErro = (err) => console.error(err) 
   };
 
   app.get('/saude', (req, res) => res.json({ ok: true }));
-  app.post('/api/salas', rota(async (req) => servico.criarSala({ papeis: req.body?.papeis, semente: req.body?.semente })));
+  app.post('/api/salas', rota(async (req) => servico.criarSala({ papeis: req.body?.papeis, semente: req.body?.semente, professorArbitra: req.body?.professorArbitra })));
+  app.get('/api/catalogo', rota(async () => servico.catalogo()));
   app.get('/api/salas/:codigo', rota((req) => servico.resumo(req.params.codigo)));
   app.post('/api/salas/:codigo/entrar', rota((req) => servico.entrar(req.params.codigo, req.body?.papel)));
   app.get('/api/salas/:codigo/visao', rota((req) => servico.pacote(req.params.codigo, tokenDoCabecalho(req))));

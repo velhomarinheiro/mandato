@@ -99,3 +99,48 @@ test('Marco 5: comandos simultâneos na mesma sala são processados em fila', as
   const sala = await servico.salaInterna(codigo);
   assert.notEqual(sala.estado.etapa, 'proposta');
 });
+
+test('R-8.2 professor árbitro: o sorteio espera o professor, que pode vetar a crise', async () => {
+  const servico = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS });
+  const { codigo, tokenProfessor } = await servico.criarSala({ papeis: {}, semente: 'veto', professorArbitra: true });
+  // Todos os papéis são bots: a partida corre sozinha até o sorteio da crise do ano 1.
+  const p = await servico.pacote(codigo, tokenProfessor);
+  assert.equal(p.sala.etapa, 'sorteio');
+  assert.deepEqual(p.sala.aguardando, ['ARB']);
+  assert.ok(p.menu.substitutas.length > 0);
+  const escolhida = p.menu.substitutas[0];
+  await servico.decidir(codigo, tokenProfessor, { substituta: escolhida });
+  const sala = await servico.salaInterna(codigo);
+  assert.ok(sala.estado.log.some((e) => e.tipo === 'crise_vetada' && e.dados.escolhida === escolhida));
+  assert.ok(sala.estado.crisesOcorridas.includes(escolhida));
+});
+
+test('R-8.2 sem a opção de árbitro, o professor não decide e o sorteio não espera', async () => {
+  const servico = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS });
+  const { codigo, tokenProfessor } = await servico.criarSala({ papeis: {}, semente: 'sem-veto' });
+  const p = await servico.pacote(codigo, tokenProfessor);
+  assert.notEqual(p.sala.status, 'em_andamento'); // só bots: a partida inteira já correu
+  assert.equal(p.menu, null);
+  await assert.rejects(servico.decidir(codigo, tokenProfessor, {}), /não decide/);
+});
+
+test('R-9.4 ao fim, jogadores e professor recebem o Relatório de Mandato; antes, não', async () => {
+  const servico = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS });
+  const { codigo, tokenProfessor } = await servico.criarSala({ papeis: { EXE: { controle: 'humano' } }, semente: 'relatorio' });
+  const { token } = await servico.entrar(codigo, 'EXE');
+  assert.equal((await servico.pacote(codigo, token)).relatorio, null);
+  const final = await jogarComoHumano(servico, codigo, token);
+  assert.ok(final.relatorio.perfisDasUnidades);
+  const prof = await servico.pacote(codigo, tokenProfessor);
+  assert.ok(prof.relatorio.evolucao.length >= 1);
+  assert.ok(prof.historico.length >= 1);
+});
+
+test('catálogo público: cartas e crises sem segredos de partida', () => {
+  const servico = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS });
+  const c = servico.catalogo();
+  assert.equal(c.cartas.length, DADOS.cartas.length);
+  assert.equal(c.crises.length, DADOS.crises.length);
+  assert.equal(c.cenario.anos, 4);
+  assert.equal(c.crises[0].peso_base, undefined); // pesos do sorteio não interessam ao jogador
+});

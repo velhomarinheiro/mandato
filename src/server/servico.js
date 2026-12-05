@@ -63,11 +63,11 @@ export function criarServico({ repositorio, dados, gerar = {} }) {
 
   return {
     /** Cria a sala; devolve o código e a credencial do professor. Etapas só de bots já avançam. */
-    async criarSala({ papeis, semente } = {}) {
+    async criarSala({ papeis, semente, professorArbitra = false } = {}) {
       const tokenProfessor = novoToken();
       for (let i = 0; i < TENTATIVAS_DE_CODIGO; i++) {
         const codigo = novoCodigo();
-        const ev = eventoDeCriacao({ codigo, semente: semente ?? novaSemente(), papeis, cenarioId: dados.cenario.id, tokenProfessorHash: hashToken(tokenProfessor) });
+        const ev = eventoDeCriacao({ codigo, semente: semente ?? novaSemente(), papeis, cenarioId: dados.cenario.id, tokenProfessorHash: hashToken(tokenProfessor), professorArbitra });
         if (!(await repositorio.criarSala(codigo, ev))) continue;
         let sala = aplicarEvento({ codigo: null, config: null, estado: null, jogadores: {}, professor: null, intencoes: {}, seq: 0 }, ev, dados);
         cache.set(codigo, sala);
@@ -75,6 +75,20 @@ export function criarServico({ repositorio, dados, gerar = {} }) {
         return { codigo, tokenProfessor };
       }
       throw new Error('não foi possível gerar um código de sala livre');
+    },
+
+    /** Componentes públicos do jogo (cartas, crises, áreas): o que estaria impresso na caixa. */
+    catalogo() {
+      const c = dados.cenario;
+      return {
+        cenario: { id: c.id, nome: c.nome, anos: c.anos, areas: c.areas },
+        cartas: dados.cartas.map(({ id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, exige_soc, efeitos_extras, incentivo_gaming, prevencao, na_vida_real }) => ({
+          id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, exige_soc, efeitos_extras, incentivo_gaming: incentivo_gaming ?? 0, prevencao: prevencao ?? null, na_vida_real,
+        })),
+        crises: dados.crises.map(({ id, nome, papel_atingido, respostas, resposta_padrao }) => ({
+          id, nome, papel_atingido, resposta_padrao, respostas: respostas.map(({ id: rid, texto, efeito }) => ({ id: rid, texto, efeito })),
+        })),
+      };
     },
 
     async resumo(codigo) {
@@ -94,11 +108,13 @@ export function criarServico({ repositorio, dados, gerar = {} }) {
 
     async decidir(codigo, token, decisao) {
       const { sala: sala0, papel } = await exigirPapel(codigo, token);
-      if (papel === 'professor') throw new ErroDeSala('o professor não decide pelos papéis', 'conflito');
+      // O professor só decide como árbitro (veto de crise, R-8.2), e só se a sala foi criada assim.
+      if (papel === 'professor' && !sala0.config.professorArbitra) throw new ErroDeSala('o professor não decide pelos papéis', 'conflito');
+      const papelDecisor = papel === 'professor' ? 'ARB' : papel;
       return emFila(sala0.codigo, async () => {
         const sala = await obterSala(sala0.codigo);
-        const nova = await gravar(sala, comandoDecidir(sala, papel, decisao, dados));
-        return pacoteDoJogador(nova, papel, dados);
+        const nova = await gravar(sala, comandoDecidir(sala, papelDecisor, decisao, dados));
+        return papel === 'professor' ? pacoteDoProfessor(nova, dados) : pacoteDoJogador(nova, papel, dados);
       });
     },
 

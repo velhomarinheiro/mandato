@@ -7,6 +7,7 @@ import { visaoDoPapel } from '../engine/visao.js';
 import { acoesLegais } from '../engine/acoes.js';
 import { PARAMETROS } from '../engine/parametros.js';
 import { decidirBot, PERFIS } from '../bots/index.js';
+import { relatorioDeMandato } from '../engine/relatorio.js';
 
 const PAPEIS_VALIDOS = [...PARAMETROS.PAPEIS_OBRIGATORIOS, ...PARAMETROS.PAPEIS_OPCIONAIS];
 const LIMITE_ETAPAS_AUTOMATICAS = 500;
@@ -53,7 +54,7 @@ export function aplicarEvento(sala, evento, dados) {
   switch (evento.tipo) {
     case 'sala_criada':
       s.codigo = d.codigo;
-      s.config = { semente: d.semente, papeis: d.papeis, cenarioId: d.cenarioId };
+      s.config = { semente: d.semente, papeis: d.papeis, cenarioId: d.cenarioId, professorArbitra: Boolean(d.professorArbitra) };
       s.professor = { tokenHash: d.tokenProfessorHash };
       s.estado = criarPartida(dados.cenario, d.semente, d.papeis);
       break;
@@ -79,8 +80,8 @@ export function reconstruirSala(eventos, dados) {
 }
 
 /** Evento de criação: semente, papéis e hash da credencial do professor. */
-export function eventoDeCriacao({ codigo, semente, papeis, cenarioId, tokenProfessorHash }) {
-  return { tipo: 'sala_criada', dados: { codigo, semente, papeis: normalizarConfigPapeis(papeis), cenarioId, tokenProfessorHash } };
+export function eventoDeCriacao({ codigo, semente, papeis, cenarioId, tokenProfessorHash, professorArbitra = false }) {
+  return { tipo: 'sala_criada', dados: { codigo, semente, papeis: normalizarConfigPapeis(papeis), cenarioId, tokenProfessorHash, professorArbitra: Boolean(professorArbitra) } };
 }
 
 const ehHumano = (sala, papel) => sala.config.papeis[papel]?.controle === 'humano';
@@ -93,7 +94,23 @@ export function papeisAguardados(sala, dados) {
 function humanosDaEtapa(sala, dados) {
   const etapa = etapaAtual(sala.estado, dados);
   if (!etapa) return [];
-  return etapa.papeis.filter((p) => ehHumano(sala, p) && acoesLegais(visaoDoPapel(sala.estado, p, { incluirLog: false }), dados));
+  return etapa.papeis.filter((p) => (p === PARAMETROS.PAPEL_ARBITRO
+    ? sala.config.professorArbitra && Boolean(menuDoArbitro(sala, dados))
+    : ehHumano(sala, p) && acoesLegais(visaoDoPapel(sala.estado, p, { incluirLog: false }), dados)));
+}
+
+/** R-8.2: menu do árbitro humano (professor) no sorteio da crise: manter a sorteada ou vetá-la por outra. */
+export function menuDoArbitro(sala, dados) {
+  const e = sala.estado;
+  if (e.status !== 'em_andamento' || e.etapa !== 'sorteio' || !e.anoCorrente.crise) return null;
+  const sorteada = e.anoCorrente.crise.id;
+  return {
+    etapa: 'sorteio',
+    fase: e.fase,
+    papel: PARAMETROS.PAPEL_ARBITRO,
+    sorteada,
+    substitutas: dados.crises.map((c) => c.id).filter((id) => id !== sorteada && !e.crisesOcorridas.includes(id)),
+  };
 }
 
 /** Decisões dos bots na etapa atual (só papéis de bot com menu). */
@@ -195,6 +212,7 @@ export function pacoteDoJogador(sala, papel, dados) {
     visao,
     menu: humanosDaEtapa(sala, dados).includes(papel) ? acoesLegais(visao, dados) : null,
     minhaDecisao: sala.intencoes[papel] ?? null,
+    relatorio: sala.estado.status === 'em_andamento' ? null : relatorioDeMandato(sala.estado),
   };
 }
 
@@ -208,5 +226,15 @@ export function pacoteDoProfessor(sala, dados) {
     trilhas,
     indicadores: e.indicadores,
     resultado: e.status === 'em_andamento' ? null : e.resultado,
+    professorArbitra: sala.config.professorArbitra,
+    menu: humanosDaEtapa(sala, dados).includes(PARAMETROS.PAPEL_ARBITRO) ? menuDoArbitro(sala, dados) : null,
+    minhaDecisao: sala.intencoes[PARAMETROS.PAPEL_ARBITRO] ?? null,
+    historico: historicoPublico(e),
+    relatorio: e.status === 'em_andamento' ? null : relatorioDeMandato(e),
   };
+}
+
+/** Trilhas públicas e indicadores de cada ano já apurado (para o painel do professor). */
+function historicoPublico(estado) {
+  return estado.log.filter((ev) => ev.tipo === 'relatorio_anual').map((ev, i) => ({ ano: i + 1, trilhas: ev.dados.trilhas, indicadores: ev.dados.indicadores }));
 }
