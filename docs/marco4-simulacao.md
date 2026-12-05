@@ -106,3 +106,21 @@ Percentis 90 atuais: EXE 59, LEG 18, CTL 12, SOC 12, PAR 10.
 | P15 (59/18/12/12/10) | 62 | 203 (fisiológico 130, fiscalizador 73) | 76 | 205 | 14 |
 
 Os empates no teto de 100 são frequentes no `LEG` e na `SOC`. Se a ideia é um vencedor único, uma alternativa é normalizar sem teto, ou desempatar pela pontuação bruta relativa. O `PAR` segue raro (1,4%), mas agora o oportunista vence mais que o confiável, como P14 pretendia.
+
+## 8. P15 aprovada: estado final do balanceamento do Marco 4
+
+Referências de normalização: 59/18/12/12/10 (EXE/LEG/CTL/SOC/PAR). O relatório completo de `npm run simular -- --partidas 1000` (semente "sim") está em `docs/simulacao-referencia.md`.
+
+| Indicador | Valor |
+| --- | ---: |
+| Mandato concluído | 93,0% |
+| Derrota coletiva | 7,0% |
+| Vitória coletiva possível (sobre concluídos) | 48,4% |
+| Vitórias EXE / LEG / CTL / SOC / PAR | 6,2% / 20,3% / 7,6% / 20,5% / 1,4% |
+| LEG fiscalizador / fisiológico | 14,6% / 26,0% |
+
+Pontos em aberto, para quando houver dados de turmas reais:
+- empates no teto de 100;
+- Parceiros raros como vencedores;
+- Executivo prudente vencendo pouco (3%);
+- sobrecarga de publicação inalcançável.
