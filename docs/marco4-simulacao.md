@@ -70,3 +70,39 @@ Todas as onze cartas são jogadas. A mais frequente é o plano de contingência,
 **A7. O resultadista vence o dobro do prudente.** Com a nova referência, os 87 pontos médios do resultadista superam com folga os 60 do prudente, quando há vitória possível. Mesmo assim, ele derruba a vitória coletiva com mais frequência. Pode ser uma boa discussão para o debriefing ("o gestor que maquia vence quando ninguém olha"), ou sinal de que a declaração a maior precisa custar mais. Sem proposta por ora.
 
 **A8. A sobrecarga de publicação (R-6.3, mais de 4 publicações) continua inalcançável:** os bots executam no máximo 3 programas por ano.
+
+## 6. P13 e P14 aprovadas (combinação das alternativas)
+
+- **P13 (R-5.3, R-10):** cada emenda tira 1 de `legitimidade`; julgamento coerente vale 3 e CPI com achado, 4.
+- **P14 (R-10):** o `PAR` ganha +1 por contrato com preço baixo não sancionado.
+
+**Primeira medição:** 58% de derrota coletiva, 56% delas por legitimidade zerada, a maioria no ano 2. O bot fisiológico gastava as 3 emendas por ano até derrubar o governo.
+
+**Ajustes nos bots (sem mudança de regra):**
+- O fisiológico só faz emendas enquanto a legitimidade fica em 4 ou mais. Ele depende do governo que sustenta.
+- O fiscalizador rejeitava as contas diante de qualquer achado. Pela R-9.2, isso é incoerente quando o achado não foi sancionado (perde 1 ponto e tira 1 de legitimidade). Agora rejeita só com achado sancionado.
+
+**Resultado (1000 partidas, semente "sim"):**
+
+| Indicador | Valor |
+| --- | ---: |
+| Mandato concluído | 93,0% |
+| Derrota coletiva | 7,0% (legitimidade 4,5%; fiscal 2,5%) |
+| Reeleição (sobre concluídos) | 33,9% |
+| Vitória coletiva possível (sobre concluídos) | 48,4% |
+| Vitórias EXE / LEG / CTL / SOC / PAR | 8,6% / 0,7% / 9,2% / 28,0% / 1,4% |
+
+## 7. Achado pendente: referências desatualizadas depois de P13 (proposta P15, não aplicada)
+
+As referências de P11 (percentil 90) foram medidas com o `LEG` vivendo de emendas. Com as emendas caras, o bruto do `LEG` caiu: o p90 passou de 29 para 18. Por isso o `LEG` quase não vence e a `SOC` vence demais.
+
+Percentis 90 atuais: EXE 59, LEG 18, CTL 12, SOC 12, PAR 10.
+
+*Proposta P15:* reaplicar o método de P11 (referências 59/18/12/12/10). Medido fora do repositório, nas 450 partidas com vitória possível (empates contam para todos):
+
+| | EXE | LEG | CTL | SOC | PAR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Referências atuais (62/29/11/12/10) | 86 | 7 | 92 | 280 | 14 |
+| P15 (59/18/12/12/10) | 62 | 203 (fisiológico 130, fiscalizador 73) | 76 | 205 | 14 |
+
+Os empates no teto de 100 são frequentes no `LEG` e na `SOC`. Se a ideia é um vencedor único, uma alternativa é normalizar sem teto, ou desempatar pela pontuação bruta relativa. O `PAR` segue raro (1,4%), mas agora o oportunista vence mais que o confiável, como P14 pretendia.

@@ -5,11 +5,14 @@ import { NOME_ENVELOPE, listar, ordenarPor } from './comum.js';
 
 export const PERFIS_LEG = ['fisiologico', 'fiscalizador'];
 
+const LEGITIMIDADE_MINIMA_FISIOLOGICO = 4;
+
 function deliberacao(visao, menu, perfil) {
   const p = menu.proposta;
   if (perfil === 'fisiologico' && menu.opcoes.includes('emendas')) {
     const cortes = {};
-    let restantes = menu.emendasDisponiveis;
+    // Fisiológico racional: cada emenda custa legitimidade (R-5.3); não derruba o governo de que depende.
+    let restantes = Math.min(menu.emendasDisponiveis, Math.max(0, visao.trilhas.legitimidade - LEGITIMIDADE_MINIMA_FISIOLOGICO));
     const saldo = { ...p };
     while (restantes > 0) {
       const env = ordenarPor(['saude', 'educacao', 'mobilidade'].filter((e) => saldo[e] >= 1), (e) => saldo[e])[0];
@@ -43,11 +46,11 @@ function julgamento(visao, perfil) {
   const revs = visao.anoCorrente.controle.revelacoes;
   if (perfil === 'fisiologico') return { decisao: { contas: 'aprovar' }, explicacao: 'Aprovei as contas do Executivo.' };
   if (revs.length === 0) return { decisao: { contas: 'aprovar' }, explicacao: 'Aprovei as contas: nenhum achado no ano.' };
-  const sancionado = revs.some((r) => r.sancionadaPor.length > 0);
-  return {
-    decisao: { contas: 'rejeitar' },
-    explicacao: sancionado ? 'Rejeitei as contas: houve achado sancionado no ano.' : 'Rejeitei as contas: houve achados no ano, mesmo sem sanção.',
-  };
+  // R-9.2: rejeitar só é coerente com achado sancionado; sem sanção, rejeitar custaria legitimidade à toa.
+  if (revs.some((r) => r.sancionadaPor.length > 0)) {
+    return { decisao: { contas: 'rejeitar' }, explicacao: 'Rejeitei as contas: houve achado sancionado no ano.' };
+  }
+  return { decisao: { contas: 'aprovar' }, explicacao: 'Aprovei as contas com ressalvas: houve achados, mas nenhum foi sancionado.' };
 }
 
 /** Decide pelo Legislativo na etapa do menu. */
