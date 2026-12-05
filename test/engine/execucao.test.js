@@ -31,7 +31,7 @@ test('R-6.1 o custo de capacidade ocupa vagas do limite de programas, não a tri
   const e0 = emExecucao({ proposta: { saude: 3, educacao: 2, mobilidade: 4, transparencia: 0, medicao: 0, reserva: 0 } });
   assert.equal(e0.recursos.EXE.limite_programas, 2);
   assert.throws(
-    () => resolver(e0, { EXE: { programas: [{ carta: 'saude-equipes-familia' }, { carta: 'educacao-reforco-escolar' }] } }),
+    () => resolver(e0, { EXE: { programas: [{ carta: 'mobilidade-corredor-onibus' }, { carta: 'educacao-reforco-escolar' }] } }),
     /ocupam 3 vagas; limite é 2/,
   );
   const e = resolver(e0, { EXE: { programas: [{ carta: 'mobilidade-corredor-onibus' }] } });
@@ -151,6 +151,15 @@ test('R-6.4 ranking público com perfil gamer gera gaming oculto; metas internas
   assert.deepEqual(e.metas, { saude: 'ranking_publico', educacao: 'metas_internas', mobilidade: 'ranking_publico' });
   const efeitos = e.oculto.efeitosPendentes.filter((x) => x.origem.startsWith('metas-')).map((x) => x.area);
   assert.deepEqual(efeitos, ['saude', 'mobilidade']);
+});
+
+test('R-3.4 bônus por desempenho sob ranking faz até a unidade honesta maquiar o indicador', () => {
+  const ajuste = (x) => { x.oculto.perfis = { saude: 'honesto', educacao: 'honesto', mobilidade: 'santo' }; };
+  const metas = { saude: 'ranking_publico', educacao: 'ranking_publico', mobilidade: 'ranking_publico' };
+  const sem = resolver(emExecucao({ ajuste }), { EXE: { metas, programas: [{ carta: 'educacao-reforco-escolar' }] } });
+  assert.deepEqual(sem.oculto.riscos.filter((r) => r.tipo === 'gaming'), []);
+  const com = resolver(emExecucao({ ajuste }), { EXE: { metas, programas: [{ carta: 'educacao-bonus-escolas' }] } });
+  assert.deepEqual(com.oculto.riscos.filter((r) => r.tipo === 'gaming').map((r) => r.area), ['educacao']);
 });
 
 test('R-6.4 regime de metas inválido é recusado', () => {

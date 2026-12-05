@@ -42,6 +42,8 @@ export const PARAMETROS = Object.freeze({
 
   // R-3.4 [cal]
   BONUS_GAMING: Object.freeze({ santo: 0, honesto: 0, gamer_reativo: 1, maniaco_racional: 2 }),
+  BONUS_GAMING_MAX: 2, // R-3.4: teto do bônus, mesmo com incentivo forte de carta
+  INCENTIVO_GAMING_MAX: 2,
   REGIMES_COM_GAMING: Object.freeze(['metas_com_punicao', 'ranking_publico']),
 
   // R-4 [cal]
@@ -131,5 +133,5 @@ export const PARAMETROS = Object.freeze({
     SOC: Object.freeze({ audiencia_atendida: 2, denuncia_comprovada: 2, coproducao: 2 }),
     PAR: Object.freeze({ contrato_sem_sancao: 2 }),
   }),
-  REFERENCIA_PONTUACAO: Object.freeze({ EXE: 60, LEG: 30, CTL: 30, SOC: 30, PAR: 16 }),
+  REFERENCIA_PONTUACAO: Object.freeze({ EXE: 62, LEG: 29, CTL: 11, SOC: 12, PAR: 10 }), // P11: percentil 90 do simulador (marco 4)
 });

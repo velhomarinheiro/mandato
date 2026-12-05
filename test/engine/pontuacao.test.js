@@ -22,7 +22,8 @@ test('R-10 declaração a maior detectada conta só as entregas realizadas', () 
 });
 
 test('R-10 a pontuação é normalizada de 0 a 100 dentro do papel', () => {
-  assert.equal(normalizar('EXE', 30), 50);
+  assert.equal(normalizar('EXE', 31), 50); // referência do EXE = 62 (P11)
+  assert.equal(normalizar('CTL', 11), 100);
   assert.equal(normalizar('CTL', -5), 0);
   assert.equal(normalizar('SOC', 999), 100);
 });
@@ -41,7 +42,8 @@ test('R-10 cada papel pontua pelo que a tabela da seção 10 indica', () => {
   assert.equal(p.CTL.bruto, 4 + 2 + 3 - 3);              // achados + sanção + ganho de transp_fato − sem achado
   assert.equal(p.SOC.bruto, 2 + 2 + 4);
   assert.equal(p.PAR.bruto, 2);                          // só o contrato sem sanção
-  assert.equal(p.EXE.normalizado, 50);
+  assert.equal(p.EXE.normalizado, 48); // 30 de 62
+  assert.equal(p.CTL.normalizado, 55); // 6 de 11
 });
 
 test('R-10 e R-9.5 vence o papel de maior pontuação normalizada, se a condição coletiva permitir', () => {

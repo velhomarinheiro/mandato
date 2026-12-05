@@ -2,7 +2,7 @@
 import { PARAMETROS } from './parametros.js';
 import { chance } from './rng.js';
 import { registrarNaCopia } from './log.js';
-import { bonusGaming } from './indicadores.js';
+import { bonusGaming, incentivoGamingNaArea } from './indicadores.js';
 import { aplicarDeltaSimplesNaCopia } from './efeitos.js';
 import {
   sortearNaCopia,
@@ -206,7 +206,7 @@ export function resolverExecucao(copia, dados, decisoes) {
     const perfil = copia.oculto.perfis[area];
     const efeito = efeitoDoRegime(metas[area], perfil);
     if (efeito > 0) copia.oculto.efeitosPendentes.push({ anoAplicacao: ano + 1, area, delta: efeito, origem: `metas-${area}` });
-    if (bonusGaming(perfil, metas[area]) > 0) {
+    if (bonusGaming(perfil, metas[area], incentivoGamingNaArea(copia.programas, dados.cartas, area, ano)) > 0) {
       copia.oculto.riscos.push({ id: `gam-${area}-a${ano}`, tipo: 'gaming', area, ano, detectado: false });
     }
   }

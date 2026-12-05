@@ -10,7 +10,8 @@
     "tipo": "direto | contrato | coproducao",
     "exige_soc": "Se true, a Sociedade Civil precisa aderir para a carta ter efeito",
     "efeitos_extras": "Deltas aplicados em outras trilhas na apuração",
-    "prevencao": "Id de crise cujo efeito a carta reduz (R-8.3)"
+    "prevencao": "Id de crise cujo efeito a carta reduz (R-8.3)",
+    "incentivo_gaming": "Opcional, 0 a 2: soma-se ao bônus de gaming da área no ano, sob metas com punição ou ranking, exceto perfil santo (R-3.4)"
   },
   "cartas": [
     {
@@ -33,7 +34,7 @@
       "nome": "Ampliação das equipes de Saúde da Família",
       "area": "saude",
       "custo_orcamento": 3,
-      "custo_capacidade": 2,
+      "custo_capacidade": 1,
       "entregas_base": 2,
       "efeito_valor": 2,
       "risco": 1,
@@ -79,11 +80,12 @@
       "area": "educacao",
       "custo_orcamento": 2,
       "custo_capacidade": 1,
-      "entregas_base": 2,
+      "entregas_base": 3,
       "efeito_valor": 1,
       "risco": 1,
       "tipo": "direto",
       "exige_soc": false,
+      "incentivo_gaming": 1,
       "efeitos_extras": {},
       "na_vida_real": "Premiação de escolas pelo resultado em avaliações externas; costuma vir com ranking público.",
       "fonte": "Hamblin (2008); Bevan e Hood (2006): incentivos fortes atraem gaming."

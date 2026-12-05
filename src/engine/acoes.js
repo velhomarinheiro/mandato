@@ -62,6 +62,8 @@ const MENUS = {
           custo: c.custo_orcamento + (pressao ? 1 : 0),
           entregas: c.entregas_base,
           efeitoValor: c.efeito_valor,
+          efeitosExtras: { ...(c.efeitos_extras ?? {}) },
+          incentivoGaming: c.incentivo_gaming ?? 0,
           risco: c.risco,
           exigeSoc: c.exige_soc,
           fontes: c.area ? [c.area] : [...dados.cenario.areas],

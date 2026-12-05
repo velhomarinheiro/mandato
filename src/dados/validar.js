@@ -272,6 +272,7 @@ export function validarCartas(programas, cenario) {
     }
     const extras = objeto(col, carta, 'efeitos_extras', base);
     if (extras) validarDeltas(col, extras, `${base}.efeitos_extras`);
+    inteiro(col, carta, 'incentivo_gaming', base, { min: 0, max: PARAMETROS.INCENTIVO_GAMING_MAX, opcional: true });
     texto(col, carta, 'prevencao', base, { opcional: true });
     texto(col, carta, 'na_vida_real', base, { nivelAusente: 'aviso' });
     texto(col, carta, 'fonte', base, { nivelAusente: 'aviso' });

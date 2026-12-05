@@ -8,10 +8,23 @@ export function margemDeErro(investiuEmMedicao) {
   return investiuEmMedicao ? PARAMETROS.MARGEM_ERRO_COM_MEDICAO : PARAMETROS.MARGEM_ERRO_PADRAO;
 }
 
-/** R-3.4: bônus de gaming no indicador, conforme perfil oculto e regime de metas. */
-export function bonusGaming(perfil, regime) {
+/**
+ * R-3.4: bônus de gaming no indicador, conforme perfil oculto e regime de metas.
+ * `incentivo`: soma do campo incentivo_gaming das cartas executadas na área no ano;
+ * aumenta o bônus de qualquer perfil exceto `santo`, até BONUS_GAMING_MAX.
+ */
+export function bonusGaming(perfil, regime, incentivo = 0) {
   if (!PARAMETROS.REGIMES_COM_GAMING.includes(regime)) return 0;
-  return PARAMETROS.BONUS_GAMING[perfil] ?? 0;
+  const base = PARAMETROS.BONUS_GAMING[perfil] ?? 0;
+  if (perfil === 'santo') return base;
+  return Math.min(PARAMETROS.BONUS_GAMING_MAX, base + incentivo);
+}
+
+/** R-3.4: incentivo a gaming na área no ano, vindo das cartas executadas (campo incentivo_gaming). */
+export function incentivoGamingNaArea(programas, cartas, area, ano) {
+  return programas
+    .filter((p) => p.area === area && p.ano === ano)
+    .reduce((s, p) => s + (cartas.find((c) => c.id === p.carta)?.incentivo_gaming ?? 0), 0);
 }
 
 /**

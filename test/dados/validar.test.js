@@ -247,3 +247,9 @@ test('R-8.3 referências cruzadas: carta e crise que se citam devem concordar (a
   });
   assert.ok(r.some((p) => p.nivel === 'aviso' && p.mensagem.includes('transversal-plano-contingencia')));
 });
+
+test('R-3.4 cartas: incentivo_gaming é opcional e vai de 0 a 2', () => {
+  assert.deepEqual(erros(validarCom(() => {})), []);
+  const p = validarCom((d) => { d.programas.cartas[0].incentivo_gaming = 3; });
+  assert.ok(erros(p).some((x) => x.caminho.endsWith('incentivo_gaming')));
+});

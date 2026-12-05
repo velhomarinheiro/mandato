@@ -1,7 +1,7 @@
 // F6 Apuração (R-9.1) e julgamento das contas (R-9.2).
 import { PARAMETROS } from './parametros.js';
 import { registrarNaCopia } from './log.js';
-import { calcularIndicadores, bonusGaming } from './indicadores.js';
+import { calcularIndicadores, bonusGaming, incentivoGamingNaArea } from './indicadores.js';
 import { aplicarDeltaSimplesNaCopia } from './efeitos.js';
 import { buscarCarta, programasDoAno, pontuarNaCopia } from './comum.js';
 
@@ -56,7 +56,9 @@ function recalcularIndicadoresNaCopia(copia, dados) {
   const bonusPorArea = {};
   for (const area of dados.cenario.areas) {
     const gamingAtivo = copia.oculto.riscos.some((r) => r.tipo === 'gaming' && r.area === area && r.ano === copia.ano && !r.detectado);
-    bonusPorArea[area] = gamingAtivo ? bonusGaming(copia.oculto.perfis[area], copia.metas[area]) : 0;
+    bonusPorArea[area] = gamingAtivo
+      ? bonusGaming(copia.oculto.perfis[area], copia.metas[area], incentivoGamingNaArea(copia.programas, dados.cartas, area, copia.ano))
+      : 0;
   }
   const r = calcularIndicadores(copia.rng, copia.trilhas.valor, dados.cenario.areas, { margem: copia.anoCorrente.margem, bonusPorArea });
   copia.rng = r.rng;

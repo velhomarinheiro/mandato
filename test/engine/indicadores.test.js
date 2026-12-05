@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { indicadorObservado, bonusGaming, margemDeErro } from '../../src/engine/indicadores.js';
+import { indicadorObservado, bonusGaming, margemDeErro, incentivoGamingNaArea } from '../../src/engine/indicadores.js';
 import { criarRng } from '../../src/engine/rng.js';
 
 test('R-3.3 margem de erro é 2 por padrão e 1 com investimento em medição', () => {
@@ -54,4 +54,23 @@ test('R-3.4 o bônus de gaming entra no indicador sem mudar o valor real', () =>
     assert.ok(r.valor >= 6 && r.valor <= 8);
     rng = r.rng;
   }
+});
+
+test('R-3.4 carta com incentivo forte soma ao bônus de gaming, exceto perfil santo, até o teto de 2', () => {
+  assert.equal(bonusGaming('honesto', 'ranking_publico', 1), 1);
+  assert.equal(bonusGaming('gamer_reativo', 'metas_com_punicao', 1), 2);
+  assert.equal(bonusGaming('maniaco_racional', 'ranking_publico', 1), 2);
+  assert.equal(bonusGaming('santo', 'ranking_publico', 1), 0);
+  assert.equal(bonusGaming('honesto', 'metas_internas', 1), 0); // sem punição ou ranking, nada muda
+});
+
+test('R-3.4 o incentivo da área soma o campo incentivo_gaming das cartas executadas no ano', () => {
+  const cartas = [{ id: 'bonus', incentivo_gaming: 1 }, { id: 'reforco' }];
+  const programas = [
+    { carta: 'bonus', area: 'educacao', ano: 2 },
+    { carta: 'reforco', area: 'educacao', ano: 2 },
+    { carta: 'bonus', area: 'educacao', ano: 1 },
+  ];
+  assert.equal(incentivoGamingNaArea(programas, cartas, 'educacao', 2), 1);
+  assert.equal(incentivoGamingNaArea(programas, cartas, 'saude', 2), 0);
 });

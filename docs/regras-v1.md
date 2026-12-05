@@ -54,7 +54,7 @@ Equipes governam o município fictício de Porto Esperança durante um mandato d
 
 **R-3.3 Indicadores com ruído.** O valor observado de cada área é `valor real + ruído`, arredondado e limitado a 0–10. O ruído é sorteado de −M a +M, onde M é a margem de erro. M = 2 por padrão e cai para 1 se o Executivo investir em medição no ano (R-5.2). *Base: Kaufmann e Kraay (2008); Hatry (1980).*
 
-**R-3.4 Gaming nos indicadores.** Se a área tiver regime de metas com punição ou ranking público (R-6.4) e perfil `gamer_reativo` ou `maniaco_racional`, o indicador observado recebe +1 ou +2, respectivamente, sem mudança no valor real. *Base: Bevan e Hood (2006); Hamblin (2008).*
+**R-3.4 Gaming nos indicadores.** Se a área tiver regime de metas com punição ou ranking público (R-6.4) e perfil `gamer_reativo` ou `maniaco_racional`, o indicador observado recebe +1 ou +2, respectivamente, sem mudança no valor real. Cartas de incentivo forte (campo `incentivo_gaming`, como o bônus por desempenho) somam seu valor ao bônus da área no ano em que são executadas, para qualquer perfil exceto `santo`, até o máximo de +2 **[cal]**: sob ranking, até a unidade `honesto` maquia o indicador. *Base: Bevan e Hood (2006); Hamblin (2008).*
 
 **R-3.5 Atraso entre produto e resultado.** Entregas (produtos) contam no ano em que são executadas. O efeito no valor real (resultado) entra só na apuração do ano seguinte. *Base: Bouckaert e Halligan (2008), os "Grand Canyons".*
 
@@ -227,3 +227,5 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | 05/12/2026 | R-8.5 (nova) | Custos em orçamento após a F3 saem da reserva e, se faltar, do orçamento do ano seguinte | Ambiguidade P10; dá função à reserva e nunca trava a resposta a crises |
 | 05/12/2026 | R-9.6 (nova), R-9.1 | Reserva depositada e sobras de orçamento recuperam Saúde Fiscal (+1 a cada 3) | Balanceamento: no Marco 2, cerca de 75% das partidas terminavam em derrota coletiva porque a Saúde Fiscal só caía |
 | 05/12/2026 | R-2.5 (cenário) | Saúde Fiscal inicial de Porto Esperança passa de 4 para 6 | Balanceamento: com 4, a crise fiscal no ano 1 encerrava a partida em cerca de 2/3 dos sorteios; ver `docs/design-marco2.md`, seção 3 |
+| 05/12/2026 | R-10 (parâmetros) | Referências de normalização passam de 60/30/30/30/16 para 62/29/11/12/10 (EXE/LEG/CTL/SOC/PAR) | Proposta P11: no simulador do Marco 4, CTL, SOC e PAR nunca venciam; referência = percentil 90 dos pontos brutos observados |
+| 05/12/2026 | R-3.4, cartas | Novo campo `incentivo_gaming`: soma ao bônus de gaming da área, exceto perfil santo, até +2. Bônus por desempenho das escolas: 3 entregas e `incentivo_gaming` 1. Equipes de Saúde da Família: 1 vaga em vez de 2 | Proposta P12: cartas dominadas, nunca escolhidas pelos bots; o bônus vira tentação real que encarna "medir sem induzir gaming" |
