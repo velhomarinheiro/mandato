@@ -1,6 +1,6 @@
 # Proposta: objeto de estado da partida (Marco 1)
 
-Status: **aguardando aprovação do autor**. Nada do motor foi implementado ainda.
+Status: **aprovado pelo autor em 05/12/2026 (P1 a P6 como propostos)** e implementado no Marco 1.
 
 ## 1. Forma do estado
 
@@ -73,7 +73,8 @@ O estado é um objeto JSON puro (serializável, sem funções, sem `Date`), trat
 Notas:
 
 - **Parâmetros** [cal] não ficam no estado: vêm do cenário (`data/cenarios/*.json`) ou de `src/engine/parametros.js`. O motor recebe o cenário como argumento; o estado guarda só o `cenarioId`.
-- **Ordem dos sorteios em `criarPartida`** (fixa, para determinismo): perfis na ordem de `cenario.areas`, depois os valores dos passivos.
+- **Ordem dos sorteios em `criarPartida`** (fixa, para determinismo): perfis na ordem de `cenario.areas`, depois os valores dos passivos, depois os indicadores iniciais (P3).
+- O evento `partida_criada` é visível só para o árbitro, porque contém a semente; os jogadores recebem `mandato_iniciado`.
 - **Recursos renovados em F1**, inclusive no ano 1 (o estado recém-criado já nasce com os recursos do ano 1 calculados, e F1 os recalcula a partir das trilhas daquele momento).
 - **Log**: cada evento tem `visivel` (`['todos']`, lista de papéis ou `['ARB']`). Serve à neblina e à reconstrução: a partida se refaz a partir da semente + log de decisões.
 

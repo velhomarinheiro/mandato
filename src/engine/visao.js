@@ -1,0 +1,36 @@
+// Neblina por papel (R-3.6, regra de ouro 5): o que cada papel pode ver.
+import { PARAMETROS } from './parametros.js';
+
+/**
+ * Devolve a visão do papel: estado público, recursos próprios e eventos do log
+ * permitidos. O árbitro ('ARB') vê tudo. A visão é sempre uma cópia nova.
+ */
+export function visaoDoPapel(estado, papel) {
+  if (papel === PARAMETROS.PAPEL_ARBITRO) return { papel, ...structuredClone(estado) };
+
+  const validos = [...PARAMETROS.PAPEIS_OBRIGATORIOS, ...PARAMETROS.PAPEIS_OPCIONAIS];
+  if (!validos.includes(papel)) throw new RangeError(`papel desconhecido: ${papel}`);
+  if (!estado.papeis[papel]) throw new RangeError(`papel não está em jogo: ${papel}`);
+
+  const trilhas = {};
+  for (const t of PARAMETROS.TRILHAS_VISIVEIS) trilhas[t] = estado.trilhas[t];
+  if (papel === 'CTL') trilhas.risco_integridade = estado.trilhas.risco_integridade; // R-3.1
+
+  return structuredClone({
+    papel,
+    cenarioId: estado.cenarioId,
+    ano: estado.ano,
+    fase: estado.fase,
+    status: estado.status,
+    papeis: estado.papeis,
+    trilhas,
+    indicadores: estado.indicadores,
+    recursos: { [papel]: estado.recursos[papel] },
+    passivosRevelados: estado.oculto.passivos
+      .filter((p) => p.revelado)
+      .map(({ id, valor }) => ({ id, valor })),
+    crisesOcorridas: estado.crisesOcorridas,
+    resultado: estado.resultado,
+    log: estado.log.filter((ev) => ev.visivel.includes('todos') || ev.visivel.includes(papel)),
+  });
+}
