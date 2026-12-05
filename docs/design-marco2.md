@@ -1,6 +1,6 @@
 # Marco 2: decisões de implementação e pontos para o autor
 
-Status: implementado em 05/12/2026. As decisões P7 a P10 foram aprovadas e estão no livro (seção 12). As **interpretações** abaixo preenchem silêncios do livro; nenhuma altera o texto de uma regra, mas todas precisam da confirmação do autor.
+Status: implementado em 05/12/2026. As decisões P7 a P10 foram aprovadas e estão no livro (seção 12). As **interpretações** I-1 a I-25 abaixo preenchem silêncios do livro e foram **confirmadas pelo autor em 05/12/2026**.
 
 ## 1. Estrutura: fases e etapas
 
@@ -17,7 +17,7 @@ Cada fase tem uma ou mais etapas. Em cada etapa, alguns papéis decidem ao mesmo
 
 **Decisões padrão** (papel que não decide, ou prazo esgotado): EXE divide o orçamento igualmente entre as áreas e não joga cartas; ignora a audiência; declara o realizado; recusa pedidos de acesso; perde legitimidade diante de informação clara. LEG aprova orçamento e contas. CTL e SOC não agem. Na crise, vale a pior opção (R-8.4).
 
-## 2. Interpretações (confirmar)
+## 2. Interpretações (confirmadas)
 
 **Orçamento (R-5)**
 - I-1. A proposta tem seis envelopes (`saude`, `educacao`, `mobilidade`, `transparencia`, `medicao`, `reserva`) e deve somar exatamente o orçamento do ano.
@@ -66,4 +66,27 @@ Sondagem com 1.000 partidas (`scratchpad`, não versionada):
 - **R-6.3:** a sobrecarga de mais de 4 publicações básicas por ano é inalcançável, porque o EXE joga no máximo 3 cartas (R-4.1).
 - **R-7.7:** com a transparência inicial (2) e a expectativa 0,2, quase toda revelação tem impacto 0. O efeito só aparece com transparência alta e histórico de sanção.
 
-Esses números pedem decisão do autor antes do simulador. Hipóteses para testar: fiscal inicial maior; passivos menores; reserva ou envelopes não gastos recuperando fiscal; revelação no fim do mandato que não cause derrota coletiva.
+## 4. Calibragem fiscal adotada
+
+O autor escolheu duas soluções: Saúde Fiscal inicial maior e recuperação fiscal pela reserva ou pelo orçamento não gasto (nova R-9.6). O experimento `node tools/experimento-fiscal.js 1000` comparou 4 valores iniciais × 5 variantes de recuperação × 2 políticas (1.000 partidas por linha). Extrato com o roteiro fixo dos testes, a política que joga cartas, audita e poupa um pouco:
+
+| Fiscal inicial | Recuperação | Fim do mandato | Derrota (fiscal) | Derrota no ano 1 | Reeleição | Vitória coletiva possível | Fiscal final médio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | nenhuma (Marco 2) | 23% | 76% | 29% | 8% | 12% | 2,9 |
+| 4 | reserva + sobras, ÷2 | 62% | 36% | 29% | 21% | 53% | 8,9 |
+| 5 | reserva + sobras, ÷2 | 75% | 25% | 9% | 43% | 68% | 8,3 |
+| 6 | nenhuma | 71% | 29% | 3% | 49% | 49% | 3,5 |
+| 6 | só sobras, ÷2 | 88% | 12% | 3% | 61% | 83% | 8,2 |
+| **6** | **reserva + sobras, ÷3** | **88%** | **12%** | **3%** | **61%** | **83%** | **7,4** |
+| 6 | reserva + sobras, ÷2 | 96% | 4% | 3% | 67% | 92% | 9,4 |
+| 7 | reserva + sobras, ÷2 | 100% | 0% | 0% | 72% | 96% | 9,7 |
+
+**Adotado: fiscal inicial 6, recuperação por reserva e sobras, +1 a cada 3.** Motivos:
+- A derrota coletiva continua possível (12%, toda por fiscal) sem dominar o jogo. A morte súbita no ano 1 cai de 29% para 3%.
+- A Saúde Fiscal final média (7,4) não satura. Com ÷2 ela vai a 9,4–9,7, e a trilha deixa de criar tensão.
+- Com as decisões padrão (o EXE não joga cartas e poupa tudo), a partida chega ao fim em 74% dos casos, mas a vitória coletiva é impossível em 100%: o valor real fica parado (3,7 de média) e R-9.5 barra a vitória. **Governar passivamente nunca vence**, o que preserva a tensão entre gastar e poupar.
+
+Observações:
+- "Só reserva" (÷2) não teve efeito nas duas políticas: o roteiro deposita 1 por ano, e as decisões padrão não depositam nada. Com bots que poupem mais, o efeito vai aparecer. Por isso a regra adotada soma reserva e sobras.
+- O roteiro não é um bot. A calibragem deve ser refeita com os bots do Marco 4 (`npm run simular`).
+- Os testes de regra que navegam até uma etapa fixam fiscal 4 (`FISCAL_TESTE` em `test/helpers/fixtures.js`), para que recalibrar o cenário não quebre testes que não tratam de calibragem.

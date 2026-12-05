@@ -8,7 +8,7 @@
     "valor": { "saude": 4, "educacao": 4, "mobilidade": 3 },
     "legitimidade": 5,
     "capacidade": 5,
-    "fiscal": 4,
+    "fiscal": 6,
     "transp_direito": 3,
     "transp_fato": 2,
     "risco_integridade": 3
@@ -21,7 +21,7 @@
     "maniaco_racional": 0.1
   },
   "passivos_ocultos": { "quantidade": 2, "valor_min": 1, "valor_max": 3 },
-  "recuperacao_fiscal": { "conta_reserva": true, "conta_sobra": true, "divisor": 2 },
+  "recuperacao_fiscal": { "conta_reserva": true, "conta_sobra": true, "divisor": 3 },
   "recursos_anuais": {
     "EXE": { "orcamento_base": 10, "orcamento_minimo": 4, "capital_politico": 3 },
     "LEG": { "emendas": 3, "cpi_por_mandato": 1 },

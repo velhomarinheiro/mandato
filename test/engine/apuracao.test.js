@@ -96,7 +96,7 @@ test('R-9.3 derrota coletiva é verificada ao fim de cada etapa', () => {
 
 // ---------- R-9.6 ----------
 
-test('R-9.6 a poupança do ano recupera Saúde Fiscal: +1 a cada 2 de reserva depositada e sobras', async () => {
+test('R-9.6 a poupança do ano recupera Saúde Fiscal: +1 a cada N de reserva depositada e sobras', async () => {
   const { recuperacaoFiscal } = await import('../../src/engine/apuracao.js');
   const ambas = { conta_reserva: true, conta_sobra: true, divisor: 2 };
   assert.equal(recuperacaoFiscal({ reserva: 1, sobra: 2 }, ambas), 1);
@@ -115,7 +115,8 @@ test('R-9.6 a recuperação fiscal entra na apuração e é pública', () => {
     x.anoCorrente.crise.id = 'falha-algoritmica'; // resposta sem efeito fiscal
   }));
   const ev = e.log.find((x) => x.tipo === 'recuperacao_fiscal');
-  assert.deepEqual(ev.dados, { reserva: 2, sobra: 2, ganho: 2 });
+  // Cenário padrão: +1 a cada 3 (reserva 2 + sobras 2 = 4 → +1)
+  assert.deepEqual(ev.dados, { reserva: 2, sobra: 2, ganho: 1 });
   assert.deepEqual(ev.visivel, ['todos']);
-  assert.equal(e.trilhas.fiscal, 7);
+  assert.equal(e.trilhas.fiscal, 6);
 });

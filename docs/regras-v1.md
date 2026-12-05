@@ -189,7 +189,7 @@ Se qualquer fator for 0, não há efeito. *Base: Schnell (2023); Lindstedt e Nau
 
 **R-9.5 Condição coletiva de vitória.** Nenhuma equipe vence se, ao fim, alguma trilha visível estiver abaixo de 3 **[cal]** ou se a diferença entre o maior e o menor de {média do valor real, `legitimidade`, `capacidade`} for maior que 4 **[cal]**. *Base: Moore (1995); Gisselquist (2014).*
 
-**R-9.6 Recuperação fiscal.** Na apuração, a poupança do ano recupera Saúde Fiscal: +1 de `fiscal` a cada 2 **[cal]** pontos somando o orçamento posto em reserva no ano e as sobras dos envelopes não gastos (áreas e transparência). A reserva continua acumulada para prevenção (R-8.3) e custos posteriores (R-8.5). *Base: Kopits e Craig (1998); IMF (2012): disciplina fiscal como escolha entre gastar agora e preservar capacidade futura.*
+**R-9.6 Recuperação fiscal.** Na apuração, a poupança do ano recupera Saúde Fiscal: +1 de `fiscal` a cada 3 **[cal]** pontos somando o orçamento posto em reserva no ano e as sobras dos envelopes não gastos (áreas e transparência). A reserva continua acumulada para prevenção (R-8.3) e custos posteriores (R-8.5). *Base: Kopits e Craig (1998); IMF (2012): disciplina fiscal como escolha entre gastar agora e preservar capacidade futura.*
 
 ---
 
@@ -225,4 +225,5 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | 05/12/2026 | R-6.1 | `custo_capacidade` ocupa vagas do limite de programas do ano, não a trilha `capacidade` | Ambiguidade P9; descontar da trilha a zeraria no ano 3 |
 | 05/12/2026 | R-7.4 | Contam para a pressão todas as auditorias do ano; o parecer sancionador não conta | Ambiguidade P7; deixa explícita a tensão "controlar sem paralisar" |
 | 05/12/2026 | R-8.5 (nova) | Custos em orçamento após a F3 saem da reserva e, se faltar, do orçamento do ano seguinte | Ambiguidade P10; dá função à reserva e nunca trava a resposta a crises |
-| 05/12/2026 | R-9.6 (nova), R-9.1 | Reserva depositada e sobras de orçamento recuperam Saúde Fiscal (+1 a cada 2) | Balanceamento: no Marco 2, cerca de 75% das partidas terminavam em derrota coletiva porque a Saúde Fiscal só caía |
+| 05/12/2026 | R-9.6 (nova), R-9.1 | Reserva depositada e sobras de orçamento recuperam Saúde Fiscal (+1 a cada 3) | Balanceamento: no Marco 2, cerca de 75% das partidas terminavam em derrota coletiva porque a Saúde Fiscal só caía |
+| 05/12/2026 | R-2.5 (cenário) | Saúde Fiscal inicial de Porto Esperança passa de 4 para 6 | Balanceamento: com 4, a crise fiscal no ano 1 encerrava a partida em cerca de 2/3 dos sorteios; ver `docs/design-marco2.md`, seção 3 |

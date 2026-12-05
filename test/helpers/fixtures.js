@@ -53,9 +53,15 @@ export function resolver(estado, decisoes = {}) {
   return resolverEtapa(estado, DADOS, decisoes).estado;
 }
 
+/**
+ * Saúde Fiscal usada nos testes de regra que navegam até uma etapa (orçamento do ano = 9).
+ * Fixá-la aqui evita que a calibração do cenário quebre testes que não tratam de calibração.
+ */
+export const FISCAL_TESTE = 4;
+
 /** Estado novo já parado na etapa pedida do ano 1. */
-export function partidaEm(fase, etapa, { semente = 'm2', papeis = PAPEIS_BASICOS, ajuste } = {}) {
+export function partidaEm(fase, etapa, { semente = 'm2', papeis = PAPEIS_BASICOS, ajuste, fiscal = FISCAL_TESTE } = {}) {
   let e = criarPartida(cenarioPadrao, semente, papeis);
-  if (ajuste) e = comAjuste(e, ajuste);
+  e = comAjuste(e, (x) => { x.trilhas.fiscal = fiscal; ajuste?.(x); });
   return irAte(e, { fase, etapa });
 }

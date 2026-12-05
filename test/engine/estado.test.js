@@ -134,7 +134,7 @@ test('R-3.3 os indicadores iniciais são o valor real com ruído de no máximo 2
 test('R-4 os recursos do ano 1 são calculados na criação', () => {
   const e = criarPartida(cenario, 's', PAPEIS_BASICOS);
   assert.deepEqual(e.recursos, {
-    EXE: { orcamento: 9, limite_programas: 2, capital_politico: 3, reserva: 0 },
+    EXE: { orcamento: 10 + (cenario.trilhas_iniciais.fiscal - 5), limite_programas: 2, capital_politico: 3, reserva: 0 },
     LEG: { emendas: 3, cpi: 1 },
     CTL: { fichas_auditoria: 3 },
     SOC: { mobilizacao: 4 },
