@@ -7,7 +7,7 @@ import {
   encerrarMandato,
   avaliarCondicaoColetiva,
 } from '../../src/engine/fimDeJogo.js';
-import { cenario, PAPEIS_BASICOS, comAjuste, congelar } from '../helpers/fixtures.js';
+import { cenario, DADOS, PAPEIS_BASICOS, comAjuste, congelar } from '../helpers/fixtures.js';
 
 const base = () => criarPartida(cenario, 'fim', PAPEIS_BASICOS);
 
@@ -16,6 +16,7 @@ function noFimDoAno4(ajuste = () => {}) {
   return comAjuste(base(), (e) => {
     e.ano = 4;
     e.fase = 'F6';
+    e.etapa = 'julgamento';
     // Por padrão, passivos já revelados, para isolar o que cada teste examina.
     e.oculto.passivos = e.oculto.passivos.map((p) => ({ ...p, revelado: true }));
     ajuste(e);
@@ -27,7 +28,9 @@ function noFimDoAno4(ajuste = () => {}) {
 test('R-9.3 legitimidade 0 encerra a partida com derrota coletiva', () => {
   const e = verificarDerrotaColetiva(comAjuste(base(), (x) => { x.trilhas.legitimidade = 0; }));
   assert.equal(e.status, 'derrota_coletiva');
-  assert.deepEqual(e.resultado, { motivo: 'derrota_coletiva', trilhas: ['legitimidade'] });
+  assert.equal(e.resultado.motivo, 'derrota_coletiva');
+  assert.deepEqual(e.resultado.trilhas, ['legitimidade']);
+  assert.deepEqual(e.resultado.vencedores, []);
   assert.equal(e.log.at(-1).tipo, 'derrota_coletiva');
 });
 
@@ -44,10 +47,10 @@ test('R-9.3 sem trilha zerada a partida continua', () => {
 });
 
 test('R-9.3 a derrota coletiva é verificada ao fim de qualquer fase', () => {
-  const zerado = comAjuste(base(), (x) => { x.fase = 'F3'; x.trilhas.legitimidade = 0; });
-  const { estado } = avancarFase(zerado, cenario);
+  const zerado = comAjuste(base(), (x) => { x.fase = 'F3'; x.etapa = 'execucao'; x.trilhas.legitimidade = 0; });
+  const { estado } = avancarFase(zerado, DADOS);
   assert.equal(estado.status, 'derrota_coletiva');
-  assert.throws(() => avancarFase(estado, cenario), /partida não está em andamento/);
+  assert.throws(() => avancarFase(estado, DADOS), /partida não está em andamento/);
 });
 
 test('R-9.3 verificar derrota não altera o estado recebido', () => {

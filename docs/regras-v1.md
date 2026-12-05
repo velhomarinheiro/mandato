@@ -77,7 +77,7 @@ Os recursos se renovam no início de cada ano (F1). Sobras não acumulam, exceto
 | `SOC` | Mobilização | 3 + ⌊`confianca_civica` ÷ 4⌋ |
 | `PAR` | Propostas | 2 |
 
-**R-4.1 Pontos de ação.** Cada papel tem no máximo 3 ações por fase em que age. *Base: Grindle (2004), governança "boa o suficiente": não dá para fazer tudo.*
+**R-4.1 Pontos de ação.** Cada papel tem no máximo 3 ações por fase em que age. Conta como ação a jogada que gasta um recurso ou produz um efeito próprio: jogar carta, contratação emergencial, favorecimento, auditoria, parecer sancionador, pedido de acesso, denúncia, audiência, adesão à coprodução, mobilização e proposta do `PAR`. Não contam as configurações (distribuição do orçamento, regime de metas, nível de publicação, plano e declaração de entregas) nem as respostas obrigatórias (a pedidos de acesso, a informações claras, a crises). *Base: Grindle (2004), governança "boa o suficiente": não dá para fazer tudo.*
 
 ---
 
@@ -98,7 +98,7 @@ Os recursos se renovam no início de cada ano (F1). Sobras não acumulam, exceto
 
 ## 6. F3 Execução
 
-**R-6.1 Programas.** O `EXE` joga cartas de Programa até o limite de programas simultâneos, pagando o custo em orçamento e capacidade indicado na carta (`data/cartas/programas.json`). Cada programa jogado gera entregas imediatas (R-3.5) e um efeito de valor real no ano seguinte.
+**R-6.1 Programas.** O `EXE` joga cartas de Programa até o limite de programas simultâneos, pagando o custo em orçamento e capacidade indicado na carta (`data/cartas/programas.json`). Cada programa jogado gera entregas imediatas (R-3.5) e um efeito de valor real no ano seguinte. O custo de capacidade da carta (`custo_capacidade`) ocupa vagas do limite de programas do ano em que ela é jogada e não altera a trilha `capacidade`; o efeito de valor no ano seguinte não ocupa vaga.
 
 **R-6.2 Plano de entregas.** Para cada programa, o `EXE` declara a quantidade de entregas prevista. Entregas cumpridas pontuam para o `EXE` no ano (R-10). *Base: Guia PGD (2024), método o quê, quanto, quando, quem demanda, para quem.*
 
@@ -135,7 +135,7 @@ O motor revela tudo junto e resolve nesta ordem: pedidos de acesso, auditorias, 
 
 **R-7.3 Auditoria.** O alvo pode ser um programa, uma área ou as contas gerais. A auditoria de programa ou área encontra o que houver (declaração a maior, gaming, risco da carta); a das contas gerais pode revelar um passivo oculto. A chance de achar, quando há algo, é 50% + 5% × `transp_fato` **[cal]**. Achado: o `CTL` pontua, e a informação passa a ser **clara** (R-7.6).
 
-**R-7.4 Auditoria sem achado e pressão de controle.** Cada auditoria sem achado tira 1 ponto do `CTL`. Se houver 3 ou mais auditorias no ano, ativa-se a pressão de controle no ano seguinte: programas custam +1 de orçamento e a eficácia cai (R-6.5). *Base: Hood (2007), estratégias de evitar culpa.*
+**R-7.4 Auditoria sem achado e pressão de controle.** Cada auditoria sem achado tira 1 ponto do `CTL`. Se houver 3 ou mais auditorias no ano (contam todas, com ou sem achado; o parecer sancionador de R-7.6 não conta como auditoria, embora gaste ficha), ativa-se a pressão de controle no ano seguinte: programas custam +1 de orçamento e a eficácia cai (R-6.5). *Base: Hood (2007), estratégias de evitar culpa.*
 
 **R-7.5 Pedido de acesso.** O `EXE` responde (custa 1 de capacidade no ano seguinte; revela à `SOC` o detalhe de um programa) ou recusa (−1 de `legitimidade` se `transp_direito` ≥ 5, pois a lei existe e foi descumprida). *Base: Michener, Contreras e Niskier (2018); Riegner (2017).*
 
@@ -161,6 +161,8 @@ Se qualquer fator for 0, não há efeito. *Base: Schnell (2023); Lindstedt e Nau
 **R-8.2 Sorteio ponderado.** A cada ano, o motor sorteia uma crise ainda não ocorrida. O peso de cada crise é `peso_base` mais os modificadores da carta conforme o estado do tabuleiro (ex.: `risco_integridade` ≥ 6 dobra o peso de "Escândalo em contrato"). O árbitro humano pode vetar a crise sorteada e escolher outra do catálogo.
 
 **R-8.3 Prevenção.** Investimentos de prevenção feitos antes (reserva fiscal, plano de contingência, programa de integridade, quando houver carta) reduzem o efeito da crise correspondente, conforme a carta.
+
+**R-8.5 Custos em orçamento depois da execução.** Custos em orçamento que surgem depois da F3 (por exemplo, a resposta "alocar recursos" a uma crise) saem primeiro da reserva fiscal; o que faltar é descontado do orçamento do ano seguinte, respeitando o mínimo de R-4. A opção fica sempre disponível, mesmo sem caixa.
 
 **R-8.4 Resposta com prazo.** O papel atingido escolhe uma das respostas da carta dentro do prazo (padrão: 5 minutos **[cal]** em partida ao vivo; bots respondem na hora). Sem resposta no prazo, aplica-se a pior opção.
 
@@ -217,3 +219,7 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | Data | Regra | Mudança | Motivo |
 | --- | --- | --- | --- |
 | 05/12/2026 | Todas | Primeira versão do núcleo v1 | Concepção aprovada no documento MANDATO |
+| 05/12/2026 | R-4.1 | Define o que conta como ação: jogadas que gastam recurso ou produzem efeito próprio; configurações e respostas obrigatórias não contam | Ambiguidade P8; sem a regra, configurar três áreas esgotaria as ações do `EXE` |
+| 05/12/2026 | R-6.1 | `custo_capacidade` ocupa vagas do limite de programas do ano, não a trilha `capacidade` | Ambiguidade P9; descontar da trilha a zeraria no ano 3 |
+| 05/12/2026 | R-7.4 | Contam para a pressão todas as auditorias do ano; o parecer sancionador não conta | Ambiguidade P7; deixa explícita a tensão "controlar sem paralisar" |
+| 05/12/2026 | R-8.5 (nova) | Custos em orçamento após a F3 saem da reserva e, se faltar, do orçamento do ano seguinte | Ambiguidade P10; dá função à reserva e nunca trava a resposta a crises |

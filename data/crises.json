@@ -2,7 +2,7 @@
   "versao": 1,
   "descricao": "Catálogo público de crises (R-8.1). Uma é sorteada por ano com peso = peso_base x multiplicadores ativos (R-8.2). Valores [cal].",
   "formato_modificador": "Se estado[trilha] <op> valor, multiplica o peso por mult. Além das trilhas de R-3.1, o motor deve expor estes contadores derivados: 'regime_punitivo_ou_ranking' (áreas com metas com punição ou ranking público), 'passivos_ocultos' (quantidade ainda oculta) e 'audiencias_ignoradas' (audiências públicas ignoradas pelo EXE no mandato, R-5.4).",
-  "formato_efeito": "Deltas aplicados às trilhas de R-3.1, a 'confianca_civica' ou a recursos do ano (capital_politico, mobilizacao). 'revelacao' aciona R-7.7 com a saliência da crise; 'revela_passivos_ocultos' aplica os passivos ao fiscal; 'zera_bonus_gaming' remove o bônus de R-3.4; 'forca_regime_ranking' obriga o EXE a adotar ranking público em uma área no ano seguinte.",
+  "formato_efeito": "Deltas aplicados às trilhas de R-3.1, a 'confianca_civica' ou a recursos do ano (capital_politico, mobilizacao). 'revelacao' aciona R-7.7 com a saliência da crise; 'revela_passivos_ocultos' aplica os passivos ao fiscal; 'zera_bonus_gaming' remove o bônus de R-3.4; 'forca_regime_ranking' obriga o EXE a adotar ranking público em uma área no ano seguinte; 'orcamento' (negativo) é um custo em orçamento depois da execução, pago conforme R-8.5.",
   "crises": [
     {
       "id": "crise-fiscal",
@@ -178,7 +178,7 @@
       "modificadores": [],
       "efeito_imediato": {},
       "respostas": [
-        { "id": "alocar-recursos", "texto": "Alocar 3 de orçamento na resposta", "efeito": { "fiscal": -1 } },
+        { "id": "alocar-recursos", "texto": "Alocar 3 de orçamento na resposta", "efeito": { "orcamento": -3, "fiscal": -1 } },
         { "id": "contratacao-emergencial", "texto": "Contratar sem licitação", "efeito": { "risco_integridade": 2 } },
         { "id": "nao-agir", "texto": "Não agir", "efeito": { "legitimidade": -2 } }
       ],

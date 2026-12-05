@@ -6,7 +6,7 @@ Projeto de Alberto Ferreira Filho (doutorado em Administração Pública, FGV EB
 
 ## Estado atual
 
-Marco 1 concluído: esqueleto do motor em `src/engine/` (criação da partida, trilhas, recursos, fases F1–F6, derrota coletiva, fim do mandato e visão por papel), com testes. Os próximos marcos estão descritos no `CLAUDE.md`.
+Marcos 1 e 2 concluídos: motor de regras completo em `src/engine/` (orçamento, execução, controle, crises, apuração, pontuação, neblina por papel e reconstrução pelo log), com testes. Os próximos marcos estão descritos no `CLAUDE.md`.
 
 ## Como começar
 
@@ -21,5 +21,6 @@ Requer Node.js 22 ou superior.
 - `CLAUDE.md`: contexto e regras de trabalho para o Claude Code
 - `docs/regras-v1.md`: livro de regras (fonte da verdade do motor)
 - `docs/design-estado.md`: estrutura do estado da partida e decisões de design
+- `docs/design-marco2.md`: etapas das fases, interpretações do livro e achados de balanceamento
 - `docs/primeiro-prompt.md`: prompt para iniciar o Marco 1
 - `data/`: cenário, cartas de programa e catálogo de crises

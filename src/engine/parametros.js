@@ -50,11 +50,86 @@ export const PARAMETROS = Object.freeze({
   LIMITE_PROGRAMAS_MINIMO: 1,
   DIVISOR_MOBILIZACAO: 4,
 
-  // R-4.1 [cal] (usado a partir do Marco 2)
+  // R-4.1 [cal]
   PONTOS_ACAO_POR_FASE: 3,
+
+  // R-5.1 [cal]
+  CHANCE_ALERTA_CORRETO: 0.7,
+
+  // R-5.2: envelopes da proposta de orçamento
+  ENVELOPES: Object.freeze(['saude', 'educacao', 'mobilidade', 'transparencia', 'medicao', 'reserva']),
+  CUSTO_MEDICAO: 1,
+
+  // R-5.3 [cal]
+  FRACAO_ORCAMENTO_REJEITADO: 0.7,
+
+  // R-5.4 [cal]
+  CUSTO_AUDIENCIA: 2,
+
+  // R-6.3 [cal]
+  PUBLICACOES: Object.freeze(['nao', 'basica', 'acessivel']),
+  CUSTO_PUBLICACAO_ACESSIVEL: 1,
+  LIMITE_PUBLICACOES_BASICAS: 4,
+
+  // R-6.4 [cal]
+  REGIMES: Object.freeze(['sem_metas', 'metas_internas', 'metas_com_punicao', 'ranking_publico']),
+  EFEITO_REGIME: Object.freeze({ sem_metas: 0, metas_internas: 1, metas_com_punicao: 1, ranking_publico: 1 }),
+  PERFIS_QUE_RESPONDEM_A_METAS_INTERNAS: Object.freeze(['santo', 'honesto']),
+
+  // R-6.5 [cal]
+  LIMIAR_CAPACIDADE_EFICAZ: 5,
+  EFICACIA_CAPACIDADE_BAIXA: 0.5,
+  EFICACIA_PRESSAO_CONTROLE: 0.5,
+
+  // R-6.6, R-6.7 [cal]
+  RISCO_CONTRATACAO_EMERGENCIAL: 2,
+  RISCO_FAVORECIMENTO: 1,
+
+  // Risco da carta (dados das cartas): chance de irregularidade oculta por ponto de risco [cal]
+  RISCO_CARTA_MAX: 3,
+  CHANCE_IRREGULARIDADE_POR_RISCO: 0.2,
+
+  // R-6.8 e R-7.2 [cal]
+  CUSTO_ADESAO: 1,
+  CUSTO_PEDIDO_ACESSO: 1,
+  CUSTO_DENUNCIA: 1,
+  CUSTO_MOBILIZAR_REVELACAO: 1,
+
+  // R-7.3 [cal]
+  CHANCE_ACHADO_BASE: 0.5,
+  CHANCE_ACHADO_POR_TRANSP_FATO: 0.05,
+  // Saliência de cada tipo de achado (R-7.7) [cal]
+  SALIENCIA_ACHADO: Object.freeze({ declaracao_a_maior: 0.6, gaming: 0.5, irregularidade: 0.7, passivo: 0.5 }),
+
+  // R-7.4 [cal]
+  LIMIAR_PRESSAO_CONTROLE: 3,
+
+  // R-7.5 [cal]
+  LIMIAR_LEI_DE_ACESSO: 5,
+
+  // R-7.7 [cal]
+  FATOR_REVELACAO: 3,
+  BONUS_ALCANCE_MOBILIZACAO: 0.3,
+  EXPECTATIVA_SANCAO: Object.freeze({ sancao: 1, branda: 0.5, nunca: 0.2 }),
+
+  // R-7.8 [cal]
+  LIMIAR_RESIGNACAO: 3,
+
+  // R-7.9 [cal]
+  BONUS_INTERMEDIACAO: 0.3,
 
   // R-9.4 e R-9.5 [cal]
   LIMIAR_REELEICAO: 5,
   LIMIAR_TRILHA_VITORIA_COLETIVA: 3,
   DIFERENCA_MAXIMA_EQUILIBRIO: 4,
+
+  // R-10: pontos brutos por evento e referência para normalizar a 0..100 [cal]
+  PONTOS: Object.freeze({
+    EXE: Object.freeze({ entrega: 1, valor_final: 1, reeleicao: 10 }),
+    LEG: Object.freeze({ emenda: 2, julgamento_coerente: 2, julgamento_incoerente: -1, cpi_com_achado: 3 }),
+    CTL: Object.freeze({ achado: 2, sancao: 2, ganho_transp_fato: 1, auditoria_sem_achado: -1 }),
+    SOC: Object.freeze({ audiencia_atendida: 2, denuncia_comprovada: 2, coproducao: 2 }),
+    PAR: Object.freeze({ contrato_sem_sancao: 2 }),
+  }),
+  REFERENCIA_PONTUACAO: Object.freeze({ EXE: 60, LEG: 30, CTL: 30, SOC: 30, PAR: 16 }),
 });

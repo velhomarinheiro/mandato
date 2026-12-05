@@ -1,7 +1,14 @@
 // Utilidades de teste: cenário padrão, papéis e congelamento profundo.
 import cenarioPadrao from '../../data/cenarios/porto-esperanca.json' with { type: 'json' };
+import programasJson from '../../data/cartas/programas.json' with { type: 'json' };
+import crisesJson from '../../data/crises.json' with { type: 'json' };
+import { criarPartida } from '../../src/engine/estado.js';
+import { resolverEtapa } from '../../src/engine/fases.js';
 
 export const cenario = cenarioPadrao;
+
+/** Pacote de dados que o motor recebe: cenário, cartas e catálogo de crises. */
+export const DADOS = Object.freeze({ cenario: cenarioPadrao, cartas: programasJson.cartas, crises: crisesJson.crises });
 
 export const PAPEIS_BASICOS = {
   EXE: { controle: 'humano' },
@@ -26,4 +33,29 @@ export function comAjuste(estado, fn) {
   const copia = structuredClone(estado);
   fn(copia);
   return copia;
+}
+
+/**
+ * Resolve etapas (com decisões padrão ou dadas por `decisoes(estado)`) até chegar
+ * ao ano/fase/etapa pedidos. Falha se a partida terminar antes.
+ */
+export function irAte(estado, { ano = estado.ano, fase, etapa }, decisoes = () => ({})) {
+  let e = estado;
+  for (let n = 0; !(e.ano === ano && e.fase === fase && e.etapa === etapa); n++) {
+    if (e.status !== 'em_andamento' || n > 300) throw new Error(`não chegou a ${ano}/${fase}/${etapa} (status ${e.status})`);
+    e = resolverEtapa(e, DADOS, decisoes(e)).estado;
+  }
+  return e;
+}
+
+/** Resolve a etapa atual e devolve só o estado. */
+export function resolver(estado, decisoes = {}) {
+  return resolverEtapa(estado, DADOS, decisoes).estado;
+}
+
+/** Estado novo já parado na etapa pedida do ano 1. */
+export function partidaEm(fase, etapa, { semente = 'm2', papeis = PAPEIS_BASICOS, ajuste } = {}) {
+  let e = criarPartida(cenarioPadrao, semente, papeis);
+  if (ajuste) e = comAjuste(e, ajuste);
+  return irAte(e, { fase, etapa });
 }

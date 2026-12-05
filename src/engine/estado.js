@@ -4,6 +4,7 @@ import { criarRng, escolherPonderado, inteiro } from './rng.js';
 import { calcularIndicadores, margemDeErro } from './indicadores.js';
 import { calcularRecursos } from './recursos.js';
 import { registrarNaCopia } from './log.js';
+import { novoAnoCorrente, pendentesVazios, placarInicial } from './comum.js';
 
 /** R-2.3: normaliza e valida os papéis em jogo. Aceita objeto { EXE: { controle } } ou lista de códigos. */
 export function normalizarPapeis(papeis) {
@@ -86,6 +87,7 @@ export function criarPartida(cenario, semente, papeis) {
     papeis: papeisNormalizados,
     ano: 1,
     fase: 'F1',
+    etapa: 'conjuntura',
     status: 'em_andamento',
     trilhas,
     indicadores: sIndicadores.indicadores,
@@ -93,9 +95,23 @@ export function criarPartida(cenario, semente, papeis) {
       confianca_civica: cenario.confianca_civica_inicial,
       perfis: sPerfis.perfis,
       passivos: sPassivos.passivos,
-      riscos: [],
+      riscos: [],                 // irregularidades, declarações a maior e gaming (R-7.3, R-9.4)
+      efeitosPendentes: [],       // efeitos de valor real que entram em anos seguintes (R-3.5)
+      mobilizacaoPerdida: 0,      // R-7.8: perda de mobilização da SOC no ano seguinte
+      alertaCorreto: null,        // R-5.1: se o alerta do Boletim apontou a crise de maior peso
     },
     recursos: null,
+    metas: Object.fromEntries(cenario.areas.map((a) => [a, 'sem_metas'])),  // R-6.4
+    programas: [],                // R-6.1
+    anoCorrente: novoAnoCorrente(),
+    pendentes: pendentesVazios(),  // efeitos públicos que valem no ano seguinte
+    mandato: {
+      houveSancao: false,          // R-7.7
+      houveRespostaBranda: false,  // R-7.7
+      audienciasIgnoradas: 0,      // R-5.4 e R-8.2
+      transpFatoInicial: trilhas.transp_fato,  // R-10 (CTL)
+    },
+    placar: placarInicial(papeisNormalizados),  // R-10: contadores brutos por papel
     crisesOcorridas: [],
     resultado: null,
     log: [],

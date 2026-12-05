@@ -1,8 +1,8 @@
 // Derrota coletiva (R-9.3), fim do ano 4 (R-9.4) e condição coletiva (R-9.5).
-// A pontuação por papel (R-10) fica para o Marco 2.
 import { PARAMETROS } from './parametros.js';
 import { aplicarDeltaNaCopia } from './trilhas.js';
 import { registrarNaCopia } from './log.js';
+import { calcularPontuacao, vencedores } from './pontuacao.js';
 
 const TRILHAS_DE_DERROTA = ['legitimidade', 'fiscal'];
 
@@ -12,7 +12,8 @@ export function verificarDerrotaColetiva(estado) {
   if (zeradas.length === 0 || estado.status === 'derrota_coletiva') return estado;
   const novo = structuredClone(estado);
   novo.status = 'derrota_coletiva';
-  novo.resultado = { motivo: 'derrota_coletiva', trilhas: zeradas };
+  // Todos perdem; a pontuação fica registrada só para o debriefing.
+  novo.resultado = { motivo: 'derrota_coletiva', trilhas: zeradas, vencedores: [], pontuacao: calcularPontuacao(novo) };
   registrarNaCopia(novo, 'derrota_coletiva', { trilhas: zeradas });
   return novo;
 }
@@ -38,16 +39,17 @@ function revelarRiscosNaCopia(copia) {
   const naoDetectados = copia.oculto.riscos.filter((r) => !r.detectado);
   const declaracoes = naoDetectados.filter((r) => r.tipo === 'declaracao_a_maior');
   const gaming = naoDetectados.filter((r) => r.tipo === 'gaming');
+  const irregularidades = naoDetectados.filter((r) => r.tipo === 'irregularidade');
   const passivos = copia.oculto.passivos.filter((p) => !p.revelado);
 
   for (let i = 0; i < declaracoes.length; i++) aplicarDeltaNaCopia(copia, 'legitimidade', -1);
   for (const p of passivos) aplicarDeltaNaCopia(copia, 'fiscal', -p.valor);
   copia.oculto.passivos = copia.oculto.passivos.map((p) => ({ ...p, revelado: true }));
 
-  registrarNaCopia(copia, 'riscos_revelados', { declaracoes_a_maior: declaracoes, passivos, gaming });
+  registrarNaCopia(copia, 'riscos_revelados', { declaracoes_a_maior: declaracoes, passivos, gaming, irregularidades });
 }
 
-/** R-9.4: fim do ano 4 (revelações, eleição e condição coletiva), sem a pontuação por papel. */
+/** R-9.4: fim do ano 4: revelações, eleição, pontuação por papel (R-10) e condição coletiva (R-9.5). */
 export function encerrarMandato(estado, cenario) {
   if (estado.ano !== cenario.anos || estado.fase !== 'F6') {
     throw new RangeError('encerrar o mandato só na F6 do último ano');
@@ -64,12 +66,15 @@ export function encerrarMandato(estado, cenario) {
   registrarNaCopia(copia, 'eleicao', { reeleito, legitimidade: copia.trilhas.legitimidade });
 
   const coletiva = avaliarCondicaoColetiva(copia.trilhas);
+  const pontuacao = calcularPontuacao(copia, { reeleito });
   copia.status = 'encerrada';
   copia.resultado = {
     motivo: 'fim_do_mandato',
     reeleito,
     vitoriaColetivaPossivel: coletiva.vitoriaPossivel,
     motivosSemVitoria: coletiva.motivos,
+    pontuacao,
+    vencedores: vencedores(pontuacao, coletiva.vitoriaPossivel),
   };
   registrarNaCopia(copia, 'mandato_encerrado', copia.resultado);
   return copia;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { criarPartida } from '../../src/engine/estado.js';
 import { avancarFase } from '../../src/engine/fases.js';
 import { visaoDoPapel } from '../../src/engine/visao.js';
-import { cenario, PAPEIS_BASICOS, PAPEIS_COM_PAR, comAjuste, congelar } from '../helpers/fixtures.js';
+import { cenario, DADOS, PAPEIS_BASICOS, PAPEIS_COM_PAR, comAjuste, congelar } from '../helpers/fixtures.js';
 
 const estado = () => criarPartida(cenario, 'neblina', PAPEIS_COM_PAR);
 const PAPEIS = ['EXE', 'LEG', 'CTL', 'SOC', 'PAR'];
@@ -71,7 +71,7 @@ test('R-3.6 passivos revelados passam a ser públicos', () => {
 });
 
 test('R-3.6 todos veem ano, fase, status e quais papéis estão em jogo', () => {
-  const e = avancarFase(estado(), cenario).estado;
+  const e = avancarFase(estado(), DADOS).estado;
   const v = visaoDoPapel(e, 'LEG');
   assert.equal(v.papel, 'LEG');
   assert.equal(v.ano, 1);
