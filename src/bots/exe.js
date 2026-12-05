@@ -1,0 +1,167 @@
+// Bot do Executivo (R-11). Perfis:
+// - resultadista: corre atrás de entregas e indicadores; aceita riscos (ranking, emergencial, favorecimento).
+// - prudente: responsabilidade fiscal e transparência; metas internas, publicação acessível, declaração honesta.
+import { NOME_AREA, NOME_ENVELOPE, nomeCarta, nomeCrise, listar, ordenarPor, areaMaisFraca, dividirEntreAreas, escolherRespostaDeCrise } from './comum.js';
+
+export const PERFIS_EXE = ['resultadista', 'prudente'];
+
+const PESOS_CRISE = {
+  resultadista: { legitimidade: 3, fiscal: 1, capacidade: 2, capital_politico: 1, transp_fato: 0.5, transp_direito: 0.5, risco_integridade: -0.3, confianca_civica: 0.5, orcamento: 0.3, forca_regime_ranking: 1 },
+  prudente: { legitimidade: 3, fiscal: 3, capacidade: 2, capital_politico: 0.5, transp_fato: 1, transp_direito: 1, risco_integridade: -1, confianca_civica: 1, orcamento: 0.5, forca_regime_ranking: -1 },
+};
+
+function proposta(visao, menu, perfil) {
+  const total = menu.total;
+  const p = Object.fromEntries(menu.envelopes.map((e) => [e, 0]));
+  if (perfil === 'prudente') {
+    if (total >= 6) p.medicao = 1;
+    p.transparencia = total >= 9 ? 2 : total >= 6 ? 1 : 0;
+    p.reserva = total >= 10 ? 2 : total >= 8 ? 1 : 0;
+  }
+  const resto = total - p.medicao - p.transparencia - p.reserva;
+  const fraca = areaMaisFraca(visao, menu.areas);
+  const prioridade = [fraca, ...menu.areas.filter((a) => a !== fraca)];
+  Object.assign(p, dividirEntreAreas(resto, prioridade));
+  const extras = ['medicao', 'transparencia', 'reserva'].filter((e) => p[e] > 0).map((e) => `${p[e]} para ${NOME_ENVELOPE[e]}`);
+  const explicacao = perfil === 'prudente'
+    ? `Proposta prudente: ${extras.length ? listar(extras) : 'nada fora das áreas'}; ${resto} entre as áreas, priorizando ${NOME_AREA[fraca]} (indicador mais baixo).`
+    : `Todo o orçamento (${total}) vai para as áreas, para maximizar entregas; prioridade para ${NOME_AREA[fraca]} (indicador mais baixo).`;
+  return { decisao: { proposta: p }, explicacao };
+}
+
+function audiencia(visao, menu, perfil) {
+  const atender = perfil === 'prudente' || visao.trilhas.legitimidade <= 4;
+  const origem = ordenarPor(menu.origens.filter((o) => o.de !== 'medicao'), (o) => o.maximo)[0];
+  if (!atender || !origem) {
+    return { decisao: {}, explicacao: `Mantive a proposta: a audiência sobre ${NOME_AREA[menu.area]} não muda as prioridades do governo.` };
+  }
+  return {
+    decisao: { remanejar: { de: origem.de, quantidade: 1 } },
+    explicacao: `Atendi a audiência pública: remanejei 1 de ${NOME_ENVELOPE[origem.de]} para ${NOME_AREA[menu.area]}.`,
+  };
+}
+
+const INTEGRIDADE = 'transversal-programa-integridade';
+
+function pontuarCarta(carta, perfil, jaTemIntegridade) {
+  if (perfil === 'resultadista') return carta.entregas * 2 + carta.efeitoValor * 1.5 + (carta.tipo === 'contrato' ? 1 : 0);
+  // Prudente: valor e entregas com pouco risco; o programa de integridade vem primeiro, uma vez no mandato.
+  if (carta.id === INTEGRIDADE) return jaTemIntegridade ? -Infinity : 10;
+  return carta.efeitoValor * 2 + carta.entregas - carta.risco + (carta.exigeSoc ? 1 : 0) + (carta.area === null ? 0.5 : 0);
+}
+
+function execucao(visao, menu, dados, perfil) {
+  const saldo = { ...menu.saldo };
+  let vagas = menu.limiteVagas;
+  let acoes = menu.limiteAcoes;
+  const programas = [];
+  const jaTemIntegridade = visao.programas.some((p) => p.carta === INTEGRIDADE);
+  const candidatas = ordenarPor(
+    menu.cartas.filter((c) => !(c.id === INTEGRIDADE && jaTemIntegridade)),
+    (c) => pontuarCarta(c, perfil, jaTemIntegridade),
+  );
+  let integridadeNesteAno = false;
+  for (const c of candidatas) {
+    if (acoes < 1 || c.vagas > vagas) continue;
+    if (c.id === INTEGRIDADE && integridadeNesteAno) continue;
+    const fonte = ordenarPor(c.fontes.filter((f) => saldo[f] >= c.custo), (f) => saldo[f])[0];
+    if (!fonte) continue;
+    saldo[fonte] -= c.custo;
+    vagas -= c.vagas;
+    if (c.id === INTEGRIDADE) integridadeNesteAno = true;
+    acoes -= 1;
+    let publicacao = 'basica';
+    if (perfil === 'prudente' && saldo.transparencia >= menu.custoPublicacaoAcessivel) {
+      publicacao = 'acessivel';
+      saldo.transparencia -= menu.custoPublicacaoAcessivel;
+    }
+    programas.push({ carta: c.id, publicacao, ...(c.area ? {} : { fonte }), _entregas: c.entregas });
+  }
+
+  // Resultadista: contratação emergencial no programa de mais entregas e favorecimento se sobrar ação.
+  let favorecimentos = 0;
+  if (perfil === 'resultadista' && programas.length) {
+    if (acoes >= 1) {
+      ordenarPor(programas, (p) => p._entregas)[0].emergencial = true;
+      acoes -= 1;
+    }
+    if (acoes >= 1 && menu.capitalPolitico <= 2) {
+      favorecimentos = 1;
+      acoes -= 1;
+    }
+  }
+  programas.forEach((p) => { delete p._entregas; });
+
+  const regime = perfil === 'resultadista' ? 'ranking_publico' : 'metas_internas';
+  const metas = Object.fromEntries(Object.keys(menu.metasAtuais).map((a) => [a, regime]));
+  if (menu.exigeRanking && !Object.values(metas).includes('ranking_publico')) metas[areaMaisFraca(visao, Object.keys(metas))] = 'ranking_publico';
+
+  const nomes = programas.map((p) => `${nomeCarta(dados, p.carta)}${p.emergencial ? ' (emergencial)' : ''}`);
+  const partes = [
+    programas.length ? `Executei ${listar(nomes)}` : 'Não executei programas (sem orçamento ou vagas)',
+    `metas: ${regime === 'ranking_publico' ? 'ranking público' : 'metas internas'}`,
+    programas.length ? `publicação ${perfil === 'prudente' ? 'acessível quando possível' : 'básica'}` : null,
+    favorecimentos ? 'favoreci um aliado para recompor capital político' : null,
+  ].filter(Boolean);
+  return { decisao: { programas, metas, favorecimentos }, explicacao: `${partes.join('; ')}.` };
+}
+
+function declaracao(visao, menu, perfil) {
+  if (perfil === 'resultadista') {
+    // Infla em 1 a entrega de um programa sem publicação acessível (onde CTL e SOC não veem o detalhe).
+    const alvo = menu.programas.find((p) => p.publicacao !== 'acessivel');
+    if (alvo) {
+      return {
+        decisao: { entregas: { [alvo.id]: alvo.realizadas + 1 } },
+        explicacao: 'Declarei as entregas com uma margem otimista num programa sem publicação detalhada.',
+      };
+    }
+  }
+  return { decisao: {}, explicacao: 'Declarei exatamente as entregas realizadas.' };
+}
+
+function respostaPedidos(visao, menu, perfil) {
+  const responder = perfil === 'prudente' || visao.trilhas.transp_direito >= 5;
+  const respostas = Object.fromEntries(menu.pedidos.map((id) => [id, responder ? 'responder' : 'recusar']));
+  return {
+    decisao: { respostas },
+    explicacao: responder
+      ? 'Respondi aos pedidos de acesso: a lei existe e deve ser cumprida.'
+      : 'Recusei os pedidos de acesso: a transparência de direito ainda é baixa e responder custa capacidade.',
+  };
+}
+
+function responsabilizacao(visao, menu) {
+  let capital = menu.capitalPolitico;
+  const respostas = {};
+  for (const id of menu.revelacoes) {
+    respostas[id] = capital > 0 ? 'pagar_capital' : 'perder_legitimidade';
+    if (capital > 0) capital -= 1;
+  }
+  const pagas = Object.values(respostas).filter((r) => r === 'pagar_capital').length;
+  return {
+    decisao: { respostas },
+    explicacao: pagas === menu.revelacoes.length
+      ? 'Respondi às informações claras gastando capital político, para preservar a legitimidade.'
+      : `Gastei o capital político que tinha (${pagas}); nas demais revelações o governo perde legitimidade.`,
+  };
+}
+
+function respostaCrise(visao, menu, dados, perfil) {
+  const r = escolherRespostaDeCrise(menu, dados, PESOS_CRISE[perfil]);
+  return { decisao: { resposta: r.id }, explicacao: `Diante de "${nomeCrise(dados, menu.crise)}", escolhi: ${r.texto.toLowerCase()}.` };
+}
+
+/** Decide pelo Executivo na etapa do menu. */
+export function decidirEXE(visao, menu, dados, perfil = 'prudente') {
+  switch (menu.etapa) {
+    case 'proposta': return proposta(visao, menu, perfil);
+    case 'audiencia': return audiencia(visao, menu, perfil);
+    case 'execucao': return execucao(visao, menu, dados, perfil);
+    case 'declaracao': return declaracao(visao, menu, perfil);
+    case 'resposta_pedidos': return respostaPedidos(visao, menu, perfil);
+    case 'responsabilizacao': return responsabilizacao(visao, menu);
+    case 'resposta': return respostaCrise(visao, menu, dados, perfil);
+    default: return { decisao: {}, explicacao: 'Sem decisão nesta etapa.' };
+  }
+}
