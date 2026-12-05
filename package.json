@@ -20,6 +20,7 @@
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "socket.io-client": "^4.8.4"
   }
 }

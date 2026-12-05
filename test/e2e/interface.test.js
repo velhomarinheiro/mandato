@@ -1,0 +1,169 @@
+// Teste de ponta a ponta da interface (Marco 6) com o Chromium do ambiente.
+// Fica pulado se o Playwright não estiver disponível (ele não é dependência do projeto).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { criarApp } from '../../src/server/app.js';
+import { criarServico } from '../../src/server/servico.js';
+import { criarRepositorioMemoria } from '../../src/server/repositorio/memoria.js';
+import { DADOS } from '../helpers/fixtures.js';
+
+const require = createRequire(import.meta.url);
+let chromium = null;
+for (const caminho of ['playwright', '/opt/node22/lib/node_modules/playwright']) {
+  try { ({ chromium } = require(caminho)); break; } catch { /* tenta o próximo */ }
+}
+const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const pular = !chromium && 'Playwright indisponível neste ambiente';
+
+let servidor;
+let base;
+let navegador;
+
+before(async () => {
+  if (pular) return;
+  const servico = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS });
+  servidor = criarApp({ servico, registrarErro: () => {} });
+  await new Promise((ok) => servidor.http.listen(0, ok));
+  base = `http://localhost:${servidor.http.address().port}`;
+  navegador = await chromium.launch();
+});
+
+after(async () => {
+  if (pular) return;
+  await navegador.close();
+  servidor.io.close();
+  await new Promise((ok) => servidor.http.close(ok));
+});
+
+async function novaPagina() {
+  const pagina = await navegador.newPage({ viewport: { width: 1280, height: 900 } });
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(e.message));
+  pagina.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+  return { pagina, erros };
+}
+
+/** Violações do axe (WCAG 2.1 A e AA). */
+async function auditar(pagina) {
+  await pagina.addScriptTag({ content: AXE });
+  const r = await pagina.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }));
+  return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
+}
+
+async function comecarSolo(pagina, papel) {
+  await pagina.goto(base);
+  await pagina.selectOption('#titulo-solo ~ form select', papel);
+  await pagina.click('#titulo-solo ~ form button');
+  await pagina.waitForSelector('#tit-vez');
+}
+
+/** Envia a decisão inicial de cada formulário até o fim da partida. Devolve as etapas jogadas. */
+async function jogarAteOFim(pagina) {
+  const etapas = [];
+  for (let i = 0; i < 150; i++) {
+    await pagina.waitForFunction(() => document.querySelector('.formulario-decisao button[type=submit]') || document.getElementById('tit-relatorio'), null, { timeout: 15000 });
+    if (await pagina.$('#tit-relatorio')) return etapas;
+    etapas.push(await pagina.textContent('#tit-vez'));
+    const antes = await pagina.textContent('.sala-topo');
+    await pagina.click('.formulario-decisao button[type=submit]');
+    const erro = await Promise.race([
+      pagina.waitForFunction((a) => document.querySelector('.sala-topo')?.textContent !== a || document.getElementById('tit-relatorio'), antes, { timeout: 10000 }).then(() => null),
+      pagina.waitForSelector('.formulario-decisao .mensagem-erro', { timeout: 10000 }).then((el) => el.textContent()),
+    ]);
+    assert.equal(erro, null, `decisão inicial recusada em "${etapas.at(-1)}"`);
+  }
+  throw new Error('a partida não terminou');
+}
+
+for (const papel of ['EXE', 'LEG', 'CTL', 'SOC']) {
+  test(`Marco 6: partida solo completa pela interface como ${papel}, com Relatório de Mandato`, { skip: pular, timeout: 120000 }, async () => {
+    const { pagina, erros } = await novaPagina();
+    await comecarSolo(pagina, papel);
+    const etapas = await jogarAteOFim(pagina);
+    assert.ok(etapas.length > 0);
+    assert.ok(await pagina.$('#tit-relatorio'));
+    assert.match(await pagina.textContent('[aria-labelledby=tit-relatorio]'), /Pontuação por papel/);
+    assert.deepEqual(erros, []);
+    await pagina.close();
+  });
+}
+
+test('Marco 6: mão de cartas desativa o que não cabe e envia a jogada', { skip: pular, timeout: 60000 }, async () => {
+  const { pagina, erros } = await novaPagina();
+  await comecarSolo(pagina, 'EXE');
+  while (!(await pagina.textContent('#tit-vez')).includes('Execução')) {
+    const antes = await pagina.textContent('.sala-topo');
+    await pagina.click('.formulario-decisao button[type=submit]');
+    await pagina.waitForFunction((a) => document.querySelector('.sala-topo').textContent !== a, antes);
+  }
+  for (let k = 0; k < 3; k++) {
+    const c = await pagina.$('.mao input[name=carta]:not([disabled]):not(:checked)');
+    if (c) await c.check();
+  }
+  assert.doesNotMatch(await pagina.textContent('.resumo-mao'), /insuficiente|limite/);
+  assert.doesNotMatch(await pagina.textContent('.mao'), /null|undefined/);
+  const antes = await pagina.textContent('.sala-topo');
+  await pagina.click('.formulario-decisao button[type=submit]');
+  await pagina.waitForFunction((a) => document.querySelector('.sala-topo').textContent !== a, antes);
+  assert.ok(await pagina.$('#tit-programas'));
+  assert.deepEqual(erros, []);
+  await pagina.close();
+});
+
+test('Marco 6: acessibilidade WCAG 2.1 AA (axe) no início, no jogo e no relatório, nos três modos', { skip: pular, timeout: 120000 }, async () => {
+  const { pagina } = await novaPagina();
+  // Controle: uma página com falha conhecida precisa ser apontada (o auditor está funcionando).
+  await pagina.setContent('<html lang="pt-BR"><body><main><input type="text"><p style="color:#bbb;background:#fff">baixo contraste</p></main></body></html>');
+  assert.ok((await auditar(pagina)).length >= 2, 'o axe deveria apontar campo sem rótulo e contraste baixo');
+  const violacoes = [];
+  for (const modo of [[], ['daltonico'], ['contraste'], ['texto-maior']]) {
+    await pagina.goto(base);
+    await pagina.evaluate((m) => localStorage.setItem('mandato:preferencias', JSON.stringify(Object.fromEntries(m.map((x) => [x, true])))), modo);
+    await pagina.reload();
+    await pagina.waitForSelector('#titulo-solo');
+    violacoes.push(...(await auditar(pagina)).map((v) => `[início ${modo}] ${v}`));
+    await comecarSolo(pagina, 'EXE');
+    violacoes.push(...(await auditar(pagina)).map((v) => `[jogo ${modo}] ${v}`));
+  }
+  await jogarAteOFim(pagina);
+  violacoes.push(...(await auditar(pagina)).map((v) => `[relatório] ${v}`));
+  assert.deepEqual(violacoes, []);
+  await pagina.close();
+});
+
+test('Marco 6: teclado: o formulário de decisão é alcançável e enviável só com Tab e Enter', { skip: pular, timeout: 60000 }, async () => {
+  const { pagina } = await novaPagina();
+  await comecarSolo(pagina, 'EXE');
+  // O foco vai para o título "Sua vez" quando o turno começa.
+  assert.equal(await pagina.evaluate(() => document.activeElement?.id), 'tit-vez');
+  for (let i = 0; i < 40; i++) {
+    await pagina.keyboard.press('Tab');
+    if (await pagina.evaluate(() => document.activeElement?.matches('.formulario-decisao button[type=submit]'))) break;
+  }
+  assert.ok(await pagina.evaluate(() => document.activeElement?.matches('.formulario-decisao button[type=submit]')), 'Tab não chegou ao botão de envio');
+  const antes = await pagina.textContent('.sala-topo');
+  await pagina.keyboard.press('Enter');
+  await pagina.waitForFunction((a) => document.querySelector('.sala-topo').textContent !== a, antes);
+  await pagina.close();
+});
+
+test('Marco 6: painel do professor mostra o código e permite vetar a crise', { skip: pular, timeout: 60000 }, async () => {
+  const { pagina, erros } = await novaPagina();
+  await pagina.goto(base);
+  for (const p of ['EXE', 'LEG', 'CTL', 'SOC']) await pagina.selectOption(`select[name=controle-${p}]`, { index: 1 });
+  await pagina.check('input[name=arbitra]');
+  await pagina.click('#titulo-criar ~ form button[type=submit]');
+  await pagina.waitForSelector('.codigo-grande');
+  assert.match(await pagina.textContent('.codigo-grande'), /^[A-Z]{6}$/);
+  await pagina.waitForSelector('#tit-controle ~ form');
+  assert.match(await pagina.textContent('.sala-topo'), /Ano 1 de 4/);
+  const vetar = await pagina.$('#tit-controle ~ form input[type=radio]:not([value=""])');
+  await vetar.check();
+  await pagina.click('#tit-controle ~ form button[type=submit]');
+  // Só há bots: depois do veto, a partida corre até o sorteio do ano seguinte (ou até o fim).
+  await pagina.waitForFunction(() => !/Ano 1 de 4/.test(document.querySelector('.sala-topo').textContent));
+  assert.deepEqual(erros, []);
+  await pagina.close();
+});
