@@ -93,3 +93,29 @@ test('R-9.3 derrota coletiva é verificada ao fim de cada etapa', () => {
   assert.equal(zerado.status, 'derrota_coletiva');
   assert.equal(zerado.fase, 'F5');
 });
+
+// ---------- R-9.6 ----------
+
+test('R-9.6 a poupança do ano recupera Saúde Fiscal: +1 a cada 2 de reserva depositada e sobras', async () => {
+  const { recuperacaoFiscal } = await import('../../src/engine/apuracao.js');
+  const ambas = { conta_reserva: true, conta_sobra: true, divisor: 2 };
+  assert.equal(recuperacaoFiscal({ reserva: 1, sobra: 2 }, ambas), 1);
+  assert.equal(recuperacaoFiscal({ reserva: 2, sobra: 2 }, ambas), 2);
+  assert.equal(recuperacaoFiscal({ reserva: 1, sobra: 0 }, ambas), 0);
+  assert.equal(recuperacaoFiscal({ reserva: 3, sobra: 5 }, { ...ambas, conta_sobra: false }), 1);
+  assert.equal(recuperacaoFiscal({ reserva: 3, sobra: 5 }, { ...ambas, conta_reserva: false }), 2);
+  assert.equal(recuperacaoFiscal({ reserva: 9, sobra: 9 }, undefined), 0);
+});
+
+test('R-9.6 a recuperação fiscal entra na apuração e é pública', () => {
+  const e = resolver(antesDaApuracao((x) => {
+    x.trilhas.fiscal = 5;
+    x.anoCorrente.orcamento.aprovado.reserva = 2;
+    x.anoCorrente.orcamento.saldo = { saude: 1, educacao: 0, mobilidade: 1, transparencia: 0, medicao: 0, reserva: 0 };
+    x.anoCorrente.crise.id = 'falha-algoritmica'; // resposta sem efeito fiscal
+  }));
+  const ev = e.log.find((x) => x.tipo === 'recuperacao_fiscal');
+  assert.deepEqual(ev.dados, { reserva: 2, sobra: 2, ganho: 2 });
+  assert.deepEqual(ev.visivel, ['todos']);
+  assert.equal(e.trilhas.fiscal, 7);
+});

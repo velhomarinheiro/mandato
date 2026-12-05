@@ -107,11 +107,13 @@ test('R-8.3 o plano de contingência anula a perda fiscal da resposta à enchent
     x.recursos.EXE.reserva = 3;
   };
   const e0 = comCrise('enchente-zona-norte', comPlano);
+  // Resolver a resposta também dispara a apuração; desconta-se a recuperação fiscal (R-9.6).
+  const ganho = (x) => x.log.find((ev) => ev.tipo === 'recuperacao_fiscal' && ev.ano === x.ano)?.dados.ganho ?? 0;
   const e = resolver(e0, { EXE: { resposta: 'alocar-recursos' } });
-  assert.equal(e.trilhas.fiscal, e0.trilhas.fiscal);
+  assert.equal(e.trilhas.fiscal - ganho(e), e0.trilhas.fiscal);
   const s0 = comCrise('enchente-zona-norte', (x) => { x.recursos.EXE.reserva = 3; });
   const s = resolver(s0, { EXE: { resposta: 'alocar-recursos' } });
-  assert.equal(s.trilhas.fiscal, s0.trilhas.fiscal - 1);
+  assert.equal(s.trilhas.fiscal - ganho(s), s0.trilhas.fiscal - 1);
 });
 
 test('R-8.3 o programa de integridade reduz a saliência do escândalo', () => {

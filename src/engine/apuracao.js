@@ -29,6 +29,28 @@ function aplicarEfeitosDoAnoNaCopia(copia, dados) {
   }
 }
 
+/**
+ * R-9.6: a poupança do ano recupera Saúde Fiscal. Conforme a regra do cenário,
+ * contam a reserva depositada no ano e/ou as sobras dos envelopes não gastos.
+ */
+export function recuperacaoFiscal({ reserva, sobra }, regra) {
+  if (!regra) return 0;
+  const base = (regra.conta_reserva ? reserva : 0) + (regra.conta_sobra ? sobra : 0);
+  return Math.floor(base / regra.divisor);
+}
+
+const ENVELOPES_GASTAVEIS = ['saude', 'educacao', 'mobilidade', 'transparencia'];
+
+function aplicarRecuperacaoFiscalNaCopia(copia, dados) {
+  const orc = copia.anoCorrente.orcamento;
+  if (!orc.aprovado) return;
+  const reserva = orc.aprovado.reserva;
+  const sobra = ENVELOPES_GASTAVEIS.reduce((s, e) => s + (orc.saldo?.[e] ?? 0), 0);
+  const ganho = recuperacaoFiscal({ reserva, sobra }, dados.cenario.recuperacao_fiscal);
+  if (ganho > 0) aplicarDeltaSimplesNaCopia(copia, 'fiscal', ganho);
+  registrarNaCopia(copia, 'recuperacao_fiscal', { reserva, sobra, ganho });
+}
+
 /** R-9.1 passo 3: indicadores com ruído (R-3.3) e gaming não detectado do ano (R-3.4). */
 function recalcularIndicadoresNaCopia(copia, dados) {
   const bonusPorArea = {};
@@ -45,6 +67,7 @@ function recalcularIndicadoresNaCopia(copia, dados) {
 export function apurarAnoNaCopia(copia, dados) {
   const vencidos = aplicarEfeitosDeValorNaCopia(copia);
   aplicarEfeitosDoAnoNaCopia(copia, dados);
+  aplicarRecuperacaoFiscalNaCopia(copia, dados);
   recalcularIndicadoresNaCopia(copia, dados);
 
   // Passo 4: Relatório Anual por papel, respeitando a neblina (R-3.6)
