@@ -6,12 +6,13 @@ Projeto de Alberto Ferreira Filho (doutorado em Administração Pública, FGV EB
 
 ## Estado atual
 
-Marcos 1 e 2 concluídos: motor de regras completo em `src/engine/` (orçamento, execução, controle, crises, apuração, pontuação, neblina por papel e reconstrução pelo log), com testes. Os próximos marcos estão descritos no `CLAUDE.md`.
+Marcos 1 a 3 concluídos: motor de regras completo em `src/engine/` (orçamento, execução, controle, crises, apuração, pontuação, neblina por papel e reconstrução pelo log) e carregamento com validação dos dados em `src/dados/`, com testes. Os próximos marcos estão descritos no `CLAUDE.md`.
 
 ## Como começar
 
 ```
-npm test
+npm test               # todos os testes
+npm run validar-dados  # valida os JSON de data/ (aponta campos faltando ou inválidos)
 ```
 
 Requer Node.js 22 ou superior.
