@@ -19,6 +19,8 @@ const BANDEIRAS_DE_CRISE = ['revelacao', 'revela_passivos_ocultos', 'zera_bonus_
 
 export const ARQUIVO_CARTAS = 'cartas/programas.json';
 export const ARQUIVO_CRISES = 'crises.json';
+export const ARQUIVO_REFERENCIAS = 'referencias.json';
+export const TENSOES_DE_LEITURA = ['medir', 'abrir', 'controlar', 'geral'];
 export const arquivoDoCenario = (id) => `cenarios/${id ?? 'cenario'}.json`;
 
 // ---------------------------------------------------------------- utilidades
@@ -445,12 +447,66 @@ function validarReferencias(programas, catalogo) {
   return [...colCartas.problemas, ...colCrises.problemas];
 }
 
-/** Valida o pacote completo: cenário, cartas, crises e referências entre eles. */
-export function validarDados({ cenario, programas, crises }) {
+// ---------------------------------------------------------------- leituras de referência
+
+/**
+ * Valida o catálogo de leituras (data/referencias.json) e as listas `referencias`
+ * de cartas e crises. É informação didática: não muda nenhuma regra do motor.
+ */
+export function validarLeituras(referencias, programas, catalogo) {
+  const col = criarColetor(ARQUIVO_REFERENCIAS);
+  const colCartas = criarColetor(ARQUIVO_CARTAS);
+  const colCrises = criarColetor(ARQUIVO_CRISES);
+  if (!ehObjeto(referencias)) {
+    col.erro('', 'o arquivo deve conter um objeto com "obras" e "regras"');
+    return col.problemas;
+  }
+  const obras = lista(col, referencias, 'obras', '', { naoVazia: true }) ?? [];
+  idsUnicos(col, obras, 'obras');
+  obras.forEach((obra, i) => {
+    const base = `obras[${i}]`;
+    if (!ehObjeto(obra)) {
+      col.erro(base, 'cada obra deve ser um objeto');
+      return;
+    }
+    texto(col, obra, 'id', base);
+    texto(col, obra, 'curta', base);
+    texto(col, obra, 'citacao', base);
+    booleano(col, obra, 'a_conferir', base);
+    const tensao = texto(col, obra, 'tensao', base);
+    if (tensao !== undefined && !TENSOES_DE_LEITURA.includes(tensao)) col.erro(`${base}.tensao`, `tensão inválida ${descrever(tensao)}; use ${TENSOES_DE_LEITURA.join(', ')}`);
+  });
+  const ids = new Set(obras.filter(ehObjeto).map((o) => o.id));
+  const conferirIds = (c, caminho, valor) => {
+    if (!Array.isArray(valor)) {
+      c.erro(caminho, `deve ser uma lista de ids de obras, veio ${descrever(valor)}`);
+      return;
+    }
+    valor.forEach((id, j) => {
+      if (!ids.has(id)) c.erro(`${caminho}[${j}]`, `a obra ${descrever(id)} não existe em ${ARQUIVO_REFERENCIAS}`);
+    });
+  };
+  const regras = objeto(col, referencias, 'regras', '') ?? {};
+  for (const [codigo, lista_] of Object.entries(regras)) {
+    if (!/^R-\d+\.\d+$/.test(codigo)) col.erro(`regras.${codigo}`, 'use o código da regra no formato R-x.y');
+    conferirIds(col, `regras.${codigo}`, lista_);
+  }
+  (Array.isArray(programas?.cartas) ? programas.cartas : []).forEach((carta, i) => {
+    if (ehObjeto(carta) && 'referencias' in carta) conferirIds(colCartas, `cartas[${i}].referencias`, carta.referencias);
+  });
+  (Array.isArray(catalogo?.crises) ? catalogo.crises : []).forEach((crise, i) => {
+    if (ehObjeto(crise) && 'referencias' in crise) conferirIds(colCrises, `crises[${i}].referencias`, crise.referencias);
+  });
+  return [...col.problemas, ...colCartas.problemas, ...colCrises.problemas];
+}
+
+/** Valida o pacote completo: cenário, cartas, crises e referências entre eles (e as leituras, se vierem). */
+export function validarDados({ cenario, programas, crises, referencias }) {
   return [
     ...validarCenario(cenario),
     ...validarCartas(programas, cenario),
     ...validarCrises(crises, cenario),
     ...validarReferencias(programas, crises),
+    ...(referencias === undefined ? [] : validarLeituras(referencias, programas, crises)),
   ];
 }

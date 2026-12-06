@@ -4,7 +4,7 @@ import { criarServico } from '../../src/server/servico.js';
 import { criarRepositorioMemoria } from '../../src/server/repositorio/memoria.js';
 import { decidirBot } from '../../src/bots/index.js';
 import { reconstruirPartida } from '../../src/engine/reconstruir.js';
-import { DADOS } from '../helpers/fixtures.js';
+import { DADOS, REFERENCIAS } from '../helpers/fixtures.js';
 
 /** Um "aluno" que joga com a lógica do bot prudente, mas pelo caminho humano (intenções). */
 async function jogarComoHumano(servico, codigo, token, perfil = 'prudente') {
@@ -150,6 +150,16 @@ test('catálogo público: o cenário traz a descrição e só as trilhas iniciai
   assert.equal(c.descricao, DADOS.cenario.descricao);
   assert.deepEqual(Object.keys(c.trilhas_iniciais), ['legitimidade', 'capacidade', 'fiscal', 'transp_direito', 'transp_fato']);
   assert.doesNotMatch(JSON.stringify(c), /confianca_civica|risco_integridade|valor|passivos|perfis/);
+});
+
+test('catálogo público traz as leituras de referência, e cartas e crises só citam obras que existem', () => {
+  const c = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS, referencias: REFERENCIAS }).catalogo();
+  const ids = new Set(c.referencias.obras.map((o) => o.id));
+  assert.ok(ids.size > 0);
+  assert.ok(Object.keys(c.referencias.regras).includes('R-3.4'));
+  for (const id of [...c.cartas.flatMap((x) => x.referencias), ...c.crises.flatMap((x) => x.referencias), ...Object.values(c.referencias.regras).flat()]) assert.ok(ids.has(id), id);
+  const semLeituras = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS }).catalogo().referencias;
+  assert.deepEqual(semLeituras, { obras: [], regras: {} });
 });
 
 test('R-6.11 catálogo público traz o setor do Plano Diretor e o contratado de cada carta', () => {

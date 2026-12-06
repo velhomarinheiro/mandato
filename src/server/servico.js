@@ -24,7 +24,7 @@ import { PARAMETROS } from '../engine/parametros.js';
 
 const TENTATIVAS_DE_CODIGO = 20;
 
-export function criarServico({ repositorio, dados, gerar = {}, relogio = RELOGIO_DO_SISTEMA, registrarErro = (err) => console.error(err) }) {
+export function criarServico({ repositorio, dados, referencias = { obras: [], regras: {} }, gerar = {}, relogio = RELOGIO_DO_SISTEMA, registrarErro = (err) => console.error(err) }) {
   const novoCodigo = gerar.codigo ?? gerarCodigo;
   const novoToken = gerar.token ?? gerarToken;
   const novaSemente = gerar.semente ?? (() => gerarToken().slice(0, 12));
@@ -132,12 +132,14 @@ export function criarServico({ repositorio, dados, gerar = {}, relogio = RELOGIO
           trilhas_iniciais: Object.fromEntries(PARAMETROS.TRILHAS_VISIVEIS.map((t) => [t, c.trilhas_iniciais[t]])),
         },
         cronometro: { opcoesMinutos: PARAMETROS.PRAZO_ETAPA_OPCOES_MINUTOS, respostaCrisePadraoMinutos: PARAMETROS.PRAZO_RESPOSTA_CRISE_MINUTOS },
-        cartas: dados.cartas.map(({ id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado, exige_soc, efeitos_extras, incentivo_gaming, prevencao, na_vida_real }) => ({
-          id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado: contratado ?? null, exige_soc, efeitos_extras, incentivo_gaming: incentivo_gaming ?? 0, prevencao: prevencao ?? null, na_vida_real,
+        cartas: dados.cartas.map(({ id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado, exige_soc, efeitos_extras, incentivo_gaming, prevencao, na_vida_real, referencias: refs }) => ({
+          id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado: contratado ?? null, exige_soc, efeitos_extras, incentivo_gaming: incentivo_gaming ?? 0, prevencao: prevencao ?? null, na_vida_real, referencias: refs ?? [],
         })),
-        crises: dados.crises.map(({ id, nome, papel_atingido, respostas, resposta_padrao, foco_atencao }) => ({
-          id, nome, papel_atingido, resposta_padrao, foco_atencao: foco_atencao ?? null, respostas: respostas.map(({ id: rid, texto, efeito }) => ({ id: rid, texto, efeito })),
+        crises: dados.crises.map(({ id, nome, papel_atingido, respostas, resposta_padrao, foco_atencao, referencias: refs }) => ({
+          id, nome, papel_atingido, resposta_padrao, foco_atencao: foco_atencao ?? null, referencias: refs ?? [], respostas: respostas.map(({ id: rid, texto, efeito }) => ({ id: rid, texto, efeito })),
         })),
+        // Leituras de referência: informação didática pública, como a bibliografia impressa no manual.
+        referencias: { obras: referencias.obras, regras: referencias.regras },
       };
     },
 

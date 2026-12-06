@@ -29,7 +29,8 @@
       "exige_soc": false,
       "efeitos_extras": {},
       "na_vida_real": "Hospitais e unidades de saúde geridos por OS mediante contrato com metas.",
-      "fonte": "Pollitt e Bouckaert: ferramentas da Nova Gestão Pública."
+      "fonte": "Pollitt e Bouckaert: ferramentas da Nova Gestão Pública.",
+      "referencias": ["pollitt-bouckaert"]
     },
     {
       "id": "saude-equipes-familia",
@@ -46,7 +47,8 @@
       "exige_soc": false,
       "efeitos_extras": {},
       "na_vida_real": "Contratação de equipes próprias da prefeitura para atenção básica.",
-      "fonte": "Execução direta, com custo maior de capacidade."
+      "fonte": "Execução direta, com custo maior de capacidade.",
+      "referencias": []
     },
     {
       "id": "saude-busca-ativa-comunitaria",
@@ -63,7 +65,8 @@
       "exige_soc": true,
       "efeitos_extras": { "legitimidade": 1 },
       "na_vida_real": "Agentes comunitários e conselheiros localizam pacientes sem acompanhamento.",
-      "fonte": "Osborne (2006): coprodução na Nova Governança Pública."
+      "fonte": "Osborne (2006): coprodução na Nova Governança Pública.",
+      "referencias": ["osborne-2006"]
     },
     {
       "id": "educacao-reforco-escolar",
@@ -80,7 +83,8 @@
       "exige_soc": false,
       "efeitos_extras": {},
       "na_vida_real": "Aulas no contraturno para alunos com defasagem de aprendizagem.",
-      "fonte": "Execução direta."
+      "fonte": "Execução direta.",
+      "referencias": []
     },
     {
       "id": "educacao-bonus-escolas",
@@ -98,7 +102,8 @@
       "incentivo_gaming": 1,
       "efeitos_extras": {},
       "na_vida_real": "Premiação de escolas pelo resultado em avaliações externas; costuma vir com ranking público.",
-      "fonte": "Hamblin (2008); Bevan e Hood (2006): incentivos fortes atraem gaming."
+      "fonte": "Hamblin (2008); Bevan e Hood (2006): incentivos fortes atraem gaming.",
+      "referencias": ["hamblin-2008", "bevan-hood-2006"]
     },
     {
       "id": "educacao-transporte-terceirizado",
@@ -115,7 +120,8 @@
       "exige_soc": false,
       "efeitos_extras": {},
       "na_vida_real": "Rotas de transporte escolar operadas por empresas contratadas.",
-      "fonte": "Contratação externa: entrega rápida, risco maior."
+      "fonte": "Contratação externa: entrega rápida, risco maior.",
+      "referencias": []
     },
     {
       "id": "mobilidade-corredor-onibus",
@@ -132,7 +138,8 @@
       "exige_soc": false,
       "efeitos_extras": {},
       "na_vida_real": "Obra viária contratada por licitação, com efeito grande e demorado.",
-      "fonte": "Bouckaert e Halligan (2008): resultados chegam depois dos produtos."
+      "fonte": "Bouckaert e Halligan (2008): resultados chegam depois dos produtos.",
+      "referencias": ["bouckaert-halligan-2008"]
     },
     {
       "id": "mobilidade-orcamento-participativo",
@@ -149,7 +156,8 @@
       "exige_soc": true,
       "efeitos_extras": { "legitimidade": 1 },
       "na_vida_real": "Moradores decidem em assembleias as prioridades de pequenas obras de mobilidade.",
-      "fonte": "Arnstein (1969); Irvin e Stansbury (2004)."
+      "fonte": "Arnstein (1969); Irvin e Stansbury (2004).",
+      "referencias": ["arnstein-1969", "irvin-stansbury-2004"]
     },
     {
       "id": "mobilidade-onibus-tempo-real",
@@ -166,7 +174,8 @@
       "exige_soc": false,
       "efeitos_extras": { "transp_fato": 1 },
       "na_vida_real": "Dados abertos de localização dos ônibus usados por aplicativos.",
-      "fonte": "Weil, Graham e Fung (2013): transparência focalizada no momento da escolha."
+      "fonte": "Weil, Graham e Fung (2013): transparência focalizada no momento da escolha.",
+      "referencias": ["weil-graham-fung-2013"]
     },
     {
       "id": "transversal-programa-integridade",
@@ -184,7 +193,8 @@
       "efeitos_extras": { "risco_integridade": -2 },
       "prevencao": "escandalo-contrato",
       "na_vida_real": "Unidade de integridade, gestão de riscos e canal de denúncias.",
-      "fonte": "Casa Civil (2018): princípio da integridade."
+      "fonte": "Casa Civil (2018): princípio da integridade.",
+      "referencias": ["casa-civil-2018"]
     },
     {
       "id": "transversal-plano-contingencia",
@@ -202,7 +212,8 @@
       "efeitos_extras": {},
       "prevencao": "enchente-zona-norte",
       "na_vida_real": "Defesa Civil com rotas, abrigos e protocolos definidos antes da crise.",
-      "fonte": "Casa Civil (2018): princípio da capacidade de resposta."
+      "fonte": "Casa Civil (2018): princípio da capacidade de resposta.",
+      "referencias": ["casa-civil-2018"]
     }
   ]
 }

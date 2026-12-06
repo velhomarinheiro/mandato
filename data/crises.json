@@ -24,7 +24,8 @@
       "resposta_padrao": "corte-linear",
       "foco_atencao": [{ "acao": "reserva_fiscal" }],
       "prevencao": { "reserva_fiscal_minima": 2, "reduz": { "fiscal": 1 } },
-      "fonte": "Pollitt e Bouckaert (Tabela 1.4); Kopits e Craig (1998); IMF (2012)."
+      "fonte": "Pollitt e Bouckaert (Tabela 1.4); Kopits e Craig (1998); IMF (2012).",
+      "referencias": ["pollitt-bouckaert", "kopits-craig-1998", "imf-2012"]
     },
     {
       "id": "escandalo-contrato",
@@ -45,7 +46,8 @@
       "resposta_padrao": "negar",
       "foco_atencao": [{ "carta": "transversal-programa-integridade" }, { "acao": "publicacao_acessivel" }],
       "prevencao": { "carta": "transversal-programa-integridade", "reduz_saliencia": 0.3 },
-      "fonte": "Rothstein (2012); Schnell (2023)."
+      "fonte": "Rothstein (2012); Schnell (2023).",
+      "referencias": ["rothstein-2012", "schnell-2023"]
     },
     {
       "id": "gaming-revelado",
@@ -64,7 +66,8 @@
       ],
       "resposta_padrao": "manter-metas",
       "foco_atencao": [{ "acao": "medicao" }],
-      "fonte": "Bevan e Hood (2006)."
+      "fonte": "Bevan e Hood (2006).",
+      "referencias": ["bevan-hood-2006"]
     },
     {
       "id": "pedido-acesso-revela-desperdicio",
@@ -83,7 +86,8 @@
       ],
       "resposta_padrao": "classificar-sigilo",
       "foco_atencao": [{ "acao": "publicacao_acessivel" }],
-      "fonte": "McIntosh (2016); Michener, Contreras e Niskier (2018)."
+      "fonte": "McIntosh (2016); Michener, Contreras e Niskier (2018).",
+      "referencias": ["mcintosh-2016", "michener-contreras-niskier-2018"]
     },
     {
       "id": "retrocesso-lei-acesso",
@@ -102,7 +106,8 @@
       ],
       "resposta_padrao": "aceitar",
       "foco_atencao": [{ "acao": "publicacao_acessivel" }],
-      "fonte": "Michener e Gaetani (2022)."
+      "fonte": "Michener e Gaetani (2022).",
+      "referencias": ["michener-gaetani-2022"]
     },
     {
       "id": "financiador-condiciona-ranking",
@@ -118,7 +123,8 @@
         { "id": "recusar", "texto": "Recusar o condicionamento", "efeito": {} }
       ],
       "resposta_padrao": "recusar",
-      "fonte": "Arndt e Oman (2006)."
+      "fonte": "Arndt e Oman (2006).",
+      "referencias": ["arndt-oman-2006"]
     },
     {
       "id": "falha-algoritmica",
@@ -135,7 +141,8 @@
       ],
       "resposta_padrao": "manter-sistema",
       "foco_atencao": [{ "acao": "medicao" }],
-      "fonte": "Dunleavy et al. (2006)."
+      "fonte": "Dunleavy et al. (2006).",
+      "referencias": ["dunleavy-2006"]
     },
     {
       "id": "cinismo-greve",
@@ -154,7 +161,8 @@
         { "id": "cortar-ponto", "texto": "Cortar o ponto dos grevistas", "efeito": { "capacidade": -1, "legitimidade": -1 } }
       ],
       "resposta_padrao": "cortar-ponto",
-      "fonte": "Wright, Moynihan e Pandey (2012); Perry, Hondeghem e Wise (2010)."
+      "fonte": "Wright, Moynihan e Pandey (2012); Perry, Hondeghem e Wise (2010).",
+      "referencias": ["wright-moynihan-pandey-2012", "perry-hondeghem-wise-2010"]
     },
     {
       "id": "tokenismo-descoberto",
@@ -173,7 +181,8 @@
       ],
       "resposta_padrao": "seguir-adiante",
       "foco_atencao": [{ "acao": "audiencia_acolhida" }],
-      "fonte": "Arnstein (1969)."
+      "fonte": "Arnstein (1969).",
+      "referencias": ["arnstein-1969"]
     },
     {
       "id": "enchente-zona-norte",
@@ -192,7 +201,8 @@
       "resposta_padrao": "nao-agir",
       "foco_atencao": [{ "area": "mobilidade" }, { "carta": "transversal-plano-contingencia" }],
       "prevencao": { "carta": "transversal-plano-contingencia", "reduz": { "fiscal": 1 } },
-      "fonte": "Casa Civil (2018): capacidade de resposta."
+      "fonte": "Casa Civil (2018): capacidade de resposta.",
+      "referencias": ["casa-civil-2018"]
     }
   ]
 }

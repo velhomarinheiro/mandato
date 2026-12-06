@@ -3,7 +3,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validarDados, validarCenario, ARQUIVO_CARTAS, ARQUIVO_CRISES } from './validar.js';
+import { validarDados, validarCenario, validarLeituras, ARQUIVO_CARTAS, ARQUIVO_CRISES, ARQUIVO_REFERENCIAS } from './validar.js';
 
 export const PASTA_DADOS_PADRAO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data');
 
@@ -33,7 +33,9 @@ export async function validarPasta(pasta = PASTA_DADOS_PADRAO) {
   const problemas = [];
   const cartas = await lerJson(pasta, ARQUIVO_CARTAS);
   const crises = await lerJson(pasta, ARQUIVO_CRISES);
-  for (const r of [cartas, crises]) if (r.problema) problemas.push(r.problema);
+  const referencias = await lerJson(pasta, ARQUIVO_REFERENCIAS);
+  for (const r of [cartas, crises, referencias]) if (r.problema) problemas.push(r.problema);
+  if (!referencias.problema) problemas.push(...validarLeituras(referencias.valor, cartas.valor, crises.valor));
 
   const arquivos = await listarCenarios(pasta);
   if (arquivos.length === 0) problemas.push({ nivel: 'erro', arquivo: 'cenarios/', caminho: '', mensagem: 'nenhum cenário encontrado' });
@@ -81,6 +83,23 @@ export async function carregarDados({ pasta = PASTA_DADOS_PADRAO, cenarioId = 'p
     throw erro;
   }
   return { cenario, cartas: programas.cartas, crises: crises.crises };
+}
+
+/**
+ * Carrega e valida as leituras de referência (data/referencias.json): obras e
+ * o mapa regra → obras. Fica fora do pacote do motor, que não precisa delas.
+ */
+export async function carregarReferencias({ pasta = PASTA_DADOS_PADRAO } = {}) {
+  const lidos = await Promise.all([ARQUIVO_REFERENCIAS, ARQUIVO_CARTAS, ARQUIVO_CRISES].map((f) => lerJson(pasta, f)));
+  const leitura = lidos.filter((r) => r.problema).map((r) => r.problema);
+  const [referencias, programas, crises] = lidos.map((r) => r.valor);
+  const erros = (leitura.length ? leitura : validarLeituras(referencias, programas, crises)).filter((p) => p.nivel === 'erro');
+  if (erros.length) {
+    const erro = new Error(`leituras inválidas:\n${erros.map(formatarProblema).join('\n')}`);
+    erro.problemas = erros;
+    throw erro;
+  }
+  return { obras: referencias.obras, regras: referencias.regras };
 }
 
 export function formatarProblema(p) {

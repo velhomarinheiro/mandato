@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { criarApp } from '../../src/server/app.js';
 import { criarServico } from '../../src/server/servico.js';
 import { criarRepositorioMemoria } from '../../src/server/repositorio/memoria.js';
-import { DADOS } from '../helpers/fixtures.js';
+import { DADOS, REFERENCIAS } from '../helpers/fixtures.js';
 
 const require = createRequire(import.meta.url);
 let chromium = null;
@@ -23,7 +23,7 @@ let navegador;
 
 before(async () => {
   if (pular) return;
-  const servico = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS });
+  const servico = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS, referencias: REFERENCIAS });
   servidor = criarApp({ servico, registrarErro: () => {} });
   await new Promise((ok) => servidor.http.listen(0, ok));
   base = `http://localhost:${servidor.http.address().port}`;

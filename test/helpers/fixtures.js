@@ -2,6 +2,7 @@
 import cenarioPadrao from '../../data/cenarios/porto-esperanca.json' with { type: 'json' };
 import programasJson from '../../data/cartas/programas.json' with { type: 'json' };
 import crisesJson from '../../data/crises.json' with { type: 'json' };
+import referenciasJson from '../../data/referencias.json' with { type: 'json' };
 import { criarPartida } from '../../src/engine/estado.js';
 import { resolverEtapa } from '../../src/engine/fases.js';
 
@@ -9,6 +10,9 @@ export const cenario = cenarioPadrao;
 
 /** Pacote de dados que o motor recebe: cenário, cartas e catálogo de crises. */
 export const DADOS = Object.freeze({ cenario: cenarioPadrao, cartas: programasJson.cartas, crises: crisesJson.crises });
+
+/** Leituras de referência (data/referencias.json), como o servidor as recebe. */
+export const REFERENCIAS = Object.freeze({ obras: referenciasJson.obras, regras: referenciasJson.regras });
 
 export const PAPEIS_BASICOS = {
   EXE: { controle: 'humano' },
