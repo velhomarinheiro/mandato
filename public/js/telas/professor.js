@@ -81,9 +81,9 @@ export async function telaProfessor(main, codigo) {
       chaveMenu = chave;
       const filhos = [h('h2', { id: 'tit-controle' }, 'Condução da partida')];
       if (s.status === 'em_andamento') {
-        filhos.push(h('p', {}, `Etapa: ${ETAPAS[s.etapa] ?? s.etapa}. ${s.aguardando.length ? `Aguardando: ${s.aguardando.map((x) => (x === 'ARB' ? 'você (árbitro)' : PAPEIS[x])).join(', ')}.` : ''}`));
+        filhos.push(h('p', {}, `Etapa: ${ETAPAS[s.etapa] ?? s.etapa}. ${s.aguardando.length ? `Aguardando: ${s.aguardando.map((x) => (x === 'ARB' ? 'você (Célula Branca)' : PAPEIS[x])).join(', ')}.` : ''}`));
         if (p.menu) {
-          filhos.push(h('h3', {}, 'Arbitragem da crise'), formularioDeDecisao({ ...p, visao: {}, catalogo }, (d) => sala.decidir(d)));
+          filhos.push(h('h3', {}, 'Célula Branca: arbitragem da crise'), formularioDeDecisao({ ...p, visao: {}, catalogo }, (d) => sala.decidir(d)));
           anunciar('A crise do ano foi sorteada: decida se mantém ou veta.');
         }
         filhos.push(prazoControles);

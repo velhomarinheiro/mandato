@@ -5,9 +5,9 @@ export const PAPEIS = {
   CTL: 'Controle (Tribunal de Contas)',
   SOC: 'Sociedade Civil',
   PAR: 'Parceiros (OSs e empresas)',
-  ARB: 'Árbitro',
+  ARB: 'Célula Branca (árbitro)',
 };
-export const PAPEIS_CURTOS = { EXE: 'Executivo', LEG: 'Legislativo', CTL: 'Controle', SOC: 'Sociedade Civil', PAR: 'Parceiros', ARB: 'Árbitro' };
+export const PAPEIS_CURTOS = { EXE: 'Executivo', LEG: 'Legislativo', CTL: 'Controle', SOC: 'Sociedade Civil', PAR: 'Parceiros', ARB: 'Célula Branca' };
 
 export const PERFIS_BOT = {
   resultadista: 'resultadista', prudente: 'prudente', fisiologico: 'fisiológico', fiscalizador: 'fiscalizador',

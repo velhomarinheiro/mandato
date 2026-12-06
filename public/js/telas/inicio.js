@@ -116,7 +116,7 @@ function painelCriar(catalogo) {
           seletorMinutos(idPrazoCrise, 'prazo-crise', opcoesCrise, cron.respostaCrisePadraoMinutos, 'Sem prazo')),
         h('p', { class: 'ajuda' }, 'Esgotado o prazo, a etapa avança sozinha e quem não decidiu fica com a opção padrão (na crise, a pior). No painel, você pode dar mais tempo ou tirar o prazo da etapa.')),
       h('label', { class: 'opcao', for: idArbitra }, h('input', { type: 'checkbox', id: idArbitra, name: 'arbitra', value: 'sim' }),
-        h('span', {}, 'Eu arbitro as crises', h('br'), h('span', { class: 'ajuda' }, 'O sorteio da crise espera você manter ou vetar a crise sorteada (R-8.2).'))),
+        h('span', {}, 'Eu arbitro as crises (Célula Branca)', h('br'), h('span', { class: 'ajuda' }, 'O sorteio da crise espera você manter ou vetar a crise sorteada (R-8.2).'))),
       h('p', {}, h('button', { class: 'botao', type: 'submit' }, 'Criar sala'))),
     erro);
 }
