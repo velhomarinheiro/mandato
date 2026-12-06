@@ -6,6 +6,8 @@ import {
 } from '../textos.js';
 import { somaProposta, problemaDaProposta, resumoDaMao, motivoIndisponivel, fonteSugerida } from '../regrasCliente.js';
 import { nomeCarta, nomeCrise } from './tabuleiro.js';
+import { botaoLeituras } from './botaoLeituras.js';
+import { regrasDaCarta } from '../leituras.js';
 
 // ---------- peças reutilizáveis ----------
 
@@ -60,6 +62,46 @@ function descreverRevelacao(rev, visao, catalogo) {
 }
 
 const revelacoesDoMenu = (visao, menu) => visao.anoCorrente.controle.revelacoes.filter((r) => menu.revelacoes.includes(r.id));
+
+// ---------- leituras de referência ----------
+
+const botaoLeiturasDe = (regras, tema, catalogo) => botaoLeituras({ regras, tema }, catalogo);
+const botaoDaCarta = (cat, catalogo) => botaoLeituras({ obras: cat.referencias ?? [], origem: 'esta carta', regras: regrasDaCarta(cat), tema: cat.nome }, catalogo);
+
+const leiturasDaCrise = (catalogo, id, regras) => {
+  const crise = catalogo.crises.find((c) => c.id === id);
+  return { obras: crise?.referencias ?? [], origem: 'esta crise', regras, tema: `crise ${crise?.nome ?? id}` };
+};
+
+/** Leituras de cada etapa de decisão: regras do livro cujas linhas Base fundamentam a escolha. */
+const LEITURAS_DAS_ETAPAS = {
+  'proposta:EXE': ({ menu }) => ({ regras: ['R-3.3', 'R-6.3', 'R-9.6', 'R-2.7', ...(menu.podeCederBloco ? ['R-6.10'] : [])], tema: 'proposta de orçamento' }),
+  'proposta:SOC': () => ({ regras: ['R-6.8'], obras: ['irvin-stansbury-2004'], origem: 'participação', tema: 'audiência pública' }),
+  'audiencia:EXE': () => ({ regras: ['R-6.8'], obras: ['irvin-stansbury-2004'], origem: 'participação', tema: 'audiência pública' }),
+  'deliberacao:LEG': () => ({ regras: ['R-6.10', 'R-9.6'], tema: 'deliberação do orçamento' }),
+  'execucao:EXE': () => ({ regras: ['R-4.1', 'R-3.5', 'R-6.11'], tema: 'execução dos programas' }),
+  'execucao:SOC': () => ({ regras: ['R-6.8'], tema: 'coprodução' }),
+  'execucao:PAR': () => ({ regras: ['R-6.11', 'R-6.7'], tema: 'contratos com parceiros' }),
+  'declaracao:EXE': () => ({ regras: ['R-6.2', 'R-3.4'], tema: 'declaração de entregas' }),
+  'acoes:CTL': () => ({ regras: ['R-7.2', 'R-7.4'], tema: 'auditorias' }),
+  'acoes:SOC': () => ({ regras: ['R-7.2', 'R-7.5', 'R-7.9'], tema: 'pedidos de acesso e denúncias' }),
+  'resposta_pedidos:EXE': () => ({ regras: ['R-7.5'], tema: 'resposta a pedidos de acesso' }),
+  'responsabilizacao:EXE': () => ({ regras: ['R-7.6', 'R-7.7'], tema: 'responsabilização' }),
+  'responsabilizacao:CTL': () => ({ regras: ['R-7.6', 'R-7.8'], tema: 'sanção dos achados' }),
+  'responsabilizacao:LEG': () => ({ regras: ['R-7.6'], tema: 'CPI e responsabilização' }),
+  'responsabilizacao:SOC': () => ({ regras: ['R-7.7', 'R-7.8', 'R-7.9'], tema: 'mobilização diante das revelações' }),
+  'sorteio:SOC': ({ menu, catalogo }) => leiturasDaCrise(catalogo, menu.crise, ['R-7.7']),
+  'resposta:*': ({ menu, catalogo }) => leiturasDaCrise(catalogo, menu.crise, ['R-8.6']),
+  'julgamento:LEG': () => ({ regras: ['R-7.6', 'R-9.5'], tema: 'julgamento das contas' }),
+  'sorteio:ARB': ({ menu, catalogo }) => leiturasDaCrise(catalogo, menu.sorteada, ['R-8.6']),
+};
+
+/** Linha "Leituras para esta decisão" no topo do formulário, se a etapa tiver leituras. */
+function leiturasDaEtapa(chave, contexto) {
+  const regra = LEITURAS_DAS_ETAPAS[chave] ?? LEITURAS_DAS_ETAPAS[`${contexto.menu.etapa}:*`];
+  const botao = regra ? botaoLeituras(regra(contexto), contexto.catalogo) : null;
+  return botao ? h('p', { class: 'leituras-da-etapa leituras-ancora' }, botao, h('span', {}, 'Leituras de referência para esta decisão')) : null;
+}
 
 // ---------- formulários por etapa ----------
 
@@ -349,7 +391,7 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
     const idPub = novoId('pub');
     const pub = h('select', { id: idPub, on: { change: (e) => { item.publicacao = e.target.value; atualizar(); } } },
       menu.publicacoes.map((p) => h('option', { value: p, selected: p === item.publicacao }, PUBLICACOES[p])));
-    caixa.append(h('div', { class: 'campo' }, h('label', { for: idPub }, 'Publicação'), pub));
+    caixa.append(h('div', { class: 'campo leituras-ancora' }, h('label', { for: idPub }, 'Publicação', ' ', botaoLeiturasDe(['R-6.3'], 'publicação dos dados do programa', catalogo)), pub));
     if (!c.area) {
       const idF = novoId('fonte');
       caixa.append(h('div', { class: 'campo' }, h('label', { for: idF }, 'Pagar com o envelope de'),
@@ -357,9 +399,10 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
           c.fontes.map((f) => h('option', { value: f, selected: f === item.fonte }, AREAS[f])))));
     }
     const idEm = novoId('emerg');
-    caixa.append(h('label', { class: 'opcao', for: idEm },
+    caixa.append(h('div', { class: 'com-leituras leituras-ancora' }, h('label', { class: 'opcao', for: idEm },
       h('input', { type: 'checkbox', id: idEm, checked: item.emergencial, on: { change: (e) => { item.emergencial = e.target.checked; atualizar(); } } }),
-      h('span', {}, 'Contratação emergencial', h('span', { class: 'ajuda', style: 'display:block' }, 'Dobra as entregas, gasta 1 ação a mais e aumenta o risco de integridade.'))));
+      h('span', {}, 'Contratação emergencial', h('span', { class: 'ajuda', style: 'display:block' }, 'Dobra as entregas, gasta 1 ação a mais e aumenta o risco de integridade.'))),
+      botaoLeiturasDe(['R-6.6'], 'contratação emergencial', catalogo)));
     return caixa;
   }
 
@@ -374,7 +417,9 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
         h('label', { class: 'opcao', for: idCaixa, style: 'padding:0' },
           h('input', { type: 'checkbox', id: idCaixa, name: 'carta', value: cat.id, disabled: !disponivel, 'aria-describedby': `${idCaixa}-info` }),
           h('span', { class: 'carta-nome' }, cat.nome)),
-        h('span', { class: 'etiqueta' }, icone(iconeDaArea(cat.area)), cat.area ? AREAS[cat.area] : 'Transversal')),
+        h('span', { class: 'carta-selos' },
+          h('span', { class: 'etiqueta' }, icone(iconeDaArea(cat.area)), cat.area ? AREAS[cat.area] : 'Transversal'),
+          botaoDaCarta(cat, catalogo))),
       h('dl', { id: `${idCaixa}-info` },
         h('dt', {}, 'Tipo'), h('dd', {}, cat.contratado ? `${TIPOS_CARTA[cat.tipo]} com ${CONTRATADOS[cat.contratado] ?? cat.contratado}` : TIPOS_CARTA[cat.tipo]),
         cat.setor ? [h('dt', {}, 'Setor (Plano Diretor)'), h('dd', {}, SETORES[cat.setor] ?? cat.setor)] : null,
@@ -407,7 +452,7 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
 
   for (const cat of catalogo.cartas) lista.append(cartaEl(cat));
 
-  const metas = h('fieldset', {}, h('legend', {}, 'Regime de metas por área (R-6.4)'),
+  const metas = h('fieldset', {}, h('legend', {}, 'Regime de metas por área (R-6.4)', ' ', botaoLeiturasDe(['R-6.4', 'R-3.4'], 'regime de metas', catalogo)),
     h('p', { class: 'ajuda' }, 'Metas com punição e ranking melhoram o valor real, mas podem induzir gaming: o indicador sobe sem melhora real. Metas internas só ajudam com unidades honestas.'),
     menu.exigeRanking ? h('p', { class: 'mensagem-erro' }, 'O financiador exige ranking público em pelo menos uma área neste ano.') : null,
     h('div', { class: 'envelopes' }, Object.keys(menu.metasAtuais).map((a) => {
@@ -420,7 +465,7 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
     if (primeira) primeira.value = 'ranking_publico';
   }
 
-  const nomeacoes = menu.cargos ? h('fieldset', {}, h('legend', {}, 'Nomeações do ano (R-6.10)'),
+  const nomeacoes = menu.cargos ? h('fieldset', {}, h('legend', {}, 'Nomeações do ano (R-6.10)', ' ', botaoLeiturasDe(['R-6.10'], 'nomeações', catalogo)),
     h('p', { class: 'ajuda' }, `Mérito não rende nada agora; dois anos seguidos com os cargos técnicos por mérito dão +1 de Capacidade estatal. Patronagem dá capital político (+${menu.ganhoPatronagem.tecnico} por cargo técnico, +${menu.ganhoPatronagem.bloco} pelo bloco), aumenta o risco de integridade e corta pela metade o valor real dos programas da área. Com transparência alta, pode virar notícia. Nomear não gasta ação.`),
     h('div', { class: 'envelopes' }, menu.cargos.map((cargo) => {
       if (cargo === 'operacional' && menu.blocoCedido) return h('p', { class: 'campo' }, `${CARGOS[cargo]}: cedido à Câmara.`);
@@ -431,6 +476,8 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
 
   const fav = campoNumero('Favorecimentos a aliados em contratos e alocações', 'favorecimentos', { valor: 0, min: 0, ajuda: `Cada um dá +1 de capital político (você tem ${menu.capitalPolitico}), gasta 1 ação e aumenta o risco de integridade.` });
   fav.querySelector('input').addEventListener('input', atualizar);
+  fav.classList.add('leituras-ancora');
+  fav.querySelector('label').append(' ', botaoLeiturasDe(['R-6.7'], 'favorecimento a aliados', catalogo));
 
   /** Desativa as cartas que deixaram de caber depois das escolhas já feitas (e diz por quê). */
   function marcarCartasQueCabem(r) {
@@ -492,6 +539,7 @@ export function formularioDeDecisao({ menu, visao, catalogo, papel, minhaDecisao
   const fabrica = FORMULARIOS[chave] ?? FORMULARIOS[`${menu.etapa}:*`];
   if (!fabrica) return h('p', {}, `Etapa sem formulário: ${chave}.`);
   const { corpo, decisao } = fabrica({ menu, visao, catalogo, papel });
+  const leituras = leiturasDaEtapa(chave, { menu, catalogo });
   const mensagem = h('div', { role: 'status', 'aria-live': 'polite' },
     minhaDecisao ? h('p', { class: 'mensagem-ok' }, 'Você já enviou uma decisão. Pode alterá-la e reenviar até todos decidirem.') : null);
   const botao = h('button', { class: 'botao', type: 'submit' }, minhaDecisao ? 'Reenviar decisão' : 'Enviar decisão');
@@ -510,7 +558,7 @@ export function formularioDeDecisao({ menu, visao, catalogo, papel, minhaDecisao
         botao.disabled = false;
       }
     },
-  } }, corpo, h('p', {}, botao), mensagem);
+  } }, leituras, corpo, h('p', {}, botao), mensagem);
   return form;
 }
 

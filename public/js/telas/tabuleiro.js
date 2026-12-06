@@ -2,6 +2,7 @@
 import { h, icone, iconeDaArea } from '../dom.js';
 import { TRILHAS, AJUDA_TRILHAS, AREAS, REGIMES, RECURSOS, PUBLICACOES, FASES, PAPEIS_CURTOS, descreverFoco } from '../textos.js';
 import { frasesDoEvento } from '../diario.js';
+import { botaoLeituras } from './botaoLeituras.js';
 
 const LIMIAR = 3;
 
@@ -18,9 +19,9 @@ export function medidorTrilha(id, valor) {
       h('div', { class: 'trilha-limiar', title: 'Mínimo para vitória coletiva: 3' })));
 }
 
-export function painelTrilhas(trilhas) {
+export function painelTrilhas(trilhas, catalogo = null) {
   return h('section', { class: 'painel', 'aria-labelledby': 'tit-trilhas' },
-    h('h2', { id: 'tit-trilhas' }, icone('porto'), 'Trilhas do município'),
+    h('h2', { id: 'tit-trilhas' }, icone('porto'), 'Trilhas do município', botaoLeituras({ regras: ['R-3.1', 'R-9.5', 'R-9.3'], tema: 'trilhas do município' }, catalogo)),
     h('ul', { class: 'trilhas' }, Object.entries(trilhas).map(([id, v]) => medidorTrilha(id, v))),
     h('p', { class: 'ajuda', style: 'margin-top:.5rem' }, 'A linha vertical marca 3: abaixo disso, ninguém vence. Legitimidade ou Saúde fiscal em 0 encerra a partida para todos.'));
 }
@@ -29,7 +30,7 @@ export function painelAreas(visao, catalogo) {
   const margem = visao.anoCorrente?.margem;
   const doAno = visao.programas.filter((p) => p.ano === visao.ano);
   return h('section', { class: 'painel', 'aria-labelledby': 'tit-areas' },
-    h('h2', { id: 'tit-areas' }, icone('estrela'), 'Áreas de política pública'),
+    h('h2', { id: 'tit-areas' }, icone('estrela'), 'Áreas de política pública', botaoLeituras({ regras: ['R-3.3', 'R-3.4', 'R-3.5', 'R-6.4'], tema: 'indicadores e metas das áreas' }, catalogo)),
     h('div', { class: 'areas' }, Object.keys(AREAS).map((a) => h('div', { class: 'area', 'data-area': a },
       h('h3', {}, icone(iconeDaArea(a)), AREAS[a]),
       h('div', {}, h('span', { class: 'indicador' }, visao.indicadores?.[a] ?? '—'), h('span', { class: 'ajuda' }, ' indicador observado')),
@@ -61,7 +62,11 @@ export function painelConjuntura(visao, catalogo) {
     const t = ac.boletim.temaEmEvidencia;
     itens.push(h('li', {}, h('strong', {}, 'Tema em evidência: '), `depois de "${nomeCrise(catalogo, t.crise)}", a população espera que o governo ${descreverFoco(t.foco, catalogo)} neste ano. A apuração vai cobrar (R-8.6).`));
   }
-  if (ac.crise?.id) itens.push(h('li', {}, h('strong', {}, `Crise do ano: ${nomeCrise(catalogo, ac.crise.id)}`)));
+  if (ac.crise?.id) {
+    const crise = catalogo.crises.find((c) => c.id === ac.crise.id);
+    itens.push(h('li', {}, h('strong', {}, `Crise do ano: ${nomeCrise(catalogo, ac.crise.id)}`), ' ',
+      botaoLeituras({ obras: crise?.referencias ?? [], origem: 'esta crise', regras: ['R-8.6'], tema: `crise ${nomeCrise(catalogo, ac.crise.id)}` }, catalogo)));
+  }
   if (ac.pressaoControle) itens.push(h('li', {}, 'Pressão de controle ativa: cada programa custa 1 a mais neste ano.'));
   if (ac.forcaRanking) itens.push(h('li', {}, 'O financiador exige ranking público em pelo menos uma área neste ano.'));
   if (visao.passivosRevelados?.length) itens.push(h('li', {}, `Passivos ocultos já revelados: ${visao.passivosRevelados.length}.`));

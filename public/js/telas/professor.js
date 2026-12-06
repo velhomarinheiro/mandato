@@ -100,7 +100,7 @@ export async function telaProfessor(main, codigo) {
     }
     if (s.status === 'em_andamento') desenharPrazo(s, chave);
 
-    limpar(trilhas, painelTrilhas(p.trilhas));
+    limpar(trilhas, painelTrilhas(p.trilhas, catalogo));
     if (p.historico?.length) {
       limpar(historico, h('section', { class: 'painel', 'aria-labelledby': 'tit-hist' }, h('h2', { id: 'tit-hist' }, 'Ano a ano (público)'),
         h('div', { style: 'overflow-x:auto' }, h('table', {},

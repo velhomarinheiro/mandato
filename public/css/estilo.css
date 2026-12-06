@@ -425,3 +425,29 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .presenca-papel { color: var(--cor, var(--texto)); }
 .presenca-papel .icone { margin-right: .25rem; }
 .cronometro .icone { width: 1.3rem; height: 1.3rem; }
+
+/* ---------- Leituras de referência: botão de livro, painel e página ---------- */
+.botao-leituras { display: inline-flex; align-items: center; justify-content: center; width: 1.85rem; height: 1.85rem; min-width: 1.85rem; margin: 0 .2rem; padding: 0; vertical-align: middle; border: 1.5px solid var(--primaria); border-radius: 50%; background: var(--superficie); color: var(--primaria); cursor: pointer; font: inherit; line-height: 1; transition: background .15s ease, color .15s ease; }
+.botao-leituras .icone { width: 1.05rem; height: 1.05rem; vertical-align: 0; }
+.botao-leituras:hover, .botao-leituras[aria-expanded="true"] { background: var(--primaria); color: var(--primaria-texto); }
+.painel-leituras { margin: .5rem 0 .75rem; padding: .75rem .95rem; background: var(--superficie); color: var(--texto); border: 1px solid var(--borda-forte); border-left: 5px solid var(--primaria); border-radius: var(--raio); box-shadow: var(--cartao-sombra); font-family: var(--fonte); font-size: .9rem; font-weight: 400; text-align: left; line-height: 1.45; }
+.painel-leituras-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0 0 .4rem; color: var(--primaria); }
+.painel-leituras-titulo .tema { flex-basis: 100%; color: var(--texto-suave); font-weight: 700; }
+.painel-leituras ul { list-style: none; padding: 0; margin: 0; }
+.painel-leituras li { padding: .45rem 0; }
+.painel-leituras li + li { border-top: 1px dashed var(--borda); }
+.painel-leituras .citacao { display: block; }
+.painel-leituras .origens { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .15rem 0; color: var(--texto-suave); font-size: .84rem; }
+.painel-leituras .etiqueta { font-size: .76rem; }
+.painel-leituras-acoes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin: .4rem 0 0; }
+.leituras-da-etapa { display: flex; align-items: center; gap: .4rem; margin: 0 0 .6rem; color: var(--texto-suave); font-size: .92rem; }
+.com-leituras { display: flex; align-items: flex-start; gap: .3rem; }
+.carta-selos { display: inline-flex; align-items: center; gap: .15rem; }
+.pagina-leituras .obras { list-style: none; padding: 0; margin: 0; }
+.pagina-leituras .obra { padding: .6rem .5rem; border-radius: var(--raio); }
+.pagina-leituras .obra + .obra { border-top: 1px dashed var(--borda); margin-top: 0; }
+.pagina-leituras .obra .citacao { margin: 0 0 .2rem; }
+.pagina-leituras .obra .ajuda { margin: 0; }
+.pagina-leituras .obra.em-destaque { background: var(--destaque-leitura, #fdebc8); outline: 2px solid var(--primaria); outline-offset: 0; }
+.pref-contraste .pagina-leituras .obra.em-destaque { background: #fff; }
+.pagina-leituras [data-tensao] h2 { color: var(--acento); }

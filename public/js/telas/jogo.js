@@ -88,7 +88,7 @@ export async function telaJogo(main, codigo, papel) {
     limpar(topo, cabecalhoDaSala(p.sala, PAPEIS[papel] ?? papel, papel), trilhaDeFases(p.sala.fase, p.sala.status !== 'em_andamento'));
     cronometro.atualizar(p.sala.prazo, p.agora);
     desenharPresenca();
-    limpar(colunaTabuleiro, painelTrilhas(v.trilhas), painelAreas(v, catalogo), painelRecursos(v));
+    limpar(colunaTabuleiro, painelTrilhas(v.trilhas, catalogo), painelAreas(v, catalogo), painelRecursos(v));
     desenharVez(p);
     limpar(colunaDireita, painelConjuntura(v, catalogo), painelProgramas(v, catalogo), painelDiario(v, catalogo));
     if (p.relatorio && !relatorio.childElementCount) {
