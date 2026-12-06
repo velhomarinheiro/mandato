@@ -6,7 +6,7 @@ Números marcados com **[cal]** são parâmetros iniciais de calibragem. Eles fi
 
 A linha **Base** de cada seção indica de onde vem a regra: bibliografia das disciplinas (pasta `bibliografia/` do projeto no Claude) ou referência de design de jogos.
 
-Escopo: este livro cobre o **núcleo da versão 1**. As expansões da versão 2 (doutrinas de reforma, modelo lógico com Célula Vermelha, medir/incorporar/usar, estilo do sistema, valência da missão, escada de participação, negociação pública ou reservada, níveis de maturidade) ficam fora até o núcleo estar balanceado.
+Escopo: este livro cobre o **núcleo da versão 1**. As expansões da versão 2 (diagnóstico do problema, avaliação de impacto, cartas de desenho comportamental, burocracia representativa, reputação dos Parceiros e captura regulatória, doutrinas de reforma, modelo lógico com Célula Vermelha, medir/incorporar/usar, estilo do sistema, valência da missão, escada de participação, negociação pública ou reservada, níveis de maturidade, cenários de reforma administrativa e de deriva iliberal) ficam fora até o núcleo estar balanceado. A lista com as referências está no `CLAUDE.md`.
 
 ---
 
@@ -58,7 +58,7 @@ Equipes governam o município fictício de Porto Esperança durante um mandato d
 
 **R-3.5 Atraso entre produto e resultado.** Entregas (produtos) contam no ano em que são executadas. O efeito no valor real (resultado) entra só na apuração do ano seguinte. *Base: Bouckaert e Halligan (2008), os "Grand Canyons".*
 
-**R-3.6 Neblina por papel.** Cada papel vê o estado público, seus próprios recursos e o que suas ações revelaram. O detalhe da execução de cada programa (custo real, riscos) só fica visível para `CTL` e `SOC` quando o programa foi publicado em formato acessível (R-5.3) ou auditado (R-7.2).
+**R-3.6 Neblina por papel.** Cada papel vê o estado público, seus próprios recursos e o que suas ações revelaram. O detalhe da execução de cada programa (custo real, riscos) só fica visível para `CTL` e `SOC` quando o programa foi publicado em formato acessível (R-6.3) ou auditado (R-7.3).
 
 ---
 
@@ -162,9 +162,9 @@ Se qualquer fator for 0, não há efeito. *Base: Schnell (2023); Lindstedt e Nau
 
 **R-8.3 Prevenção.** Investimentos de prevenção feitos antes (reserva fiscal, plano de contingência, programa de integridade, quando houver carta) reduzem o efeito da crise correspondente, conforme a carta.
 
-**R-8.5 Custos em orçamento depois da execução.** Custos em orçamento que surgem depois da F3 (por exemplo, a resposta "alocar recursos" a uma crise) saem primeiro da reserva fiscal; o que faltar é descontado do orçamento do ano seguinte, respeitando o mínimo de R-4. A opção fica sempre disponível, mesmo sem caixa.
-
 **R-8.4 Resposta com prazo.** O papel atingido escolhe uma das respostas da carta dentro do prazo (padrão: 5 minutos **[cal]** em partida ao vivo; bots respondem na hora). Sem resposta no prazo, aplica-se a pior opção.
+
+**R-8.5 Custos em orçamento depois da execução.** Custos em orçamento que surgem depois da F3 (por exemplo, a resposta "alocar recursos" a uma crise) saem primeiro da reserva fiscal; o que faltar é descontado do orçamento do ano seguinte, respeitando o mínimo de R-4. A opção fica sempre disponível, mesmo sem caixa.
 
 ---
 
@@ -232,3 +232,4 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | 05/12/2026 | R-5.3, R-10 | Cada emenda tira 1 de `legitimidade`; julgamento coerente passa de 2 para 3 pontos e CPI com achado de 3 para 4 | Proposta P13: no simulador, o `LEG` fiscalizador nunca vencia e o fisiológico vencia 27% só com emendas |
 | 05/12/2026 | R-10 | `PAR` ganha +1 por contrato com preço baixo não sancionado | Proposta P14: o `PAR` quase nunca vencia (0,4%); o risco do preço baixo passa a compensar quando não há sanção |
 | 05/12/2026 | R-10 (parâmetros) | Referências de normalização passam de 62/29/11/12/10 para 59/18/12/12/10 (EXE/LEG/CTL/SOC/PAR) | Proposta P15: depois de P13, o p90 do `LEG` caiu de 29 para 18 e ele quase não vencia; reaplica o método de P11 |
+| 06/12/2026 | R-3.6, seção 8 | Errata: R-3.6 passa a citar R-6.3 (publicação) e R-7.3 (auditoria); R-8.4 volta para antes da R-8.5 | Alteração A8 (v1.1): referências cruzadas trocadas no v1, sem mudança de regra |
