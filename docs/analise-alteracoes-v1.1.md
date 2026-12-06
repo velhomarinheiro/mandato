@@ -275,7 +275,9 @@ Como a A1 aparece nas partidas:
 
   É um bom tema de debriefing: o gaming esconde a patronagem. Mas a patronagem sai quase de graça.
 
-### Proposta P16 (não aplicada; depende do autor)
+### Proposta P16 (adiada)
+
+**Decisão do autor (06/12/2026):** decidir a P16 só depois da A3 e da A4. Até lá, ficam as referências 59/18/12/12/10 e os bots atuais. Quando a A3 e a A4 forem implementadas, rodar de novo o simulador e reapresentar os itens 1 e 2 abaixo com os números novos.
 
 1. **Referências de pontuação (R-10).**
    - Reaplicar o método de P11 e P15, que toma o percentil 90 dos pontos brutos dos mandatos concluídos. As referências passam de 59/18/12/12/10 para **65/20/12/12/9** (EXE/LEG/CTL/SOC/PAR).
