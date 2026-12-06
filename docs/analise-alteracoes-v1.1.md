@@ -231,3 +231,54 @@ Se A3b for aprovada, acrescentar `transp_fato` exato à lista do que nunca vai a
 - **Achado meu:** a seção 8 lista a R-8.5 antes da R-8.4. Corrigir a ordem junto com a errata.
 
 **Risco:** nenhum. O motor já segue o sentido correto.
+
+---
+
+## Implementação (06/12/2026)
+
+Aprovadas pelo autor: A8, A6, A7, A5, A2 e A1, implementadas nessa ordem, um commit por item. A3 e A4 seguem pendentes.
+
+### Escolhas feitas nos pontos em aberto
+
+Segui as propostas desta análise. Cada escolha fica registrada no histórico do livro (seção 12) e pode ser revista:
+
+- **A5:** os textos de `na_vida_real` que citam Tonelotto e Costa ainda dependem do texto do autor. Os campos `setor` e `contratado` estão nos dados, no validador (R-6.11) e na carta.
+- **A2 (R-8.6):** crise no ano 4 não gera efeito de atenção (`ATENCAO_CRISE_NO_ANO_FINAL: false`). O foco `audiencia_acolhida` só pode ser atendido se a SOC convocar audiência. O Boletim anuncia o tema, mas não diz a recompensa.
+- **A1 (R-6.10):**
+  - A cessão do bloco dá ao `LEG` só o ponto de emenda, sem capital ou outro recurso. O `EXE` não ganha o capital do bloco cedido.
+  - O corte de eficácia (×0,5) vale para os programas da área jogados no mesmo ano, multiplicado com a R-6.5.
+  - Patronagem achada em auditoria é um achado comum (Saliência 0,5). Auditoria sem patronagem conta como auditoria sem achado.
+  - Depois do prêmio do mérito, a contagem recomeça.
+  - Nomear e oferecer ou aceitar o bloco não contam como ação (R-4.1).
+  - A Saliência 0,5 foi mantida, com impacto quase nulo pela R-7.7, como a análise já apontava.
+  - A numeração dos itens da R-6.10 segue a do motor: 1 cargos, 2 técnico, 3 bloco, 4 mérito, 5 cessão, 6 transparência, 7 auditoria, 8 quem vê.
+
+### Simulação depois de A2 e A1 (1000 partidas, semente "sim")
+
+| Indicador | Antes da v1.1 | Depois de A2 | Depois de A2 e A1 |
+| --- | ---: | ---: | ---: |
+| Derrota coletiva | 7,0% | 5,4% | 6,1% |
+| Reeleição (concluídos) | 33,9% | 57,2% | 58,6% |
+| Vitória coletiva possível | 48,4% | 50,7% | 60,2% |
+| Vitórias EXE / LEG / CTL / SOC / PAR | 62 / 203 / 76 / 205 / 14 | 126 / 234 / 94 / 125 / 15 | 129 / 257 / 76 / 208 / 15 |
+| Pontuação média do `LEG` | 58,2 | — | 68,4 |
+
+Como a A1 aparece nas partidas:
+
+- **Patronagem:**
+  - O resultadista nomeia por patronagem em média 2,3 cargos por ano; o prudente, nenhum.
+  - O prudente ganha o prêmio do mérito 976 vezes em 1000 partidas, perto de uma vez por mandato.
+- **Cessão:** o fisiológico aceita o bloco 406 vezes. A pontuação do `LEG` sobe por isso.
+- **Detecção:** só 4% das patronagens são descobertas no jogo (81 de 1967 anos com patronagem). As causas:
+  - O resultadista põe pouco em transparência, e a revelação pela R-6.10.6 só acontece 16 vezes.
+  - O sinal que o CTL rigoroso usa (indicador de área ≤ 3) cai quase sempre sobre o prudente, que não maquia indicadores: 429 auditorias de nomeações contra o prudente e 59 contra o resultadista.
+
+  É um bom tema de debriefing: o gaming esconde a patronagem. Mas a patronagem sai quase de graça.
+
+### Proposta P16 (não aplicada; depende do autor)
+
+1. **Referências de pontuação (R-10).**
+   - Reaplicar o método de P11 e P15, que toma o percentil 90 dos pontos brutos dos mandatos concluídos. As referências passam de 59/18/12/12/10 para **65/20/12/12/9** (EXE/LEG/CTL/SOC/PAR).
+   - Nas 565 partidas com vitória possível, as vitórias passam de 129/257/76/208/15 para **103/180/88/264/30**. A distribuição fica um pouco mais equilibrada: o desvio entre papéis cai. Mas a SOC passa a liderar, e o EXE prudente quase não vence (9).
+2. **Bot do CTL rigoroso (não é regra).** Auditar as nomeações também quando o `risco_integridade` estiver alto. Esse sinal é público e aponta para o resultadista.
+3. **Alternativa a esperar:** decidir P16 só depois de A3 e A4, que mexem na transparência de fato e, portanto, na detecção.
