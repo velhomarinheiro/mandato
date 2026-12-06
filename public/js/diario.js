@@ -1,5 +1,5 @@
 // Diário da partida: eventos do log que o papel pode ver, contados em português.
-import { AREAS, PAPEIS_CURTOS, ETAPAS, FASES, TIPOS_RISCO, ORIGENS } from './textos.js';
+import { AREAS, PAPEIS_CURTOS, ETAPAS, FASES, TIPOS_RISCO, ORIGENS, descreverFoco } from './textos.js';
 
 const nome = (lista, id) => lista.find((x) => x.id === id)?.nome ?? id;
 
@@ -30,6 +30,10 @@ export function frasesDoEvento(ev, catalogo) {
       return `Revelação pública (${ORIGENS[d.origem] ?? d.origem ?? 'achado'})${riscos.length ? `: ${[...new Set(riscos)].join(', ')}` : ''}.`;
     }
     case 'responsabilizacao': return 'Responsabilização: sanções, respostas e mobilização sobre as revelações do ano.';
+    case 'tema_em_evidencia': return `Tema em evidência depois de "${crise(d.crise)}": a população espera que o governo ${descreverFoco(d.foco, catalogo)}.`;
+    case 'atencao_avaliada': return d.atendido
+      ? `O governo atendeu ao tema em evidência ("${crise(d.crise)}"): legitimidade +${d.delta}.`
+      : `O governo ignorou o tema em evidência ("${crise(d.crise)}"): legitimidade ${d.delta}.`;
     case 'crise_revelada': return `Crise do ano: ${crise(d.crise)} (atinge ${PAPEIS_CURTOS[d.papelAtingido] ?? d.papelAtingido}).`;
     case 'crise_respondida': return `Resposta à crise: ${catalogo.crises.find((c) => c.id === d.crise)?.respostas.find((r) => r.id === d.resposta)?.texto ?? d.resposta}.`;
     case 'contas_julgadas': return d.contas === 'rejeitar' ? 'A Câmara rejeitou as contas do Executivo.' : 'A Câmara aprovou as contas do Executivo.';

@@ -128,6 +128,12 @@ export const PARAMETROS = Object.freeze({
   // R-7.9 [cal]
   BONUS_INTERMEDIACAO: 0.3,
 
+  // R-8.6 [cal]: atenção pós-crise
+  LEGITIMIDADE_FOCO_ATENDIDO: 1,
+  LEGITIMIDADE_FOCO_IGNORADO: -1,
+  PUBLICACOES_ACESSIVEIS_FOCO: 2,
+  ATENCAO_CRISE_NO_ANO_FINAL: false, // crise do ano 4 não gera efeito de atenção (decisão do autor, A2)
+
   // R-9.4 e R-9.5 [cal]
   LIMIAR_REELEICAO: 5,
   LIMIAR_TRILHA_VITORIA_COLETIVA: 3,

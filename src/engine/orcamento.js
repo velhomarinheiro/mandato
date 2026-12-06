@@ -2,6 +2,7 @@
 import { PARAMETROS } from './parametros.js';
 import { calcularRecursos } from './recursos.js';
 import { publicarBoletimNaCopia } from './crises.js';
+import { anunciarTemaNaCopia } from './atencao.js';
 import { registrarNaCopia } from './log.js';
 import { aplicarDeltaSimplesNaCopia } from './efeitos.js';
 import {
@@ -41,6 +42,7 @@ export function resolverConjuntura(copia, dados) {
   }
   if (pend.pressaoControle) registrarNaCopia(copia, 'pressao_de_controle_ativa', {});
   publicarBoletimNaCopia(copia, dados);
+  anunciarTemaNaCopia(copia); // R-8.6
 }
 
 // ---------------------------------------------------------------- F2

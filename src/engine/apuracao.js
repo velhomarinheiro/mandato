@@ -4,6 +4,7 @@ import { registrarNaCopia } from './log.js';
 import { calcularIndicadores, bonusGaming, incentivoGamingNaArea } from './indicadores.js';
 import { aplicarDeltaSimplesNaCopia } from './efeitos.js';
 import { buscarCarta, programasDoAno, pontuarNaCopia } from './comum.js';
+import { avaliarAtencaoNaCopia } from './atencao.js';
 
 /** R-9.1 passo 1: efeitos de valor que vencem neste ano (programas e metas do ano anterior). */
 function aplicarEfeitosDeValorNaCopia(copia) {
@@ -69,6 +70,7 @@ function recalcularIndicadoresNaCopia(copia, dados) {
 export function apurarAnoNaCopia(copia, dados) {
   const vencidos = aplicarEfeitosDeValorNaCopia(copia);
   aplicarEfeitosDoAnoNaCopia(copia, dados);
+  avaliarAtencaoNaCopia(copia, dados); // R-8.6
   aplicarRecuperacaoFiscalNaCopia(copia, dados);
   recalcularIndicadoresNaCopia(copia, dados);
 

@@ -22,6 +22,7 @@
         { "id": "priorizacao-central", "texto": "Priorização centralizada: proteger uma área e cortar as outras", "efeito": { "fiscal": 2, "legitimidade": -1 } }
       ],
       "resposta_padrao": "corte-linear",
+      "foco_atencao": [{ "acao": "reserva_fiscal" }],
       "prevencao": { "reserva_fiscal_minima": 2, "reduz": { "fiscal": 1 } },
       "fonte": "Pollitt e Bouckaert (Tabela 1.4); Kopits e Craig (1998); IMF (2012)."
     },
@@ -42,6 +43,7 @@
         { "id": "negar", "texto": "Negar e atacar a imprensa", "efeito": { "legitimidade": -1, "confianca_civica": -1 } }
       ],
       "resposta_padrao": "negar",
+      "foco_atencao": [{ "carta": "transversal-programa-integridade" }, { "acao": "publicacao_acessivel" }],
       "prevencao": { "carta": "transversal-programa-integridade", "reduz_saliencia": 0.3 },
       "fonte": "Rothstein (2012); Schnell (2023)."
     },
@@ -61,6 +63,7 @@
         { "id": "manter-metas", "texto": "Manter as metas como estão", "efeito": { "legitimidade": -1 } }
       ],
       "resposta_padrao": "manter-metas",
+      "foco_atencao": [{ "acao": "medicao" }],
       "fonte": "Bevan e Hood (2006)."
     },
     {
@@ -79,6 +82,7 @@
         { "id": "classificar-sigilo", "texto": "Classificar os documentos como sigilosos", "efeito": { "transp_direito": -1, "legitimidade": -1 } }
       ],
       "resposta_padrao": "classificar-sigilo",
+      "foco_atencao": [{ "acao": "publicacao_acessivel" }],
       "fonte": "McIntosh (2016); Michener, Contreras e Niskier (2018)."
     },
     {
@@ -97,6 +101,7 @@
         { "id": "aceitar", "texto": "Não reagir", "efeito": { "confianca_civica": -1 } }
       ],
       "resposta_padrao": "aceitar",
+      "foco_atencao": [{ "acao": "publicacao_acessivel" }],
       "fonte": "Michener e Gaetani (2022)."
     },
     {
@@ -129,6 +134,7 @@
         { "id": "manter-sistema", "texto": "Manter o sistema funcionando", "efeito": { "legitimidade": -1, "confianca_civica": -1 } }
       ],
       "resposta_padrao": "manter-sistema",
+      "foco_atencao": [{ "acao": "medicao" }],
       "fonte": "Dunleavy et al. (2006)."
     },
     {
@@ -166,6 +172,7 @@
         { "id": "seguir-adiante", "texto": "Seguir adiante como planejado", "efeito": { "legitimidade": -1 } }
       ],
       "resposta_padrao": "seguir-adiante",
+      "foco_atencao": [{ "acao": "audiencia_acolhida" }],
       "fonte": "Arnstein (1969)."
     },
     {
@@ -183,6 +190,7 @@
         { "id": "nao-agir", "texto": "Não agir", "efeito": { "legitimidade": -2 } }
       ],
       "resposta_padrao": "nao-agir",
+      "foco_atencao": [{ "area": "mobilidade" }, { "carta": "transversal-plano-contingencia" }],
       "prevencao": { "carta": "transversal-plano-contingencia", "reduz": { "fiscal": 1 } },
       "fonte": "Casa Civil (2018): capacidade de resposta."
     }

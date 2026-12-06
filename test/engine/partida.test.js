@@ -10,7 +10,10 @@ import { cenario, DADOS, PAPEIS_COM_PAR, congelar } from '../helpers/fixtures.js
 import { decisoesRoteiro } from '../helpers/roteiro.js';
 
 function jogarPartida(semente) {
-  let estado = criarPartida(cenario, semente, PAPEIS_COM_PAR);
+  // Legitimidade máxima: com decisões padrão o governo ignora os focos de atenção (R-8.6);
+  // aqui se testa a sequência completa, não o balanceamento.
+  let estado = { ...criarPartida(cenario, semente, PAPEIS_COM_PAR) };
+  estado = { ...estado, trilhas: { ...estado.trilhas, legitimidade: 10 } };
   let passos = 0;
   while (estado.status === 'em_andamento') {
     estado = avancarFase(estado, DADOS).estado;

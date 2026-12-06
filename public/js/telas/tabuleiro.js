@@ -1,6 +1,6 @@
 // Componentes do tabuleiro: trilhas, áreas, recursos, programas, conjuntura e diário.
 import { h } from '../dom.js';
-import { TRILHAS, AJUDA_TRILHAS, AREAS, REGIMES, RECURSOS, PUBLICACOES, FASES, PAPEIS_CURTOS } from '../textos.js';
+import { TRILHAS, AJUDA_TRILHAS, AREAS, REGIMES, RECURSOS, PUBLICACOES, FASES, PAPEIS_CURTOS, descreverFoco } from '../textos.js';
 import { frasesDoEvento } from '../diario.js';
 
 const LIMIAR = 3;
@@ -57,6 +57,10 @@ export function painelConjuntura(visao, catalogo) {
   const ac = visao.anoCorrente ?? {};
   const itens = [];
   if (ac.boletim?.alerta) itens.push(h('li', {}, `Boletim Municipal: sinal de alerta para "${nomeCrise(catalogo, ac.boletim.alerta)}". Pode ser falso alarme.`));
+  if (ac.boletim?.temaEmEvidencia) {
+    const t = ac.boletim.temaEmEvidencia;
+    itens.push(h('li', {}, h('strong', {}, 'Tema em evidência: '), `depois de "${nomeCrise(catalogo, t.crise)}", a população espera que o governo ${descreverFoco(t.foco, catalogo)} neste ano. A apuração vai cobrar (R-8.6).`));
+  }
   if (ac.crise?.id) itens.push(h('li', {}, h('strong', {}, `Crise do ano: ${nomeCrise(catalogo, ac.crise.id)}`)));
   if (ac.pressaoControle) itens.push(h('li', {}, 'Pressão de controle ativa: cada programa custa 1 a mais neste ano.'));
   if (ac.forcaRanking) itens.push(h('li', {}, 'O financiador exige ranking público em pelo menos uma área neste ano.'));

@@ -113,3 +113,20 @@ export function descreverEfeito(efeito = {}) {
 }
 
 export const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+// R-8.6: o que conta como atender ao tema em evidência
+const ACOES_FOCO = {
+  reserva_fiscal: 'pôr ao menos 1 em reserva fiscal',
+  medicao: 'investir em medição',
+  publicacao_acessivel: 'publicar ao menos 2 programas em formato acessível',
+  audiencia_acolhida: 'atender a uma audiência pública',
+};
+/** "executar um programa de mobilidade ou jogar Plano de contingência". */
+export function descreverFoco(foco, catalogo) {
+  const partes = (foco ?? []).map((o) => {
+    if (o.area) return `executar um programa de ${AREAS[o.area] ?? o.area}`;
+    if (o.carta) return `jogar "${catalogo.cartas.find((c) => c.id === o.carta)?.nome ?? o.carta}"`;
+    return ACOES_FOCO[o.acao] ?? o.acao;
+  });
+  return partes.length <= 1 ? partes.join('') : `${partes.slice(0, -1).join(', ')} ou ${partes.at(-1)}`;
+}

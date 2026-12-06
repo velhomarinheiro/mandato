@@ -29,6 +29,8 @@ function crisesDoMandato(estado) {
     papelAtingido: ev.dados.papelAtingido,
     vetada: vetadas.find((v) => v.dados.escolhida === ev.dados.crise)?.dados.sorteada ?? null,
     resposta: respondidas.find((r) => r.dados.crise === ev.dados.crise)?.dados.resposta ?? null,
+    // R-8.6: null se a crise não teve foco de atenção (ou foi no último ano)
+    atencao: estado.mandato.focosAtencao.find((f) => f.crise === ev.dados.crise)?.atendido ?? null,
   }));
 }
 

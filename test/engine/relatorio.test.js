@@ -26,6 +26,7 @@ test('R-9.4 o Relatório de Mandato revela perfis, riscos, passivos e valor real
   assert.deepEqual(Object.keys(r.perfisDasUnidades).sort(), ['educacao', 'mobilidade', 'saude']);
   assert.equal(r.crises.length, 4);
   assert.ok(r.crises.every((c) => c.resposta));
+  assert.ok(r.crises.every((c) => [true, false, null].includes(c.atencao)), 'R-8.6 o relatório diz se o tema em evidência foi atendido');
   assert.ok(r.explicacoesDosBots.length > 0);
   assert.ok(r.programas.every((p) => Number.isInteger(p.entregasRealizadas)));
   assert.equal(typeof r.confiancaCivica, 'number');

@@ -5,6 +5,7 @@ import { sortearNaCopia, buscarCrise, verificarLimiteDeAcoes, registrarAcoesNaCo
 import { aplicarDeltaSimplesNaCopia, pagarCustoPosExecucaoNaCopia } from './efeitos.js';
 import { aplicarRevelacaoNaCopia } from './revelacao.js';
 import { registrarNaCopia } from './log.js';
+import { registrarFocoNaCopia } from './atencao.js';
 
 const COMPARADORES = {
   '<=': (a, b) => a <= b,
@@ -167,6 +168,7 @@ export function resolverSorteioCrise(copia, dados, decisoes) {
   atual.prevencaoFiscalRestante = prevencaoAtiva(copia, crise) ? crise.prevencao.reduz?.fiscal ?? 0 : 0;
   aplicarEfeitoDaCriseNaCopia(copia, crise, crise.efeito_imediato ?? {}, { mobilizada });
   registrarNaCopia(copia, 'crise_revelada', { crise: crise.id, papelAtingido: crise.papel_atingido, prevencao: prevencaoAtiva(copia, crise) });
+  registrarFocoNaCopia(copia, dados, crise.id); // R-8.6
 }
 
 /** R-8.4: a resposta é legal se o papel puder pagar os recursos que ela consome. */

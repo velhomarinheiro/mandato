@@ -2,6 +2,7 @@
 // recebem os objetos lidos e devolvem a lista de problemas encontrados.
 // Problema: { nivel: 'erro' | 'aviso', arquivo, caminho, mensagem }.
 import { PARAMETROS } from '../engine/parametros.js';
+import { ACOES_DE_FOCO } from '../engine/atencao.js';
 
 const AREAS = ['saude', 'educacao', 'mobilidade'];
 const TIPOS_DE_CARTA = ['direto', 'contrato', 'coproducao'];
@@ -383,9 +384,27 @@ export function validarCrises(catalogo, cenario) {
       numero(col, prev, 'reduz_saliencia', bp, { min: 0, max: 1, opcional: true });
       if (!reduz && prev.reduz_saliencia === undefined) col.erro(bp, 'a prevenção precisa de reduz ou reduz_saliencia');
     }
+    validarFocoAtencao(col, crise, base, Array.isArray(cenario?.areas) ? cenario.areas : AREAS);
     texto(col, crise, 'fonte', base, { nivelAusente: 'aviso' });
   });
   return col.problemas;
+}
+
+/** R-8.6: foco de atenção opcional; cada opção tem exatamente um de area, carta ou acao. */
+function validarFocoAtencao(col, crise, base, areas) {
+  const foco = lista(col, crise, 'foco_atencao', base, { opcional: true, naoVazia: true });
+  (foco ?? []).forEach((opcao, j) => {
+    const bf = `${base}.foco_atencao[${j}]`;
+    if (!ehObjeto(opcao)) { col.erro(bf, 'cada opção de foco deve ser um objeto (R-8.6)'); return; }
+    const chaves = Object.keys(opcao);
+    if (chaves.length !== 1 || !['area', 'carta', 'acao'].includes(chaves[0])) {
+      col.erro(bf, 'cada opção de foco tem exatamente um campo: area, carta ou acao (R-8.6)');
+      return;
+    }
+    if ('area' in opcao && !areas.includes(opcao.area)) col.erro(`${bf}.area`, `área inválida ${descrever(opcao.area)}; use ${areas.join(', ')}`);
+    if ('acao' in opcao && !ACOES_DE_FOCO.includes(opcao.acao)) col.erro(`${bf}.acao`, `ação inválida ${descrever(opcao.acao)}; use ${ACOES_DE_FOCO.join(', ')} (R-8.6)`);
+    if ('carta' in opcao && typeof opcao.carta !== 'string') col.erro(`${bf}.carta`, 'use o id de uma carta');
+  });
 }
 
 // ---------------------------------------------------------------- referências cruzadas
@@ -415,6 +434,13 @@ function validarReferencias(programas, catalogo) {
     } else if (cartas.find((c) => c.id === id)?.prevencao !== crise.id) {
       colCrises.aviso(`crises[${i}].prevencao.carta`, `a crise "${crise.id}" é prevenida por "${id}", mas a carta não declara prevencao: "${crise.id}"`);
     }
+  });
+  crises.forEach((crise, i) => {
+    (Array.isArray(crise?.foco_atencao) ? crise.foco_atencao : []).forEach((opcao, j) => {
+      if (typeof opcao?.carta === 'string' && !idsCartas.has(opcao.carta)) {
+        colCrises.erro(`crises[${i}].foco_atencao[${j}].carta`, `a carta "${opcao.carta}" não existe em ${ARQUIVO_CARTAS} (R-8.6)`);
+      }
+    });
   });
   return [...colCartas.problemas, ...colCrises.problemas];
 }

@@ -110,6 +110,7 @@ export function criarPartida(cenario, semente, papeis) {
       houveRespostaBranda: false,  // R-7.7
       audienciasIgnoradas: 0,      // R-5.4 e R-8.2
       transpFatoInicial: trilhas.transp_fato,  // R-10 (CTL)
+      focosAtencao: [],            // R-8.6: temas em evidência a avaliar no ano seguinte
     },
     placar: placarInicial(papeisNormalizados),  // R-10: contadores brutos por papel
     crisesOcorridas: [],

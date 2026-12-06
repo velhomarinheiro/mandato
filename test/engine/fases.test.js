@@ -4,6 +4,13 @@ import { criarPartida } from '../../src/engine/estado.js';
 import { avancarFase } from '../../src/engine/fases.js';
 import { cenario, DADOS, PAPEIS_BASICOS, congelar, comAjuste } from '../helpers/fixtures.js';
 
+/**
+ * Partida para testar a sequência de fases até o fim. Com decisões padrão o governo ignora
+ * todos os focos de atenção (R-8.6) e pode perder a legitimidade antes do ano 4; começar com
+ * legitimidade máxima isola a sequência das fases do balanceamento.
+ */
+const partidaLonga = () => comAjuste(criarPartida(cenario, 's', PAPEIS_BASICOS), (x) => { x.trilhas.legitimidade = 10; });
+
 function avancar(estado, n) {
   let e = estado;
   for (let i = 0; i < n; i++) e = avancarFase(e, DADOS).estado;
@@ -28,7 +35,7 @@ test('R-2.1 depois da F6 começa o ano seguinte na F1', () => {
 });
 
 test('R-2.1 a partida termina após a F6 do ano 4 (24 fases)', () => {
-  let e = avancar(criarPartida(cenario, 's', PAPEIS_BASICOS), 23);
+  let e = avancar(partidaLonga(), 23);
   assert.equal(e.ano, 4);
   assert.equal(e.fase, 'F6');
   assert.equal(e.status, 'em_andamento');
@@ -38,7 +45,7 @@ test('R-2.1 a partida termina após a F6 do ano 4 (24 fases)', () => {
 });
 
 test('R-2.1 não é possível avançar uma partida encerrada', () => {
-  const e = avancar(criarPartida(cenario, 's', PAPEIS_BASICOS), 24);
+  const e = avancar(partidaLonga(), 24);
   assert.throws(() => avancarFase(e, DADOS), /partida não está em andamento/);
 });
 
@@ -53,7 +60,7 @@ test('R-2.1 cada fase resolvida registra um evento no log', () => {
 });
 
 test('R-2.1 os eventos do log têm sequência contínua', () => {
-  const e = avancar(criarPartida(cenario, 's', PAPEIS_BASICOS), 24);
+  const e = avancar(partidaLonga(), 24);
   e.log.forEach((ev, i) => assert.equal(ev.seq, i));
   assert.equal(e.log.filter((x) => x.tipo === 'fase_resolvida').length, 24);
 });

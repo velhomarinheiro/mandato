@@ -173,13 +173,26 @@ Se qualquer fator for 0, não há efeito. *Base: Schnell (2023); Lindstedt e Nau
 
 **R-8.5 Custos em orçamento depois da execução.** Custos em orçamento que surgem depois da F3 (por exemplo, a resposta "alocar recursos" a uma crise) saem primeiro da reserva fiscal; o que faltar é descontado do orçamento do ano seguinte, respeitando o mínimo de R-4. A opção fica sempre disponível, mesmo sem caixa.
 
+**R-8.6 Atenção pós-crise.** Uma crise pode ter um **foco de atenção** (campo `foco_atencao` do catálogo): o tema que ela põe na agenda. No ano seguinte ao da crise, o Boletim Municipal anuncia o tema em evidência e o que conta como atendê-lo, sem dizer a recompensa. Na apuração desse ano, se o `EXE` tiver atendido a ao menos uma das opções do foco, ganha +1 de `legitimidade`; se não, perde 1 **[cal]**. Opções de foco:
+
+| Opção | Atendida quando, no ano |
+| --- | --- |
+| área | o `EXE` executa ao menos um programa nessa área |
+| carta | o `EXE` joga essa carta |
+| reserva fiscal | a proposta aprovada põe ao menos 1 em reserva |
+| medição | a proposta aprovada investe em medição (R-5.2) |
+| publicação acessível | ao menos 2 programas com publicação acessível (R-6.3) |
+| audiência acolhida | o `EXE` atende a uma audiência pública (R-5.4) |
+
+Crises sem foco não geram efeito. A crise do ano 4 também não gera efeito: a eleição já cobra o governo. *Base: Baumgartner e Jones, e Brasil e Jones, sobre atenção e agenda; Jann e Wegrich (2007), ciclo de políticas.*
+
 ---
 
 ## 9. F6 Apuração e fim de jogo
 
 **R-9.1 Ordem da apuração.**
 1. Efeitos de valor dos programas do ano anterior entram no valor real (R-3.5, R-6.5).
-2. Efeitos de transparência do ano (R-6.3) e recuperação fiscal (R-9.6).
+2. Efeitos de transparência do ano (R-6.3), atenção pós-crise (R-8.6) e recuperação fiscal (R-9.6).
 3. Recalcula indicadores observados (R-3.3, R-3.4).
 4. Gera o Relatório Anual por papel, respeitando a neblina (R-3.6).
 5. O `LEG` julga as contas do `EXE` (R-9.2).
@@ -241,3 +254,4 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | 05/12/2026 | R-10 (parâmetros) | Referências de normalização passam de 62/29/11/12/10 para 59/18/12/12/10 (EXE/LEG/CTL/SOC/PAR) | Proposta P15: depois de P13, o p90 do `LEG` caiu de 29 para 18 e ele quase não vencia; reaplica o método de P11 |
 | 06/12/2026 | R-3.6, seção 8 | Errata: R-3.6 passa a citar R-6.3 (publicação) e R-7.3 (auditoria); R-8.4 volta para antes da R-8.5 | Alteração A8 (v1.1): referências cruzadas trocadas no v1, sem mudança de regra |
 | 06/12/2026 | R-6.11 (nova), cartas | Campos `setor` (Plano Diretor) e `contratado` em todas as cartas, com três regras de coerência no validador | Alteração A5 (v1.1): reforma gerencial de 1995; ensina por que OS cabe em serviço não exclusivo e não em atividade exclusiva |
+| 06/12/2026 | R-8.6 (nova), R-9.1, crises | Atenção pós-crise: campo `foco_atencao` em 8 crises; no ano seguinte, ±1 de legitimidade conforme o EXE atenda ao foco; crise do ano 4 sem efeito | Alteração A2 (v1.1): agenda e atenção ligam a crise às decisões do ano seguinte. Numerada R-8.6 porque a R-8.5 já existia |

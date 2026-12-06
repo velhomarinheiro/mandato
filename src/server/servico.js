@@ -131,8 +131,8 @@ export function criarServico({ repositorio, dados, gerar = {}, relogio = RELOGIO
         cartas: dados.cartas.map(({ id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado, exige_soc, efeitos_extras, incentivo_gaming, prevencao, na_vida_real }) => ({
           id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado: contratado ?? null, exige_soc, efeitos_extras, incentivo_gaming: incentivo_gaming ?? 0, prevencao: prevencao ?? null, na_vida_real,
         })),
-        crises: dados.crises.map(({ id, nome, papel_atingido, respostas, resposta_padrao }) => ({
-          id, nome, papel_atingido, resposta_padrao, respostas: respostas.map(({ id: rid, texto, efeito }) => ({ id: rid, texto, efeito })),
+        crises: dados.crises.map(({ id, nome, papel_atingido, respostas, resposta_padrao, foco_atencao }) => ({
+          id, nome, papel_atingido, resposta_padrao, foco_atencao: foco_atencao ?? null, respostas: respostas.map(({ id: rid, texto, efeito }) => ({ id: rid, texto, efeito })),
         })),
       };
     },

@@ -295,3 +295,20 @@ test('R-6.11 carta que não é contrato não tem contratado', () => {
   const p = validarCom((d) => { cartaPorId(d, 'saude-equipes-familia').contratado = 'empresa'; });
   assert.ok(erros(p).some((x) => x.caminho.endsWith('.contratado') && x.mensagem.includes('só cartas do tipo contrato')));
 });
+
+// ---------- R-8.6 foco de atenção ----------
+
+test('R-8.6 crises: foco_atencao é opcional e cada opção tem area, carta ou acao válidos', () => {
+  assert.deepEqual(erros(validarCom((d) => { delete d.crises.crises[0].foco_atencao; })), []);
+  const idx = (d, id) => d.crises.crises.findIndex((c) => c.id === id);
+  const casos = [
+    [(c) => { c.foco_atencao = [{ acao: 'rezar' }]; }, '.acao', 'ação inválida'],
+    [(c) => { c.foco_atencao = [{ area: 'lazer' }]; }, '.area', 'área inválida'],
+    [(c) => { c.foco_atencao = [{ area: 'saude', acao: 'medicao' }]; }, ']', 'exatamente um campo'],
+    [(c) => { c.foco_atencao = [{ carta: 'carta-inexistente' }]; }, '.carta', 'não existe'],
+  ];
+  for (const [alterar, fim, trecho] of casos) {
+    const p = validarCom((d) => alterar(d.crises.crises[idx(d, 'crise-fiscal')]));
+    assert.ok(erros(p).some((x) => x.caminho.includes('foco_atencao') && x.caminho.endsWith(fim) && x.mensagem.includes(trecho)), trecho);
+  }
+});

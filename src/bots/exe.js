@@ -10,6 +10,17 @@ const PESOS_CRISE = {
   prudente: { legitimidade: 3, fiscal: 3, capacidade: 2, capital_politico: 0.5, transp_fato: 1, transp_direito: 1, risco_integridade: -1, confianca_civica: 1, orcamento: 0.5, forca_regime_ranking: -1 },
 };
 
+/** R-8.6: opções do foco de atenção anunciado no Boletim deste ano (lista vazia se não houver). */
+function focoDoAno(visao) {
+  return visao.anoCorrente.boletim?.temaEmEvidencia?.foco ?? [];
+}
+const focoPede = (foco, acao) => foco.some((o) => o.acao === acao);
+const BONUS_FOCO = 6; // a carta que atende ao tema em evidência sobe na preferência dos dois perfis
+const NOME_FOCO = { reserva_fiscal: 'reserva fiscal', medicao: 'medição', publicacao_acessivel: 'publicação acessível', audiencia_acolhida: 'audiência acolhida' };
+function descreverFoco(dados, foco) {
+  return listar(foco.map((o) => (o.area ? NOME_AREA[o.area] : o.carta ? nomeCarta(dados, o.carta) : NOME_FOCO[o.acao])));
+}
+
 function proposta(visao, menu, perfil) {
   const total = menu.total;
   const p = Object.fromEntries(menu.envelopes.map((e) => [e, 0]));
@@ -18,6 +29,12 @@ function proposta(visao, menu, perfil) {
     p.transparencia = total >= 9 ? 2 : total >= 6 ? 1 : 0;
     p.reserva = total >= 10 ? 2 : total >= 8 ? 1 : 0;
   }
+  // R-8.6: os dois perfis atendem ao tema em evidência quando ele depende do orçamento.
+  const foco = focoDoAno(visao);
+  const atendeu = [];
+  if (focoPede(foco, 'reserva_fiscal') && p.reserva < 1) { p.reserva = 1; atendeu.push('reserva fiscal'); }
+  if (focoPede(foco, 'medicao') && p.medicao < 1) { p.medicao = 1; atendeu.push('medição'); }
+  if (focoPede(foco, 'publicacao_acessivel') && p.transparencia < 2) { p.transparencia = 2; atendeu.push('transparência'); }
   const resto = total - p.medicao - p.transparencia - p.reserva;
   const fraca = areaMaisFraca(visao, menu.areas);
   const prioridade = [fraca, ...menu.areas.filter((a) => a !== fraca)];
@@ -26,11 +43,12 @@ function proposta(visao, menu, perfil) {
   const explicacao = perfil === 'prudente'
     ? `Proposta prudente: ${extras.length ? listar(extras) : 'nada fora das áreas'}; ${resto} entre as áreas, priorizando ${NOME_AREA[fraca]} (indicador mais baixo).`
     : `Todo o orçamento (${total}) vai para as áreas, para maximizar entregas; prioridade para ${NOME_AREA[fraca]} (indicador mais baixo).`;
-  return { decisao: { proposta: p }, explicacao };
+  const sufixo = atendeu.length ? ` Reservei ${listar(atendeu)} para atender ao tema em evidência.` : foco.length ? ' A proposta já atende ao tema em evidência.' : '';
+  return { decisao: { proposta: p }, explicacao: explicacao + sufixo };
 }
 
 function audiencia(visao, menu, perfil) {
-  const atender = perfil === 'prudente' || visao.trilhas.legitimidade <= 4;
+  const atender = perfil === 'prudente' || visao.trilhas.legitimidade <= 4 || focoPede(focoDoAno(visao), 'audiencia_acolhida');
   const origem = ordenarPor(menu.origens.filter((o) => o.de !== 'medicao'), (o) => o.maximo)[0];
   if (!atender || !origem) {
     return { decisao: {}, explicacao: `Mantive a proposta: a audiência sobre ${NOME_AREA[menu.area]} não muda as prioridades do governo.` };
@@ -59,7 +77,10 @@ function execucao(visao, menu, dados, perfil) {
   let acoes = menu.limiteAcoes;
   const programas = [];
   const jaTemIntegridade = visao.programas.some((p) => p.carta === INTEGRIDADE);
-  const pontuar = (c) => pontuarCarta(c, perfil, jaTemIntegridade);
+  const foco = focoDoAno(visao);
+  const atendeFoco = (c) => foco.some((o) => (o.area && o.area === c.area) || (o.carta && o.carta === c.id));
+  const pontuar = (c) => pontuarCarta(c, perfil, jaTemIntegridade) + (atendeFoco(c) ? BONUS_FOCO : 0);
+  let acessiveisPeloFoco = focoPede(foco, 'publicacao_acessivel') ? 2 : 0;
   let restantes = menu.cartas.filter((c) => !(c.id === INTEGRIDADE && jaTemIntegridade));
   let rng = rngDaVisao(visao, 'execucao');
   const fonteDe = (c) => ordenarPor(c.fontes.filter((f) => saldo[f] >= c.custo), (f) => saldo[f])[0];
@@ -76,9 +97,10 @@ function execucao(visao, menu, dados, perfil) {
     vagas -= c.vagas;
     acoes -= 1;
     let publicacao = 'basica';
-    if (perfil === 'prudente' && saldo.transparencia >= menu.custoPublicacaoAcessivel) {
+    if ((perfil === 'prudente' || acessiveisPeloFoco > 0) && saldo.transparencia >= menu.custoPublicacaoAcessivel) {
       publicacao = 'acessivel';
       saldo.transparencia -= menu.custoPublicacaoAcessivel;
+      acessiveisPeloFoco -= 1;
     }
     programas.push({ carta: c.id, publicacao, ...(c.area ? {} : { fonte }), _entregas: c.entregas });
   }
@@ -107,6 +129,7 @@ function execucao(visao, menu, dados, perfil) {
     `metas: ${regime === 'ranking_publico' ? 'ranking público' : 'metas internas'}`,
     programas.length ? `publicação ${perfil === 'prudente' ? 'acessível quando possível' : 'básica'}` : null,
     favorecimentos ? 'favoreci um aliado para recompor capital político' : null,
+    foco.length ? `tema em evidência: ${descreverFoco(dados, foco)}` : null,
   ].filter(Boolean);
   return { decisao: { programas, metas, favorecimentos }, explicacao: `${partes.join('; ')}.` };
 }

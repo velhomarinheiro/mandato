@@ -61,9 +61,10 @@ export function relatorioDeMandato(r, catalogo, { papel } = {}) {
     h('li', {}, `Passivos ocultos: ${r.passivos.length ? r.passivos.map((p) => `${p.valor}${p.revelado ? '' : ' (não revelado)'}`).join(', ') : 'nenhum'}.`)));
 
   if (r.crises.length) {
-    partes.push(tabela('Crises do mandato', ['Ano', 'Crise', 'Resposta'], r.crises.map((c) => [
+    partes.push(tabela('Crises do mandato', ['Ano', 'Crise', 'Resposta', 'Tema no ano seguinte (R-8.6)'], r.crises.map((c) => [
       `Ano ${c.ano}`, `${nomeCrise(catalogo, c.crise)}${c.vetada ? ` (vetou "${nomeCrise(catalogo, c.vetada)}")` : ''}`,
-      catalogo.crises.find((x) => x.id === c.crise)?.respostas.find((x) => x.id === c.resposta)?.texto ?? c.resposta ?? '—'])));
+      catalogo.crises.find((x) => x.id === c.crise)?.respostas.find((x) => x.id === c.resposta)?.texto ?? c.resposta ?? '—',
+      c.atencao === true ? 'atendido' : c.atencao === false ? 'ignorado' : '—'])));
   }
   if (r.programas.length) {
     partes.push(tabela('Programas: previsto, declarado e realizado', ['Programa', 'Prev.', 'Decl.', 'Real.', 'Situação'], r.programas.map((p) => [

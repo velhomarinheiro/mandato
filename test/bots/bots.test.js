@@ -148,3 +148,34 @@ test('Bots só controlam os papéis listados: papel humano fica sem decisão', (
   assert.equal(explicacoes.EXE, undefined);
   assert.ok(decisoes.SOC);
 });
+
+/** Visão do EXE na etapa pedida do ano 2, com um tema em evidência no Boletim (R-8.6). */
+function visaoComTema(etapa, foco) {
+  let e = criarPartida(DADOS.cenario, 'tema-bot', { EXE: { controle: 'bot' }, LEG: { controle: 'bot' }, CTL: { controle: 'bot' }, SOC: { controle: 'bot' } });
+  e = comAjuste(e, (x) => { x.trilhas.fiscal = 8; });
+  for (let n = 0; !(e.fase === 'F2' && e.etapa === 'proposta'); n++) e = resolverEtapa(e, DADOS, {}).estado;
+  e = comAjuste(e, (x) => { x.anoCorrente.boletim = { ...x.anoCorrente.boletim, temaEmEvidencia: { crise: 'crise-fiscal', foco } }; });
+  if (etapa === 'execucao') e = resolverEtapa(resolverEtapa(e, DADOS, { EXE: { proposta: { saude: 3, educacao: 3, mobilidade: 3, transparencia: 2, medicao: 0, reserva: e.recursos.EXE.orcamento - 11 } } }).estado, DADOS, {}).estado;
+  return visaoDoPapel(e, 'EXE', { incluirLog: false });
+}
+
+for (const perfil of PERFIS.EXE) {
+  test(`R-8.6 bot do EXE (${perfil}) atende ao tema em evidência e explica por quê`, () => {
+    for (const [acao, conferir] of [
+      ['reserva_fiscal', (d) => d.proposta.reserva >= 1],
+      ['medicao', (d) => d.proposta.medicao >= 1],
+      ['publicacao_acessivel', (d) => d.proposta.transparencia >= 2],
+    ]) {
+      const v = visaoComTema('proposta', [{ acao }]);
+      const r = decidirBot(v, DADOS, perfil);
+      assert.ok(conferir(r.decisao), `${perfil} não atendeu ${acao}: ${JSON.stringify(r.decisao.proposta)}`);
+      assert.match(r.explicacao, /tema em evidência/);
+    }
+    const v = visaoComTema('execucao', [{ area: 'mobilidade' }]);
+    const r = decidirBot(v, DADOS, perfil);
+    assert.ok(r.decisao.programas.some((p) => DADOS.cartas.find((c) => c.id === p.carta).area === 'mobilidade'), `${perfil}: ${JSON.stringify(r.decisao.programas)}`);
+    const v2 = visaoComTema('execucao', [{ acao: 'publicacao_acessivel' }]);
+    const r2 = decidirBot(v2, DADOS, perfil);
+    assert.ok(r2.decisao.programas.filter((p) => p.publicacao === 'acessivel').length >= 2, `${perfil}: ${JSON.stringify(r2.decisao.programas)}`);
+  });
+}
