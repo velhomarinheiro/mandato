@@ -253,3 +253,45 @@ test('R-3.4 cartas: incentivo_gaming é opcional e vai de 0 a 2', () => {
   const p = validarCom((d) => { d.programas.cartas[0].incentivo_gaming = 3; });
   assert.ok(erros(p).some((x) => x.caminho.endsWith('incentivo_gaming')));
 });
+
+// ---------- R-6.11 setor do Plano Diretor e forma de contratação ----------
+
+const cartaPorId = (d, id) => d.programas.cartas.find((c) => c.id === id);
+
+test('R-6.11 todas as cartas do catálogo atual passam na validação de setor e contratado', () => {
+  const problemas = validarCom(() => {});
+  assert.deepEqual(erros(problemas).filter((p) => /setor|contratado/.test(p.caminho)), []);
+  for (const c of programasJson.cartas) {
+    assert.ok(['nucleo_estrategico', 'atividade_exclusiva', 'servico_nao_exclusivo', 'producao_mercado'].includes(c.setor), c.id);
+    assert.ok([null, 'OS', 'empresa'].includes(c.contratado), c.id);
+  }
+});
+
+test('R-6.11 validador rejeita setor ou contratado desconhecidos, e campos ausentes', () => {
+  assert.ok(temErro(validarCom((d) => { d.programas.cartas[0].setor = 'privado'; }), 'cartas[0].setor', 'setor inválido'));
+  assert.ok(temErro(validarCom((d) => { d.programas.cartas[0].contratado = 'ONG'; }), 'cartas[0].contratado', 'contratado inválido'));
+  assert.ok(temErro(validarCom((d) => { delete d.programas.cartas[0].setor; }), 'cartas[0].setor'));
+  assert.ok(temErro(validarCom((d) => { delete d.programas.cartas[0].contratado; }), 'cartas[0].contratado'));
+});
+
+test('R-6.11 validador rejeita contrato sem contratado', () => {
+  const p = validarCom((d) => { cartaPorId(d, 'educacao-transporte-terceirizado').contratado = null; });
+  assert.ok(erros(p).some((x) => x.caminho.endsWith('.contratado') && x.mensagem.includes('contrato exige')));
+});
+
+test('R-6.11 validador rejeita contrato com OS fora de serviço não exclusivo', () => {
+  const p = validarCom((d) => { cartaPorId(d, 'mobilidade-corredor-onibus').contratado = 'OS'; });
+  assert.ok(erros(p).some((x) => x.caminho.endsWith('.contratado') && x.mensagem.includes('serviço não exclusivo')));
+});
+
+test('R-6.11 validador rejeita contrato em atividade exclusiva ou no núcleo estratégico', () => {
+  for (const setor of ['atividade_exclusiva', 'nucleo_estrategico']) {
+    const p = validarCom((d) => { cartaPorId(d, 'saude-contrato-gestao-os').setor = setor; });
+    assert.ok(erros(p).some((x) => x.caminho.endsWith('.setor') && x.mensagem.includes('não pode ser contratad')), setor);
+  }
+});
+
+test('R-6.11 carta que não é contrato não tem contratado', () => {
+  const p = validarCom((d) => { cartaPorId(d, 'saude-equipes-familia').contratado = 'empresa'; });
+  assert.ok(erros(p).some((x) => x.caminho.endsWith('.contratado') && x.mensagem.includes('só cartas do tipo contrato')));
+});

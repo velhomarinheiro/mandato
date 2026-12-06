@@ -89,6 +89,14 @@ export const REGIMES = {
 };
 export const PUBLICACOES = { nao: 'Não publicar', basica: 'Publicação básica', acessivel: 'Publicação acessível (1 de transparência)' };
 export const TIPOS_CARTA = { direto: 'Execução direta', contrato: 'Contrato', coproducao: 'Coprodução' };
+// R-6.11: setores do Plano Diretor (1995) e quem é contratado
+export const SETORES = {
+  nucleo_estrategico: 'Núcleo estratégico',
+  atividade_exclusiva: 'Atividade exclusiva do Estado',
+  servico_nao_exclusivo: 'Serviço não exclusivo',
+  producao_mercado: 'Produção para o mercado',
+};
+export const CONTRATADOS = { OS: 'Organização Social', empresa: 'Empresa' };
 export const TIPOS_RISCO = { declaracao_a_maior: 'declaração a maior', gaming: 'gaming no indicador', irregularidade: 'irregularidade', passivo: 'passivo oculto' };
 export const ORIGENS = { auditoria: 'auditoria', denuncia: 'denúncia', crise: 'crise' };
 export const MOTIVOS = { fim_do_mandato: 'Fim do mandato', derrota_coletiva: 'Derrota coletiva' };

@@ -2,7 +2,7 @@
 // Cada formulário começa numa decisão válida (a opção padrão), para que "Enviar" sempre funcione.
 import { h, limpar, novoId, anunciar } from '../dom.js';
 import {
-  AREAS, ENVELOPES, AJUDA_ENVELOPES, REGIMES, PUBLICACOES, TIPOS_CARTA, TIPOS_RISCO, ORIGENS, PAPEIS_CURTOS, descreverEfeito, plural, TRILHAS,
+  AREAS, ENVELOPES, AJUDA_ENVELOPES, REGIMES, PUBLICACOES, TIPOS_CARTA, SETORES, CONTRATADOS, TIPOS_RISCO, ORIGENS, PAPEIS_CURTOS, descreverEfeito, plural, TRILHAS,
 } from '../textos.js';
 import { somaProposta, problemaDaProposta, resumoDaMao, motivoIndisponivel, fonteSugerida } from '../regrasCliente.js';
 import { nomeCarta, nomeCrise } from './tabuleiro.js';
@@ -358,7 +358,8 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
           h('span', { class: 'carta-nome' }, cat.nome)),
         h('span', { class: 'etiqueta' }, cat.area ? AREAS[cat.area] : 'Transversal')),
       h('dl', { id: `${idCaixa}-info` },
-        h('dt', {}, 'Tipo'), h('dd', {}, TIPOS_CARTA[cat.tipo]),
+        h('dt', {}, 'Tipo'), h('dd', {}, cat.contratado ? `${TIPOS_CARTA[cat.tipo]} com ${CONTRATADOS[cat.contratado] ?? cat.contratado}` : TIPOS_CARTA[cat.tipo]),
+        cat.setor ? [h('dt', {}, 'Setor (Plano Diretor)'), h('dd', {}, SETORES[cat.setor] ?? cat.setor)] : null,
         h('dt', {}, 'Custo'), h('dd', {}, disponivel ? disponivel.custo : cat.custo_orcamento),
         h('dt', {}, 'Vagas'), h('dd', {}, cat.custo_capacidade),
         h('dt', {}, 'Entregas'), h('dd', {}, cat.entregas_base),

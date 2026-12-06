@@ -5,6 +5,10 @@ import { PARAMETROS } from '../engine/parametros.js';
 
 const AREAS = ['saude', 'educacao', 'mobilidade'];
 const TIPOS_DE_CARTA = ['direto', 'contrato', 'coproducao'];
+// R-6.11: setores do Plano Diretor da Reforma do Aparelho do Estado (1995) e formas de contratação
+const SETORES = ['nucleo_estrategico', 'atividade_exclusiva', 'servico_nao_exclusivo', 'producao_mercado'];
+const CONTRATADOS = [null, 'OS', 'empresa'];
+const SETORES_SEM_CONTRATO = ['nucleo_estrategico', 'atividade_exclusiva'];
 const OPERADORES = ['<=', '>=', '<', '>', '=='];
 const PAPEIS_ATINGIVEIS = PARAMETROS.PAPEIS_OBRIGATORIOS;
 const CONTADORES_DERIVADOS = ['regime_punitivo_ou_ranking', 'passivos_ocultos', 'audiencias_ignoradas'];
@@ -270,6 +274,7 @@ export function validarCartas(programas, cenario) {
     if (exige !== undefined && TIPOS_DE_CARTA.includes(tipo) && exige !== (tipo === 'coproducao')) {
       col.erro(`${base}.exige_soc`, 'cartas do tipo coproducao exigem a SOC, e só elas (R-6.8)');
     }
+    validarSetorEContratado(col, carta, base, tipo);
     const extras = objeto(col, carta, 'efeitos_extras', base);
     if (extras) validarDeltas(col, extras, `${base}.efeitos_extras`);
     inteiro(col, carta, 'incentivo_gaming', base, { min: 0, max: PARAMETROS.INCENTIVO_GAMING_MAX, opcional: true });
@@ -278,6 +283,26 @@ export function validarCartas(programas, cenario) {
     texto(col, carta, 'fonte', base, { nivelAusente: 'aviso' });
   });
   return col.problemas;
+}
+
+/** R-6.11: setor do Plano Diretor e forma de contratação, coerentes com o tipo da carta. */
+function validarSetorEContratado(col, carta, base, tipo) {
+  const setor = campo(col, carta, 'setor', base);
+  const setorOk = setor !== undefined && SETORES.includes(setor);
+  if (setor !== undefined && !setorOk) col.erro(`${base}.setor`, `setor inválido ${descrever(setor)}; use ${SETORES.join(', ')} (R-6.11)`);
+  if (!('contratado' in (carta ?? {}))) {
+    col.erro(`${base}.contratado`, 'campo obrigatório ausente; use null, "OS" ou "empresa" (R-6.11)');
+    return;
+  }
+  const contratado = carta.contratado;
+  if (!CONTRATADOS.includes(contratado)) {
+    col.erro(`${base}.contratado`, `contratado inválido ${descrever(contratado)}; use null, "OS" ou "empresa" (R-6.11)`);
+    return;
+  }
+  if (tipo === 'contrato' && contratado === null) col.erro(`${base}.contratado`, 'carta do tipo contrato exige contratado ("OS" ou "empresa") (R-6.11)');
+  if (tipo !== undefined && tipo !== 'contrato' && contratado !== null) col.erro(`${base}.contratado`, 'só cartas do tipo contrato têm contratado; use null (R-6.11)');
+  if (contratado === 'OS' && setorOk && setor !== 'servico_nao_exclusivo') col.erro(`${base}.contratado`, 'contrato com OS só cabe em serviço não exclusivo (R-6.11)');
+  if (tipo === 'contrato' && SETORES_SEM_CONTRATO.includes(setor)) col.erro(`${base}.setor`, `${setor === 'nucleo_estrategico' ? 'o núcleo estratégico' : 'atividade exclusiva do Estado'} não pode ser contratado (R-6.11)`);
 }
 
 // ---------------------------------------------------------------- crises

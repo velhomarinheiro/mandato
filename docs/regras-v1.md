@@ -121,6 +121,13 @@ Mais de 4 publicações básicas no mesmo ano reduzem `transp_fato` em 1 (sobrec
 
 **R-6.9 Contratos com Parceiros.** Se o papel `PAR` estiver em jogo, cada carta de tipo `contrato` recebe uma proposta selada do `PAR`: preço normal ou preço baixo. Preço baixo reduz o custo da carta em 1 e aumenta seu Risco em 1. Sem o papel `PAR`, vale o preço normal.
 
+**R-6.11 Setor e forma de contratação.** Toda carta de Programa indica o setor do Estado a que pertence, pela classificação do Plano Diretor da Reforma do Aparelho do Estado: núcleo estratégico, atividade exclusiva, serviço não exclusivo ou produção para o mercado (campo `setor`). Indica também quem é contratado (campo `contratado`: ninguém, Organização Social ou empresa). A carta precisa ser coerente:
+1. carta de tipo `contrato` tem contratado; as demais, não;
+2. contrato com Organização Social só cabe em serviço não exclusivo;
+3. núcleo estratégico e atividade exclusiva não são contratados.
+
+O validador de dados recusa cartas incoerentes; a regra não muda o resultado das jogadas. *Base: Brasil (1995), Plano Diretor da Reforma do Aparelho do Estado; Bresser-Pereira (1998).*
+
 ---
 
 ## 7. F4 Controle
@@ -233,3 +240,4 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | 05/12/2026 | R-10 | `PAR` ganha +1 por contrato com preço baixo não sancionado | Proposta P14: o `PAR` quase nunca vencia (0,4%); o risco do preço baixo passa a compensar quando não há sanção |
 | 05/12/2026 | R-10 (parâmetros) | Referências de normalização passam de 62/29/11/12/10 para 59/18/12/12/10 (EXE/LEG/CTL/SOC/PAR) | Proposta P15: depois de P13, o p90 do `LEG` caiu de 29 para 18 e ele quase não vencia; reaplica o método de P11 |
 | 06/12/2026 | R-3.6, seção 8 | Errata: R-3.6 passa a citar R-6.3 (publicação) e R-7.3 (auditoria); R-8.4 volta para antes da R-8.5 | Alteração A8 (v1.1): referências cruzadas trocadas no v1, sem mudança de regra |
+| 06/12/2026 | R-6.11 (nova), cartas | Campos `setor` (Plano Diretor) e `contratado` em todas as cartas, com três regras de coerência no validador | Alteração A5 (v1.1): reforma gerencial de 1995; ensina por que OS cabe em serviço não exclusivo e não em atividade exclusiva |

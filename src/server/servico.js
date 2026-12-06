@@ -128,8 +128,8 @@ export function criarServico({ repositorio, dados, gerar = {}, relogio = RELOGIO
       return {
         cenario: { id: c.id, nome: c.nome, anos: c.anos, areas: c.areas },
         cronometro: { opcoesMinutos: PARAMETROS.PRAZO_ETAPA_OPCOES_MINUTOS, respostaCrisePadraoMinutos: PARAMETROS.PRAZO_RESPOSTA_CRISE_MINUTOS },
-        cartas: dados.cartas.map(({ id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, exige_soc, efeitos_extras, incentivo_gaming, prevencao, na_vida_real }) => ({
-          id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, exige_soc, efeitos_extras, incentivo_gaming: incentivo_gaming ?? 0, prevencao: prevencao ?? null, na_vida_real,
+        cartas: dados.cartas.map(({ id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado, exige_soc, efeitos_extras, incentivo_gaming, prevencao, na_vida_real }) => ({
+          id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado: contratado ?? null, exige_soc, efeitos_extras, incentivo_gaming: incentivo_gaming ?? 0, prevencao: prevencao ?? null, na_vida_real,
         })),
         crises: dados.crises.map(({ id, nome, papel_atingido, respostas, resposta_padrao }) => ({
           id, nome, papel_atingido, resposta_padrao, respostas: respostas.map(({ id: rid, texto, efeito }) => ({ id: rid, texto, efeito })),
