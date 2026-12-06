@@ -1,5 +1,5 @@
 // Cronômetro da etapa e indicador de presença das equipes.
-import { h, limpar, anunciar } from '../dom.js';
+import { h, limpar, anunciar, icone, iconeDoPapel } from '../dom.js';
 import { desvioDoRelogio, restante, formatarTempo, falarTempo, situacaoDoPrazo, situacaoDaConexao } from '../tempo.js';
 import { PAPEIS_CURTOS } from '../textos.js';
 
@@ -21,9 +21,9 @@ export function criarCronometro() {
     el.className = `cronometro ${situacao}`;
     if (situacao === 'sem_prazo') return;
     if (situacao === 'esgotado') {
-      limpar(el, h('span', { 'aria-hidden': 'true' }, '⏱ '), 'Prazo esgotado: a etapa vai avançar com as decisões enviadas.');
+      limpar(el, icone('ampulheta'), 'Prazo esgotado: a etapa vai avançar com as decisões enviadas.');
     } else {
-      limpar(el, h('span', { 'aria-hidden': 'true' }, situacao === 'urgente' ? '⚠ ' : '⏱ '),
+      limpar(el, situacao === 'urgente' ? h('span', { 'aria-hidden': 'true' }, '⚠') : icone('ampulheta'),
         situacao === 'urgente' ? 'Último minuto da etapa: ' : 'Tempo da etapa: ',
         h('strong', {}, formatarTempo(ms)));
     }
@@ -64,8 +64,8 @@ export function rotuloConexao(situacao) {
 export function listaPresenca(sala, conectados) {
   return h('section', { class: 'presenca', 'aria-label': 'Equipes conectadas' },
     h('h2', { class: 'visualmente-oculto' }, 'Equipes conectadas'),
-    h('ul', {}, Object.entries(sala.papeis).map(([papel, info]) => h('li', {},
-      h('span', { class: 'presenca-papel' }, PAPEIS_CURTOS[papel] ?? papel), ': ',
+    h('ul', {}, Object.entries(sala.papeis).map(([papel, info]) => h('li', { 'data-papel': papel },
+      h('span', { class: 'presenca-papel' }, icone(iconeDoPapel(papel)), PAPEIS_CURTOS[papel] ?? papel), ': ',
       rotuloConexao(situacaoDaConexao(info, papel, conectados))))),
     h('p', { class: 'ajuda' }, 'Professor: ', conectados.includes('professor') ? 'conectado' : 'fora do painel'));
 }

@@ -1,5 +1,5 @@
 // Tela do jogador: tabuleiro, painel "Sua vez" (com a mão de cartas) e diário.
-import { h, limpar, anunciar } from '../dom.js';
+import { h, limpar, anunciar, icone, iconeDoPapel } from '../dom.js';
 import { conectarSala, obterCatalogo, tokenDe } from '../conexao.js';
 import { PAPEIS, FASES, ETAPAS, STATUS } from '../textos.js';
 import { painelTrilhas, painelAreas, painelRecursos, painelConjuntura, painelProgramas, painelDiario, rotuloPapel } from './tabuleiro.js';
@@ -13,21 +13,21 @@ export function trilhaDeFases(faseAtual, encerrada) {
   return h('ol', { class: 'fases', 'aria-label': 'Fases do ano' }, ordem.map((f, j) => h('li', {
     class: !encerrada && j < i ? 'feita' : null,
     'aria-current': !encerrada && f === faseAtual ? 'step' : null,
-  }, `${f.slice(1)}. ${FASES[f]}`)));
+  }, icone(f.toLowerCase()), `${f.slice(1)}. ${FASES[f]}`)));
 }
 
-export function cabecalhoDaSala(sala, papelRotulo) {
+export function cabecalhoDaSala(sala, papelRotulo, papel = null) {
   return h('div', { class: 'sala-topo' },
-    h('h1', {}, papelRotulo),
+    h('h1', {}, papel ? h('span', { class: 'ficha', 'data-papel': papel }, icone(iconeDoPapel(papel)), papelRotulo) : papelRotulo),
     h('span', {}, 'Sala ', h('span', { class: 'codigo' }, sala.codigo)),
     sala.status === 'em_andamento'
-      ? h('span', {}, `Ano ${sala.ano} de 4 · ${FASES[sala.fase]} · ${ETAPAS[sala.etapa] ?? sala.etapa}`)
+      ? h('span', {}, h('span', { class: 'ano' }, `Ano ${sala.ano} de 4`), ` · ${FASES[sala.fase]} · ${ETAPAS[sala.etapa] ?? sala.etapa}`)
       : h('span', { class: 'etiqueta atencao' }, STATUS[sala.status] ?? sala.status));
 }
 
 export async function telaJogo(main, codigo, papel) {
   const token = tokenDe(codigo, papel);
-  if (!token) throw new Error(`Você não tem acesso ao papel ${papel} na sala ${codigo} neste navegador. Entre pela tela inicial.`);
+  if (!token) throw new Error(`Você não tem acesso ao papel ${papel} na sala ${codigo} neste navegador. Entre pela tela "Jogar".`);
   const catalogo = await obterCatalogo();
   document.title = `${PAPEIS[papel] ?? papel} · Sala ${codigo} · MANDATO`;
 
@@ -85,7 +85,7 @@ export async function telaJogo(main, codigo, papel) {
   function desenhar(p) {
     ultimo = p;
     const v = p.visao;
-    limpar(topo, cabecalhoDaSala(p.sala, PAPEIS[papel] ?? papel), trilhaDeFases(p.sala.fase, p.sala.status !== 'em_andamento'));
+    limpar(topo, cabecalhoDaSala(p.sala, PAPEIS[papel] ?? papel, papel), trilhaDeFases(p.sala.fase, p.sala.status !== 'em_andamento'));
     cronometro.atualizar(p.sala.prazo, p.agora);
     desenharPresenca();
     limpar(colunaTabuleiro, painelTrilhas(v.trilhas), painelAreas(v, catalogo), painelRecursos(v));

@@ -1,5 +1,5 @@
 // Componentes do tabuleiro: trilhas, áreas, recursos, programas, conjuntura e diário.
-import { h } from '../dom.js';
+import { h, icone, iconeDaArea } from '../dom.js';
 import { TRILHAS, AJUDA_TRILHAS, AREAS, REGIMES, RECURSOS, PUBLICACOES, FASES, PAPEIS_CURTOS, descreverFoco } from '../textos.js';
 import { frasesDoEvento } from '../diario.js';
 
@@ -20,7 +20,7 @@ export function medidorTrilha(id, valor) {
 
 export function painelTrilhas(trilhas) {
   return h('section', { class: 'painel', 'aria-labelledby': 'tit-trilhas' },
-    h('h2', { id: 'tit-trilhas' }, 'Trilhas do município'),
+    h('h2', { id: 'tit-trilhas' }, icone('porto'), 'Trilhas do município'),
     h('ul', { class: 'trilhas' }, Object.entries(trilhas).map(([id, v]) => medidorTrilha(id, v))),
     h('p', { class: 'ajuda', style: 'margin-top:.5rem' }, 'A linha vertical marca 3: abaixo disso, ninguém vence. Legitimidade ou Saúde fiscal em 0 encerra a partida para todos.'));
 }
@@ -29,9 +29,9 @@ export function painelAreas(visao, catalogo) {
   const margem = visao.anoCorrente?.margem;
   const doAno = visao.programas.filter((p) => p.ano === visao.ano);
   return h('section', { class: 'painel', 'aria-labelledby': 'tit-areas' },
-    h('h2', { id: 'tit-areas' }, 'Áreas de política pública'),
-    h('div', { class: 'areas' }, Object.keys(AREAS).map((a) => h('div', { class: 'area' },
-      h('h3', {}, AREAS[a]),
+    h('h2', { id: 'tit-areas' }, icone('estrela'), 'Áreas de política pública'),
+    h('div', { class: 'areas' }, Object.keys(AREAS).map((a) => h('div', { class: 'area', 'data-area': a },
+      h('h3', {}, icone(iconeDaArea(a)), AREAS[a]),
       h('div', {}, h('span', { class: 'indicador' }, visao.indicadores?.[a] ?? '—'), h('span', { class: 'ajuda' }, ' indicador observado')),
       h('div', { class: 'ajuda' }, `Metas: ${REGIMES[visao.metas?.[a]] ?? '—'}`),
       doAno.filter((p) => p.area === a).length
@@ -47,7 +47,7 @@ export function painelRecursos(visao) {
   const meus = visao.recursos?.[visao.papel] ?? {};
   const acoes = visao.anoCorrente?.acoes?.[visao.papel]?.[visao.fase];
   return h('section', { class: 'painel', 'aria-labelledby': 'tit-recursos' },
-    h('h2', { id: 'tit-recursos' }, 'Seus recursos'),
+    h('h2', { id: 'tit-recursos' }, icone('f2'), 'Seus recursos'),
     h('table', {}, h('tbody', {},
       Object.entries(meus).map(([k, v]) => h('tr', {}, h('th', { scope: 'row' }, RECURSOS[k] ?? k), h('td', { class: 'num' }, v))),
       acoes !== undefined ? h('tr', {}, h('th', { scope: 'row' }, `Ações usadas nesta fase (${FASES[visao.fase]})`), h('td', { class: 'num' }, `${acoes} de 3`)) : null)));
@@ -66,13 +66,13 @@ export function painelConjuntura(visao, catalogo) {
   if (ac.forcaRanking) itens.push(h('li', {}, 'O financiador exige ranking público em pelo menos uma área neste ano.'));
   if (visao.passivosRevelados?.length) itens.push(h('li', {}, `Passivos ocultos já revelados: ${visao.passivosRevelados.length}.`));
   if (!itens.length) return null;
-  return h('section', { class: 'painel', 'aria-labelledby': 'tit-conjuntura' }, h('h2', { id: 'tit-conjuntura' }, 'Conjuntura'), h('ul', {}, itens));
+  return h('section', { class: 'painel', 'aria-labelledby': 'tit-conjuntura' }, h('h2', { id: 'tit-conjuntura' }, icone('f1'), 'Conjuntura'), h('ul', {}, itens));
 }
 
 export function painelProgramas(visao, catalogo) {
   if (!visao.programas.length) return null;
   return h('section', { class: 'painel', 'aria-labelledby': 'tit-programas' },
-    h('h2', { id: 'tit-programas' }, 'Programas do mandato'),
+    h('h2', { id: 'tit-programas' }, icone('f3'), 'Programas do mandato'),
     h('div', { style: 'overflow-x:auto' }, h('table', {},
       h('thead', {}, h('tr', {}, ['Ano', 'Programa', 'Publicação', 'Entregas previstas', 'Declaradas', 'Realizadas'].map((t, i) => h('th', { scope: 'col', class: i >= 3 ? 'num' : null }, t)))),
       h('tbody', {}, [...visao.programas].reverse().map((p) => h('tr', {},
@@ -87,7 +87,7 @@ export function painelProgramas(visao, catalogo) {
 export function painelDiario(visao, catalogo) {
   const frases = (visao.log ?? []).map((ev) => ({ ev, texto: frasesDoEvento(ev, catalogo) })).filter((x) => x.texto).slice(-40).reverse();
   return h('section', { class: 'painel', 'aria-labelledby': 'tit-diario' },
-    h('h2', { id: 'tit-diario' }, 'Diário da partida'),
+    h('h2', { id: 'tit-diario' }, icone('livro'), 'Diário da partida'),
     h('ol', { class: 'diario', reversed: true, tabindex: '0', 'aria-label': 'Eventos recentes, do mais novo para o mais antigo' },
       frases.map(({ ev, texto }) => h('li', { class: ev.tipo === 'explicacao_bot' ? 'bot' : null }, texto))));
 }

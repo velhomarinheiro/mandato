@@ -1,5 +1,5 @@
 // Relatório de Mandato (R-9.4): resultado, pontuação e o que estava oculto, para o debriefing.
-import { h } from '../dom.js';
+import { h, icone, iconeDoPapel } from '../dom.js';
 import { PAPEIS, TRILHAS, AREAS, MOTIVOS, TIPOS_RISCO, ETAPAS, PAPEIS_CURTOS, CARGOS, FORMAS_NOMEACAO } from '../textos.js';
 import { nomeCarta, nomeCrise } from './tabuleiro.js';
 
@@ -22,8 +22,10 @@ export function relatorioDeMandato(r, catalogo, { papel } = {}) {
   partes.push(h('h2', { id: 'tit-relatorio', tabindex: '-1' }, 'Relatório de Mandato'));
   partes.push(h('p', {}, `${MOTIVOS[res.motivo] ?? res.motivo}${res.motivo === 'derrota_coletiva' ? ` no ano ${r.anoFinal}: ${(res.trilhas ?? []).map((t) => TRILHAS[t]).join(' e ')} chegou a 0. Todos perdem.` : `. ${res.reeleito ? 'O governo foi reeleito.' : 'O governo não se reelegeu.'}`}`));
   if (res.motivo === 'fim_do_mandato') {
-    partes.push(h('p', { class: 'vencedores' }, venc.length
-      ? `${venc.length > 1 ? 'Vencem' : 'Vence'}: ${venc.map((p) => PAPEIS[p]).join(', ')}${papel && venc.includes(papel) ? ' (sua equipe!)' : ''}`
+    partes.push(h('p', { class: 'vencedores' }, icone('estrela'), venc.length
+      ? [`${venc.length > 1 ? 'Vencem' : 'Vence'}: `,
+        venc.map((p, i) => [i ? ', ' : null, h('span', { class: 'ficha', 'data-papel': p }, icone(iconeDoPapel(p)), PAPEIS[p])]),
+        papel && venc.includes(papel) ? ' (sua equipe!)' : null]
       : 'Nenhuma equipe vence: a condição coletiva não foi cumprida.'));
     if (!res.vitoriaColetivaPossivel) {
       partes.push(h('ul', {}, (res.motivosSemVitoria ?? []).map((m) => h('li', {}, MOTIVOS_SEM_VITORIA[m.tipo]?.(m) ?? m.tipo))));

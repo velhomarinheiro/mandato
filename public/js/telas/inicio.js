@@ -1,5 +1,5 @@
-// Tela inicial: aluno entra com o código; professor cria a sala (ou alguém joga solo com bots).
-import { h, limpar, novoId } from '../dom.js';
+// Lobby (#/lobby): aluno entra com o código; professor cria a sala (ou alguém joga solo com bots).
+import { h, limpar, novoId, icone } from '../dom.js';
 import { api, guardarSessao, sessoes, esquecerSessao, obterCatalogo } from '../conexao.js';
 import { PAPEIS, PERFIS_POR_PAPEL, PERFIS_BOT } from '../textos.js';
 
@@ -42,8 +42,8 @@ function painelEntrar() {
     } catch (err) { erroEm(erro, err); }
   }
 
-  return h('section', { class: 'painel', 'aria-labelledby': 'titulo-entrar' },
-    h('h2', { id: 'titulo-entrar' }, 'Sou aluno: entrar numa sala'),
+  return h('section', { class: 'painel lobby-entrar', 'aria-labelledby': 'titulo-entrar' },
+    h('h2', { id: 'titulo-entrar' }, icone('chave'), 'Sou aluno: entrar numa sala'),
     h('form', { on: { submit: buscarPapeis } },
       h('div', { class: 'campo' }, h('label', { for: idCodigo }, 'Código da sala'), campoCodigo,
         h('span', { class: 'ajuda', id: `${idCodigo}-ajuda` }, '6 letras, como o professor projetou.')),
@@ -104,8 +104,8 @@ function painelCriar(catalogo) {
     } catch (err) { erroEm(erro, err); }
   }
 
-  return h('section', { class: 'painel', 'aria-labelledby': 'titulo-criar' },
-    h('h2', { id: 'titulo-criar' }, 'Sou professor: criar uma sala'),
+  return h('section', { class: 'painel lobby-criar', 'aria-labelledby': 'titulo-criar' },
+    h('h2', { id: 'titulo-criar' }, icone('quadro'), 'Sou professor: criar uma sala'),
     h('form', { on: { submit: criar } },
       h('table', { class: 'config-papeis' }, h('caption', { class: 'visualmente-oculto' }, 'Quem joga cada papel'),
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Papel'), h('th', { scope: 'col' }, 'Quem joga'))), h('tbody', {}, linhas)),
@@ -136,8 +136,8 @@ function painelSolo() {
       location.hash = `#/jogo/${codigo}/${papel}`;
     } catch (err) { erroEm(erro, err); }
   }
-  return h('section', { class: 'painel', 'aria-labelledby': 'titulo-solo' },
-    h('h2', { id: 'titulo-solo' }, 'Jogar sozinho contra bots'),
+  return h('section', { class: 'painel lobby-solo', 'aria-labelledby': 'titulo-solo' },
+    h('h2', { id: 'titulo-solo' }, icone('robo'), 'Jogar sozinho contra bots'),
     h('p', { class: 'ajuda' }, 'Bom para conhecer as regras antes da aula. Os outros papéis são jogados por bots que explicam suas decisões no fim.'),
     h('form', { on: { submit: jogar } },
       h('div', { class: 'campo' }, h('label', { for: idPapel }, 'Seu papel'),
@@ -149,8 +149,8 @@ function painelSolo() {
 function painelRetomar() {
   const lista = sessoes();
   if (!lista.length) return null;
-  return h('section', { class: 'painel', 'aria-labelledby': 'titulo-retomar' },
-    h('h2', { id: 'titulo-retomar' }, 'Voltar a uma sala'),
+  return h('section', { class: 'painel lobby-retomar', 'aria-labelledby': 'titulo-retomar' },
+    h('h2', { id: 'titulo-retomar' }, icone('voltar'), 'Voltar a uma sala'),
     h('ul', {}, lista.map((s) => h('li', {},
       h('a', { href: s.papel === 'professor' ? `#/professor/${s.codigo}` : `#/jogo/${s.codigo}/${s.papel}` },
         `Sala ${s.codigo}: ${s.papel === 'professor' ? 'painel do professor' : PAPEIS[s.papel]}`), ' ',
@@ -158,11 +158,12 @@ function painelRetomar() {
 }
 
 export async function telaInicio(main) {
-  document.title = 'MANDATO: governança pública em jogo';
+  document.title = 'Jogar · MANDATO';
   const catalogo = await obterCatalogo();
   limpar(main,
-    h('h1', {}, 'MANDATO'),
-    h('p', {}, 'Governem Porto Esperança por quatro anos e vivam as tensões entre resultado, transparência, controle e participação.'),
+    h('div', { class: 'lobby-cabecalho' },
+      h('h1', {}, 'Escolha como jogar'),
+      h('p', {}, 'Entre na sala da sua turma com o código, crie uma sala para a aula ou treine sozinho contra bots. Primeira vez? ', h('a', { href: '#/como-jogar' }, 'Veja como se joga'), '.')),
     h('div', { class: 'inicio' }, painelEntrar(), painelCriar(catalogo), painelSolo(), painelRetomar()));
   main.querySelector('input')?.focus();
   return null;

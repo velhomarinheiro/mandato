@@ -1,6 +1,6 @@
 // Formulários de decisão: um por etapa e papel, montados a partir do menu de ações legais do motor.
 // Cada formulário começa numa decisão válida (a opção padrão), para que "Enviar" sempre funcione.
-import { h, limpar, novoId, anunciar } from '../dom.js';
+import { h, limpar, novoId, anunciar, icone, iconeDaArea } from '../dom.js';
 import {
   AREAS, ENVELOPES, AJUDA_ENVELOPES, REGIMES, PUBLICACOES, TIPOS_CARTA, SETORES, CONTRATADOS, TIPOS_RISCO, ORIGENS, PAPEIS_CURTOS, CARGOS, FORMAS_NOMEACAO, descreverEfeito, plural, TRILHAS,
 } from '../textos.js';
@@ -367,14 +367,14 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
     const disponivel = menu.cartas.find((c) => c.id === cat.id);
     const motivo = motivoIndisponivel(cat, menu);
     const idCaixa = novoId('carta');
-    const li = h('li', { class: `carta${disponivel ? '' : ' indisponivel'}` });
+    const li = h('li', { class: `carta${disponivel ? '' : ' indisponivel'}`, 'data-area': cat.area ?? 'transversal', 'data-tipo': cat.tipo });
     const extras = descreverEfeito(cat.efeitos_extras);
     li.append(...[
       h('div', { class: 'carta-topo' },
         h('label', { class: 'opcao', for: idCaixa, style: 'padding:0' },
           h('input', { type: 'checkbox', id: idCaixa, name: 'carta', value: cat.id, disabled: !disponivel, 'aria-describedby': `${idCaixa}-info` }),
           h('span', { class: 'carta-nome' }, cat.nome)),
-        h('span', { class: 'etiqueta' }, cat.area ? AREAS[cat.area] : 'Transversal')),
+        h('span', { class: 'etiqueta' }, icone(iconeDaArea(cat.area)), cat.area ? AREAS[cat.area] : 'Transversal')),
       h('dl', { id: `${idCaixa}-info` },
         h('dt', {}, 'Tipo'), h('dd', {}, cat.contratado ? `${TIPOS_CARTA[cat.tipo]} com ${CONTRATADOS[cat.contratado] ?? cat.contratado}` : TIPOS_CARTA[cat.tipo]),
         cat.setor ? [h('dt', {}, 'Setor (Plano Diretor)'), h('dd', {}, SETORES[cat.setor] ?? cat.setor)] : null,
