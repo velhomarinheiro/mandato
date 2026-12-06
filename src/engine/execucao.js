@@ -4,6 +4,7 @@ import { chance } from './rng.js';
 import { registrarNaCopia } from './log.js';
 import { bonusGaming, incentivoGamingNaArea } from './indicadores.js';
 import { aplicarDeltaSimplesNaCopia } from './efeitos.js';
+import { validarNomeacoes, aplicarNomeacoesNaCopia, eficaciaDaNomeacao } from './nomeacoes.js';
 import {
   sortearNaCopia,
   buscarCarta,
@@ -30,8 +31,8 @@ export function eficacia(capacidade, pressaoControle) {
 }
 
 /** R-6.5: efeito de valor após a eficácia, arredondado para baixo. */
-export function efeitoDeValorEficaz(efeitoBase, capacidade, pressaoControle) {
-  return Math.floor(efeitoBase * eficacia(capacidade, pressaoControle));
+export function efeitoDeValorEficaz(efeitoBase, capacidade, pressaoControle, multNomeacao = 1) {
+  return Math.floor(efeitoBase * eficacia(capacidade, pressaoControle) * multNomeacao); // R-6.10.2 acumula com R-6.5
 }
 
 /** R-6.1, R-7.4, R-6.9: custo em orçamento de uma carta no ano. */
@@ -72,7 +73,7 @@ function escolherFonte(saldo, areas, carta, fonte) {
 
 /**
  * Etapa F3/execução. Decisões simultâneas e seladas:
- * - EXE: { programas: [{ carta, publicacao, emergencial, entregasPrevistas, fonte }], metas, favorecimentos }
+ * - EXE: { programas: [{ carta, publicacao, emergencial, entregasPrevistas, fonte }], metas, favorecimentos, nomeacoes }
  * - SOC: { adesoes: [idDeCarta] }  (R-6.8)
  * - PAR: { precoBaixo: [idDeCarta] } (R-6.9)
  */
@@ -86,6 +87,9 @@ export function resolverExecucao(copia, dados, decisoes) {
 
   // R-6.4: regime de metas (configuração, não conta como ação)
   const metas = validarMetas(copia, dados, exe.metas);
+  // R-6.10: nomeações (configuração, não conta como ação)
+  const blocoCedido = ac.orcamento.blocoCedido;
+  const cargos = validarNomeacoes(exe.nomeacoes, dados.cenario, blocoCedido);
 
   // R-4.1: cartas, contratações emergenciais e favorecimentos contam como ações
   const emergenciais = pedidos.filter((p) => p.emergencial).length;
@@ -178,7 +182,7 @@ export function resolverExecucao(copia, dados, decisoes) {
 
     // R-3.5 e R-6.5: efeito de valor no ano seguinte
     if (carta.area && efetivo && carta.efeito_valor > 0) {
-      const delta = efeitoDeValorEficaz(carta.efeito_valor, copia.trilhas.capacidade, ac.pressaoControle);
+      const delta = efeitoDeValorEficaz(carta.efeito_valor, copia.trilhas.capacidade, ac.pressaoControle, eficaciaDaNomeacao(cargos, carta.area));
       if (delta > 0) copia.oculto.efeitosPendentes.push({ anoAplicacao: ano + 1, area: carta.area, delta, origem: id });
     }
 
@@ -193,7 +197,10 @@ export function resolverExecucao(copia, dados, decisoes) {
   }
   registrarAcoesNaCopia(copia, 'SOC', adesoes.length);
 
-  // R-6.7: favorecimento
+  // R-6.10: nomeações do ano
+  aplicarNomeacoesNaCopia(copia, dados, cargos, blocoCedido);
+
+  // R-6.7: favorecimento em contratos e alocações (nomeações ficam na R-6.10)
   if (favorecimentos) {
     copia.recursos.EXE.capital_politico += favorecimentos;
     aplicarDeltaSimplesNaCopia(copia, 'risco_integridade', favorecimentos * PARAMETROS.RISCO_FAVORECIMENTO);

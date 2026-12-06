@@ -1,6 +1,6 @@
 // Relatório de Mandato (R-9.4): resultado, pontuação e o que estava oculto, para o debriefing.
 import { h } from '../dom.js';
-import { PAPEIS, TRILHAS, AREAS, MOTIVOS, TIPOS_RISCO, ETAPAS, PAPEIS_CURTOS } from '../textos.js';
+import { PAPEIS, TRILHAS, AREAS, MOTIVOS, TIPOS_RISCO, ETAPAS, PAPEIS_CURTOS, CARGOS, FORMAS_NOMEACAO } from '../textos.js';
 import { nomeCarta, nomeCrise } from './tabuleiro.js';
 
 const MOTIVOS_SEM_VITORIA = {
@@ -58,8 +58,14 @@ export function relatorioDeMandato(r, catalogo, { papel } = {}) {
     h('li', {}, `Declarações a maior: ${r.riscos.declaracoesAMaior.length} (${r.riscos.declaracoesAMaior.filter((x) => x.detectado).length} descobertas durante o jogo).`),
     h('li', {}, `Gaming nos indicadores: ${r.riscos.gaming.length} ano(s)-área (${r.riscos.gaming.filter((x) => x.detectado).length} descobertos).`),
     h('li', {}, `Irregularidades: ${r.riscos.irregularidades.length} (${r.riscos.irregularidades.filter((x) => x.detectado).length} descobertas).`),
+    r.riscos.patronagem ? h('li', {}, `Patronagem nas nomeações: ${r.riscos.patronagem.length} ano(s) (${r.riscos.patronagem.filter((x) => x.detectado).length} descobertos durante o jogo).`) : null,
     h('li', {}, `Passivos ocultos: ${r.passivos.length ? r.passivos.map((p) => `${p.valor}${p.revelado ? '' : ' (não revelado)'}`).join(', ') : 'nenhum'}.`)));
 
+  if (r.nomeacoes?.length) {
+    const cargos = Object.keys(CARGOS);
+    partes.push(tabela('Nomeações por ano (R-6.10)', ['Ano', ...cargos.map((c) => CARGOS[c])], r.nomeacoes.map((n) => [
+      `Ano ${n.ano}`, ...cargos.map((c) => `${FORMAS_NOMEACAO[n.cargos[c]] ?? n.cargos[c] ?? '—'}${c === 'operacional' && n.blocoCedido ? ' (cedido à Câmara)' : ''}`)])));
+  }
   if (r.crises.length) {
     partes.push(tabela('Crises do mandato', ['Ano', 'Crise', 'Resposta', 'Tema no ano seguinte (R-8.6)'], r.crises.map((c) => [
       `Ano ${c.ano}`, `${nomeCrise(catalogo, c.crise)}${c.vetada ? ` (vetou "${nomeCrise(catalogo, c.vetada)}")` : ''}`,
@@ -75,6 +81,6 @@ export function relatorioDeMandato(r, catalogo, { papel } = {}) {
     partes.push(h('details', {}, h('summary', {}, `Por que os bots decidiram assim (${r.explicacoesDosBots.length} decisões)`),
       h('ol', {}, r.explicacoesDosBots.map((e) => h('li', {}, `Ano ${e.ano}, ${ETAPAS[e.etapa] ?? e.etapa}, ${PAPEIS_CURTOS[e.papel]}: ${e.frase}`)))));
   }
-  partes.push(h('p', { class: 'ajuda' }, `Para o debriefing: ${TIPOS_RISCO.gaming} infla o indicador sem melhorar o valor real; transparência só vira controle quando alguém usa a informação; controle demais encarece a gestão.`));
+  partes.push(h('p', { class: 'ajuda' }, `Para o debriefing: ${TIPOS_RISCO.gaming} infla o indicador sem melhorar o valor real; transparência só vira controle quando alguém usa a informação; controle demais encarece a gestão; cargo por patronagem compra apoio hoje e cobra em capacidade amanhã.`));
   return h('section', { class: 'painel', 'aria-labelledby': 'tit-relatorio' }, partes);
 }

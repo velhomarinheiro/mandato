@@ -99,6 +99,8 @@ export function criarPartida(cenario, semente, papeis) {
       efeitosPendentes: [],       // efeitos de valor real que entram em anos seguintes (R-3.5)
       mobilizacaoPerdida: 0,      // R-7.8: perda de mobilização da SOC no ano seguinte
       alertaCorreto: null,        // R-5.1: se o alerta do Boletim apontou a crise de maior peso
+      nomeacoes: [],              // R-6.10: { ano, cargos, blocoCedido } por ano
+      anosDeMerito: 0,            // R-6.10.4: anos seguidos com os cargos técnicos por mérito
     },
     recursos: null,
     metas: Object.fromEntries(cenario.areas.map((a) => [a, 'sem_metas'])),  // R-6.4

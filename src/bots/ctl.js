@@ -15,6 +15,19 @@ function suspeitaDoPrograma(programa, dados) {
   return risco;
 }
 
+const LIMIAR_INDICADOR_SUSPEITO = 3;
+
+/**
+ * R-6.10.7: patronagem já sabida (transparência alta) atrai os dois perfis; o rigoroso também
+ * audita as nomeações quando um indicador de área despenca, sinal de cargo técnico mal ocupado.
+ */
+function pesoNomeacoes(visao, perfil) {
+  const doAno = (visao.nomeacoes ?? []).find((n) => n.ano === visao.ano);
+  if (doAno) return doAno.patronagem > 0 ? 3 + doAno.patronagem : 0;
+  if (perfil !== 'rigoroso') return 0;
+  return Object.values(visao.indicadores).some((v) => v <= LIMIAR_INDICADOR_SUSPEITO) ? 2 : 0;
+}
+
 function acoes(visao, menu, dados, perfil) {
   const programas = visao.programas.filter((p) => p.ano === visao.ano);
   const porId = new Map(programas.map((p) => [p.id, p]));
@@ -27,13 +40,14 @@ function acoes(visao, menu, dados, perfil) {
         + programas.filter((p) => p.area === alvo.area).length * 0.5;
     }
     if (alvo.tipo === 'contas') peso = visao.passivosRevelados.length === 0 ? 1.5 : 0.2;
+    if (alvo.tipo === 'nomeacoes') peso = pesoNomeacoes(visao, perfil);
     return { alvo, peso };
   });
   const limite = perfil === 'rigoroso'
     ? menu.maximo
     : Math.min(menu.maximo - 1, menu.limiarPressao - 1, visao.trilhas.risco_integridade >= 6 ? 2 : 1);
   const escolhidos = ordenarPor(candidatos.filter((c) => c.peso > 0), (c) => c.peso).slice(0, Math.max(0, limite)).map((c) => c.alvo);
-  const nomes = escolhidos.map((a) => (a.tipo === 'programa' ? nomeCarta(dados, porId.get(a.id).carta) : a.tipo === 'area' ? `a área de ${NOME_AREA[a.area]}` : 'as contas gerais'));
+  const nomes = escolhidos.map((a) => (a.tipo === 'programa' ? nomeCarta(dados, porId.get(a.id).carta) : a.tipo === 'area' ? `a área de ${NOME_AREA[a.area]}` : a.tipo === 'nomeacoes' ? 'as nomeações do ano' : 'as contas gerais'));
   const explicacao = escolhidos.length
     ? `Auditei ${listar(nomes)}${perfil === 'orientador' ? ', ficando abaixo do limiar de pressão de controle' : ''}.`
     : 'Não auditei neste ano: nenhum alvo justificava o custo.';

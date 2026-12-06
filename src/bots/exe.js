@@ -44,7 +44,10 @@ function proposta(visao, menu, perfil) {
     ? `Proposta prudente: ${extras.length ? listar(extras) : 'nada fora das áreas'}; ${resto} entre as áreas, priorizando ${NOME_AREA[fraca]} (indicador mais baixo).`
     : `Todo o orçamento (${total}) vai para as áreas, para maximizar entregas; prioridade para ${NOME_AREA[fraca]} (indicador mais baixo).`;
   const sufixo = atendeu.length ? ` Reservei ${listar(atendeu)} para atender ao tema em evidência.` : foco.length ? ' A proposta já atende ao tema em evidência.' : '';
-  return { decisao: { proposta: p }, explicacao: explicacao + sufixo };
+  // R-6.10.5: o resultadista com legitimidade baixa oferece o bloco operacional à Câmara em troca de apoio.
+  const cederBloco = Boolean(menu.podeCederBloco) && perfil === 'resultadista' && visao.trilhas.legitimidade <= LEGITIMIDADE_PARA_CEDER;
+  const cessao = cederBloco ? ' Ofereci o bloco de cargos operacionais à Câmara: com a legitimidade baixa, preciso do apoio dela.' : '';
+  return { decisao: { proposta: p, ...(cederBloco ? { cederBloco: true } : {}) }, explicacao: explicacao + sufixo + cessao };
 }
 
 function audiencia(visao, menu, perfil) {
@@ -60,6 +63,32 @@ function audiencia(visao, menu, perfil) {
 }
 
 const INTEGRIDADE = 'transversal-programa-integridade';
+const LEGITIMIDADE_PARA_CEDER = 4;
+const LIMIAR_TRANSP_CAUTELA = 6; // a partir daqui a patronagem pode virar notícia (R-6.10.6)
+
+/**
+ * R-6.10: o prudente nomeia tudo por mérito. O resultadista usa o bloco operacional por patronagem
+ * (se não o cedeu) e os cargos técnicos das áreas sem programa no ano, onde o corte de eficácia
+ * não custa nada; com transparência alta, fica só no bloco.
+ */
+function nomear(visao, menu, programas, dados, perfil) {
+  const nomeacoes = Object.fromEntries((menu.cargos ?? []).map((c) => [c, 'merito']));
+  if (!menu.cargos) return { nomeacoes, frase: null };
+  if (menu.blocoCedido) delete nomeacoes.operacional; // já é da Câmara
+  if (perfil !== 'resultadista') return { nomeacoes, frase: menu.blocoCedido ? 'cargos técnicos por mérito' : 'todos os cargos por mérito' };
+  const tecnicos = menu.cargos.filter((c) => c !== 'operacional');
+  const areasComPrograma = new Set(programas.map((p) => dados.cartas.find((c) => c.id === p.carta)?.area).filter(Boolean));
+  const cauteloso = visao.trilhas.transp_fato >= LIMIAR_TRANSP_CAUTELA;
+  const ociosos = cauteloso ? [] : tecnicos.filter((a) => !areasComPrograma.has(a));
+  ociosos.forEach((a) => { nomeacoes[a] = 'patronagem'; });
+  const partes = [];
+  if (!menu.blocoCedido) { nomeacoes.operacional = 'patronagem'; partes.push('bloco operacional para aliados'); }
+  if (ociosos.length) partes.push(`cargos técnicos de ${listar(ociosos.map((a) => NOME_AREA[a]))} para aliados (sem programa ali neste ano)`);
+  const frase = partes.length
+    ? `nomeações: ${listar(partes)}${cauteloso ? ', técnicos por mérito porque a transparência alta expõe a patronagem' : ''}`
+    : 'nomeações: técnicos por mérito; o bloco operacional ficou com a Câmara';
+  return { nomeacoes, frase };
+}
 const FAIXA_DE_ESCOLHA = 1.5; // pontos de diferença em que o bot considera duas cartas equivalentes
 
 function pontuarCarta(carta, perfil, jaTemIntegridade) {
@@ -123,15 +152,17 @@ function execucao(visao, menu, dados, perfil) {
   const metas = Object.fromEntries(Object.keys(menu.metasAtuais).map((a) => [a, regime]));
   if (menu.exigeRanking && !Object.values(metas).includes('ranking_publico')) metas[areaMaisFraca(visao, Object.keys(metas))] = 'ranking_publico';
 
+  const { nomeacoes, frase: fraseNomeacoes } = nomear(visao, menu, programas, dados, perfil);
   const nomes = programas.map((p) => `${nomeCarta(dados, p.carta)}${p.emergencial ? ' (emergencial)' : ''}`);
   const partes = [
     programas.length ? `Executei ${listar(nomes)}` : 'Não executei programas (sem orçamento ou vagas)',
     `metas: ${regime === 'ranking_publico' ? 'ranking público' : 'metas internas'}`,
     programas.length ? `publicação ${perfil === 'prudente' ? 'acessível quando possível' : 'básica'}` : null,
     favorecimentos ? 'favoreci um aliado para recompor capital político' : null,
+    fraseNomeacoes,
     foco.length ? `tema em evidência: ${descreverFoco(dados, foco)}` : null,
   ].filter(Boolean);
-  return { decisao: { programas, metas, favorecimentos }, explicacao: `${partes.join('; ')}.` };
+  return { decisao: { programas, metas, favorecimentos, nomeacoes }, explicacao: `${partes.join('; ')}.` };
 }
 
 function declaracao(visao, menu, perfil) {

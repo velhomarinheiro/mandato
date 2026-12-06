@@ -1,5 +1,5 @@
 // Diário da partida: eventos do log que o papel pode ver, contados em português.
-import { AREAS, PAPEIS_CURTOS, ETAPAS, FASES, TIPOS_RISCO, ORIGENS, descreverFoco } from './textos.js';
+import { AREAS, PAPEIS_CURTOS, ETAPAS, FASES, TIPOS_RISCO, ORIGENS, CARGOS, descreverFoco } from './textos.js';
 
 const nome = (lista, id) => lista.find((x) => x.id === id)?.nome ?? id;
 
@@ -27,6 +27,7 @@ export function frasesDoEvento(ev, catalogo) {
     case 'pedidos_respondidos': return 'O Executivo respondeu aos pedidos de acesso.';
     case 'revelacao_publica': {
       const riscos = (d.riscos ?? []).map((r) => TIPOS_RISCO[r.tipo] ?? r.tipo);
+      if (d.origem === 'patronagem') return `Revelação pública: a imprensa expôs uma nomeação por patronagem (${(CARGOS[d.cargo] ?? d.cargo ?? '').toLowerCase()}).`;
       return `Revelação pública (${ORIGENS[d.origem] ?? d.origem ?? 'achado'})${riscos.length ? `: ${[...new Set(riscos)].join(', ')}` : ''}.`;
     }
     case 'responsabilizacao': return 'Responsabilização: sanções, respostas e mobilização sobre as revelações do ano.';
@@ -34,6 +35,14 @@ export function frasesDoEvento(ev, catalogo) {
     case 'atencao_avaliada': return d.atendido
       ? `O governo atendeu ao tema em evidência ("${crise(d.crise)}"): legitimidade +${d.delta}.`
       : `O governo ignorou o tema em evidência ("${crise(d.crise)}"): legitimidade ${d.delta}.`;
+    case 'nomeacoes_feitas': {
+      const pat = Object.entries(d.cargos ?? {}).filter(([, f]) => f === 'patronagem').map(([c]) => (CARGOS[c] ?? c).toLowerCase());
+      return pat.length
+        ? `Nomeações do ano: patronagem em ${pat.join(', ')}${d.capital ? ` (+${d.capital} de capital político)` : ''}; o resto por mérito.`
+        : 'Nomeações do ano: todos os cargos por mérito.';
+    }
+    case 'bloco_cedido': return 'A Câmara aceitou o bloco de cargos operacionais oferecido pelo Executivo (conta como emenda atendida).';
+    case 'merito_premiado': return `Dois anos de nomeações técnicas por mérito: Capacidade estatal +${d.ganho}.`;
     case 'crise_revelada': return `Crise do ano: ${crise(d.crise)} (atinge ${PAPEIS_CURTOS[d.papelAtingido] ?? d.papelAtingido}).`;
     case 'crise_respondida': return `Resposta à crise: ${catalogo.crises.find((c) => c.id === d.crise)?.respostas.find((r) => r.id === d.resposta)?.texto ?? d.resposta}.`;
     case 'contas_julgadas': return d.contas === 'rejeitar' ? 'A Câmara rejeitou as contas do Executivo.' : 'A Câmara aprovou as contas do Executivo.';

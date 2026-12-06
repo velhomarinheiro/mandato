@@ -97,8 +97,10 @@ export const SETORES = {
   producao_mercado: 'Produção para o mercado',
 };
 export const CONTRATADOS = { OS: 'Organização Social', empresa: 'Empresa' };
-export const TIPOS_RISCO = { declaracao_a_maior: 'declaração a maior', gaming: 'gaming no indicador', irregularidade: 'irregularidade', passivo: 'passivo oculto' };
-export const ORIGENS = { auditoria: 'auditoria', denuncia: 'denúncia', crise: 'crise' };
+export const TIPOS_RISCO = { declaracao_a_maior: 'declaração a maior', gaming: 'gaming no indicador', irregularidade: 'irregularidade', passivo: 'passivo oculto', patronagem: 'patronagem nas nomeações' };
+export const CARGOS = { saude: 'Cargo técnico da Saúde', educacao: 'Cargo técnico da Educação', mobilidade: 'Cargo técnico da Mobilidade', operacional: 'Bloco de cargos operacionais' };
+export const FORMAS_NOMEACAO = { merito: 'Mérito', patronagem: 'Patronagem (aliados)' };
+export const ORIGENS = { auditoria: 'auditoria', denuncia: 'denúncia', crise: 'crise', patronagem: 'nomeação por patronagem exposta pela transparência' };
 export const MOTIVOS = { fim_do_mandato: 'Fim do mandato', derrota_coletiva: 'Derrota coletiva' };
 export const STATUS = { em_andamento: 'Em andamento', encerrada: 'Mandato encerrado', derrota_coletiva: 'Derrota coletiva' };
 

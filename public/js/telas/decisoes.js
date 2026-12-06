@@ -2,7 +2,7 @@
 // Cada formulário começa numa decisão válida (a opção padrão), para que "Enviar" sempre funcione.
 import { h, limpar, novoId, anunciar } from '../dom.js';
 import {
-  AREAS, ENVELOPES, AJUDA_ENVELOPES, REGIMES, PUBLICACOES, TIPOS_CARTA, SETORES, CONTRATADOS, TIPOS_RISCO, ORIGENS, PAPEIS_CURTOS, descreverEfeito, plural, TRILHAS,
+  AREAS, ENVELOPES, AJUDA_ENVELOPES, REGIMES, PUBLICACOES, TIPOS_CARTA, SETORES, CONTRATADOS, TIPOS_RISCO, ORIGENS, PAPEIS_CURTOS, CARGOS, FORMAS_NOMEACAO, descreverEfeito, plural, TRILHAS,
 } from '../textos.js';
 import { somaProposta, problemaDaProposta, resumoDaMao, motivoIndisponivel, fonteSugerida } from '../regrasCliente.js';
 import { nomeCarta, nomeCrise } from './tabuleiro.js';
@@ -85,7 +85,13 @@ const FORMULARIOS = {
         h('button', { type: 'button', class: 'botao secundario', 'aria-label': `Aumentar ${ENVELOPES[e]}`, on: { click: passo(1) } }, '+'),
         AJUDA_ENVELOPES[e] ? h('span', { class: 'ajuda', id: `${id}-ajuda` }, AJUDA_ENVELOPES[e]) : null);
     });
-    const corpo = h('div', {}, h('p', {}, `Distribua o orçamento do ano (${total}) entre os envelopes. A Câmara vai deliberar sobre a proposta.`), h('div', { class: 'envelopes' }, envelopes), status);
+    const idBloco = novoId('ceder');
+    const cessao = menu.podeCederBloco ? h('fieldset', {}, h('legend', {}, 'Cargos para a Câmara (R-6.10)'),
+      h('label', { class: 'opcao', for: idBloco },
+        h('input', { type: 'checkbox', id: idBloco, name: 'ceder-bloco' }),
+        h('span', {}, 'Oferecer o bloco de cargos operacionais à Câmara',
+          h('span', { class: 'ajuda', style: 'display:block' }, 'Oferta sigilosa. Se a Câmara aceitar, os cargos vão para aliados dela: conta como emenda atendida para o Legislativo, você não ganha o capital político do bloco e o risco de integridade sobe.')))) : null;
+    const corpo = h('div', {}, h('p', {}, `Distribua o orçamento do ano (${total}) entre os envelopes. A Câmara vai deliberar sobre a proposta.`), h('div', { class: 'envelopes' }, envelopes), status, cessao);
     function ler() { return Object.fromEntries(menu.envelopes.map((e) => [e, Number.parseInt(corpo.querySelector(`[name="env-${e}"]`).value, 10) || 0])); }
     function atualizar() {
       const p = ler();
@@ -93,7 +99,7 @@ const FORMULARIOS = {
       status.textContent = `Distribuído: ${somaProposta(p)} de ${total}.${prob ? ` Atenção: ${prob}.` : ' Pronto para enviar.'}`;
     }
     queueMicrotask(atualizar);
-    return { corpo, decisao: () => { const p = ler(); const prob = problemaDaProposta(p, total); if (prob) throw new Error(`Proposta inválida: ${prob}.`); return { proposta: p }; } };
+    return { corpo, decisao: () => { const p = ler(); const prob = problemaDaProposta(p, total); if (prob) throw new Error(`Proposta inválida: ${prob}.`); return { proposta: p, ...(corpo.querySelector('[name="ceder-bloco"]')?.checked ? { cederBloco: true } : {}) }; } };
   },
 
   'proposta:SOC': ({ menu }) => {
@@ -137,19 +143,31 @@ const FORMULARIOS = {
     const opcoes = [{ valor: 'aprovar', rotulo: 'Aprovar sem alterações' },
       ...(menu.opcoes.includes('emendas') ? [{ valor: 'emendas', rotulo: 'Aprovar com emendas' }] : []),
       { valor: 'rejeitar', rotulo: 'Rejeitar', ajuda: 'O Executivo executa só 70% da proposta.' }];
+    const idBloco = novoId('aceitar');
+    const bloco = menu.blocoOferecido ? h('fieldset', {}, h('legend', {}, 'Oferta de cargos (R-6.10)'),
+      h('p', {}, 'O Executivo ofereceu, em sigilo, o bloco de cargos operacionais para aliados da Câmara.'),
+      h('label', { class: 'opcao', for: idBloco },
+        h('input', { type: 'checkbox', id: idBloco, name: 'aceitar-bloco' }),
+        h('span', {}, 'Aceitar o bloco de cargos operacionais',
+          h('span', { class: 'ajuda', style: 'display:block' }, 'Conta como uma emenda atendida, sem gastar emenda nem tirar legitimidade. Não dá para aceitar e rejeitar o orçamento.')))) : null;
     const corpo = h('div', {}, h('h3', {}, 'Proposta do Executivo'), tabela, grupoRadio('Sua deliberação', nome, opcoes, 'aprovar'),
-      menu.opcoes.includes('emendas') ? cortes : null);
+      menu.opcoes.includes('emendas') ? cortes : null, bloco);
+    const comBloco = (d) => {
+      if (!corpo.querySelector('[name="aceitar-bloco"]')?.checked) return d;
+      if (d.opcao === 'rejeitar') throw new Error('Não dá para aceitar o bloco de cargos e rejeitar o orçamento.');
+      return { ...d, aceitarBloco: true };
+    };
     return {
       corpo,
       decisao: () => {
         const opcao = escolhido(corpo, nome);
-        if (opcao !== 'emendas') return { opcao };
+        if (opcao !== 'emendas') return comBloco({ opcao });
         const c = {};
         for (const e of Object.keys(p)) { const v = lerInteiro(corpo, `corte-${e}`); if (v > 0) c[e] = v; }
         const n = Object.values(c).reduce((s, v) => s + v, 0);
         if (n < 1) throw new Error('Para aprovar com emendas, faça ao menos 1 emenda.');
         if (n > menu.emendasDisponiveis) throw new Error(`Você tem só ${menu.emendasDisponiveis} emenda(s).`);
-        return { opcao, cortes: c };
+        return comBloco({ opcao, cortes: c });
       },
     };
   },
@@ -188,7 +206,7 @@ const FORMULARIOS = {
   },
 
   'acoes:CTL': ({ menu, visao, catalogo }) => {
-    const rotulo = (a) => (a.tipo === 'programa' ? `Programa ${nomeCarta(catalogo, visao.programas.find((p) => p.id === a.id)?.carta ?? a.id)}` : a.tipo === 'area' ? `Área de ${AREAS[a.area]}` : 'Contas gerais (pode revelar passivo oculto)');
+    const rotulo = (a) => (a.tipo === 'programa' ? `Programa ${nomeCarta(catalogo, visao.programas.find((p) => p.id === a.id)?.carta ?? a.id)}` : a.tipo === 'area' ? `Área de ${AREAS[a.area]}` : a.tipo === 'nomeacoes' ? 'Nomeações do ano (pode achar patronagem)' : 'Contas gerais (pode revelar passivo oculto)');
     const corpo = h('div', {}, grupoCaixas('Auditorias (R-7.3)', 'auditoria',
       menu.alvos.map((a, i) => ({ valor: String(i), rotulo: rotulo(a) })), menu.maximo,
       `Cada auditoria gasta 1 ficha. A partir de ${menu.limiarPressao} auditorias no ano, ativa a pressão de controle: no ano seguinte, cada programa custa 1 a mais (R-7.4).`));
@@ -402,7 +420,16 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
     if (primeira) primeira.value = 'ranking_publico';
   }
 
-  const fav = campoNumero('Favorecimentos a aliados', 'favorecimentos', { valor: 0, min: 0, ajuda: `Cada um dá +1 de capital político (você tem ${menu.capitalPolitico}), gasta 1 ação e aumenta o risco de integridade.` });
+  const nomeacoes = menu.cargos ? h('fieldset', {}, h('legend', {}, 'Nomeações do ano (R-6.10)'),
+    h('p', { class: 'ajuda' }, `Mérito não rende nada agora; dois anos seguidos com os cargos técnicos por mérito dão +1 de Capacidade estatal. Patronagem dá capital político (+${menu.ganhoPatronagem.tecnico} por cargo técnico, +${menu.ganhoPatronagem.bloco} pelo bloco), aumenta o risco de integridade e corta pela metade o valor real dos programas da área. Com transparência alta, pode virar notícia. Nomear não gasta ação.`),
+    h('div', { class: 'envelopes' }, menu.cargos.map((cargo) => {
+      if (cargo === 'operacional' && menu.blocoCedido) return h('p', { class: 'campo' }, `${CARGOS[cargo]}: cedido à Câmara.`);
+      const id = novoId(`nom-${cargo}`);
+      return h('div', { class: 'campo' }, h('label', { for: id }, CARGOS[cargo] ?? cargo),
+        h('select', { id, name: `nom-${cargo}` }, menu.formasDeNomeacao.map((f) => h('option', { value: f, selected: f === 'merito' }, FORMAS_NOMEACAO[f]))));
+    }))) : null;
+
+  const fav = campoNumero('Favorecimentos a aliados em contratos e alocações', 'favorecimentos', { valor: 0, min: 0, ajuda: `Cada um dá +1 de capital político (você tem ${menu.capitalPolitico}), gasta 1 ação e aumenta o risco de integridade.` });
   fav.querySelector('input').addEventListener('input', atualizar);
 
   /** Desativa as cartas que deixaram de caber depois das escolhas já feitas (e diz por quê). */
@@ -436,7 +463,7 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
 
   const corpo = h('div', {},
     h('p', {}, `Escolha os programas do ano. ${menu.pressaoControle ? 'Pressão de controle: cada programa custa 1 a mais. ' : ''}Cartas apagadas não cabem no saldo ou nas vagas.`),
-    lista, resumo, metas, fav);
+    lista, resumo, metas, nomeacoes, fav);
   return {
     corpo,
     decisao: () => {
@@ -448,6 +475,7 @@ function maoDoExecutivo({ menu, visao, catalogo }) {
         programas: [...escolhas.values()].map(({ carta, fonte, publicacao, emergencial }) => ({ carta, publicacao, emergencial, ...(fonte ? { fonte } : {}) })),
         metas: metasEscolhidas,
         favorecimentos: lerInteiro(fav, 'favorecimentos') || 0,
+        ...(menu.cargos ? { nomeacoes: Object.fromEntries([...corpo.querySelectorAll('select[name^="nom-"]')].map((s) => [s.name.slice(4), s.value])) } : {}),
       };
     },
   };

@@ -217,3 +217,23 @@ test('cronômetro e presença: o jogador vê o prazo e as equipes conectadas; o 
   assert.deepEqual(erros, []);
   await prof.close();
 });
+
+test('R-6.10 nomeações: o EXE escolhe patronagem num cargo, envia, e o diário registra (axe na execução)', { skip: pular, timeout: 60000 }, async () => {
+  const { pagina, erros } = await novaPagina();
+  await comecarSolo(pagina, 'EXE');
+  assert.match(await pagina.textContent('.formulario-decisao'), /Oferecer o bloco de cargos operacionais/);
+  while (!(await pagina.textContent('#tit-vez')).includes('Execução')) {
+    const antes = await pagina.textContent('.sala-topo');
+    await pagina.click('.formulario-decisao button[type=submit]');
+    await pagina.waitForFunction((a) => document.querySelector('.sala-topo').textContent !== a, antes);
+  }
+  assert.match(await pagina.textContent('.formulario-decisao'), /Nomeações do ano/);
+  assert.deepEqual(await auditar(pagina), []);
+  await pagina.selectOption('select[name="nom-operacional"]', 'patronagem');
+  const antes = await pagina.textContent('.sala-topo');
+  await pagina.click('.formulario-decisao button[type=submit]');
+  await pagina.waitForFunction((a) => document.querySelector('.sala-topo').textContent !== a, antes);
+  await pagina.waitForFunction(() => /Nomeações do ano: patronagem em bloco de cargos operacionais/.test(document.body.textContent));
+  assert.deepEqual(erros, []);
+  await pagina.close();
+});

@@ -77,7 +77,7 @@ Os recursos se renovam no início de cada ano (F1). Sobras não acumulam, exceto
 | `SOC` | Mobilização | 3 + ⌊`confianca_civica` ÷ 4⌋ |
 | `PAR` | Propostas | 2 |
 
-**R-4.1 Pontos de ação.** Cada papel tem no máximo 3 ações por fase em que age. Conta como ação a jogada que gasta um recurso ou produz um efeito próprio: jogar carta, contratação emergencial, favorecimento, auditoria, parecer sancionador, pedido de acesso, denúncia, audiência, adesão à coprodução, mobilização e proposta do `PAR`. Não contam as configurações (distribuição do orçamento, regime de metas, nível de publicação, plano e declaração de entregas) nem as respostas obrigatórias (a pedidos de acesso, a informações claras, a crises). *Base: Grindle (2004), governança "boa o suficiente": não dá para fazer tudo.*
+**R-4.1 Pontos de ação.** Cada papel tem no máximo 3 ações por fase em que age. Conta como ação a jogada que gasta um recurso ou produz um efeito próprio: jogar carta, contratação emergencial, favorecimento, auditoria (inclusive de nomeações), parecer sancionador, pedido de acesso, denúncia, audiência, adesão à coprodução, mobilização e proposta do `PAR`. Não contam as configurações (distribuição do orçamento, regime de metas, nomeações, oferta e aceite do bloco operacional, nível de publicação, plano e declaração de entregas) nem as respostas obrigatórias (a pedidos de acesso, a informações claras, a crises). *Base: Grindle (2004), governança "boa o suficiente": não dá para fazer tudo.*
 
 ---
 
@@ -115,11 +115,23 @@ Mais de 4 publicações básicas no mesmo ano reduzem `transp_fato` em 1 (sobrec
 
 **R-6.6 Contratação emergencial.** Fora da resposta a crises, o `EXE` pode contratar sem licitação para dobrar as entregas de um programa no ano; `risco_integridade` +2. *Base: Rothstein (2012).*
 
-**R-6.7 Favorecimento.** O `EXE` pode favorecer aliados numa nomeação, contrato ou alocação: ganha +1 de capital político, e `risco_integridade` sobe 1. *Base: Rothstein (2012).*
+**R-6.7 Favorecimento em contratos e alocações.** O `EXE` pode favorecer aliados num contrato ou numa alocação de recursos: ganha +1 de capital político, e `risco_integridade` sobe 1. Nomeações não entram aqui: seguem a R-6.10. *Base: Rothstein (2012).*
 
 **R-6.8 Coprodução.** Programas com `exige_soc` só têm efeito de valor se a `SOC` aderir na mesma fase (1 de mobilização). A adesão é decidida em sigilo, ao mesmo tempo que o `EXE` joga as cartas. Sem adesão, o programa gera entregas mas nenhum efeito de valor. Cada programa coproduzido pontua para a `SOC`. *Base: Osborne (2006); Arnstein (1969).*
 
 **R-6.9 Contratos com Parceiros.** Se o papel `PAR` estiver em jogo, cada carta de tipo `contrato` recebe uma proposta selada do `PAR`: preço normal ou preço baixo. Preço baixo reduz o custo da carta em 1 e aumenta seu Risco em 1. Sem o papel `PAR`, vale o preço normal.
+
+**R-6.10 Nomeações.**
+1. **Cargos.** Na F3, junto com as cartas, o `EXE` preenche os cargos do ano: 1 cargo técnico por área (`saude`, `educacao`, `mobilidade`) e 1 bloco de cargos operacionais **[cal]**. Cada cargo é preenchido por **mérito** ou por **patronagem**. A decisão é selada e não conta como ação (R-4.1): é configuração, como o regime de metas. Sem decisão, vale o mérito.
+2. **Cargo técnico por patronagem:** +1 de capital político; `risco_integridade` +1; o efeito de valor dos programas daquela área jogados no ano é multiplicado por 0,5, junto com os multiplicadores da R-6.5, e arredondado para baixo **[cal]**.
+3. **Bloco operacional por patronagem:** +2 de capital político; `risco_integridade` +1 **[cal]**.
+4. **Mérito** não tem efeito imediato. Se os três cargos técnicos ficarem por mérito em 2 anos seguidos, `capacidade` +1 na apuração do segundo ano, e a contagem recomeça **[cal]**.
+5. **Cessão à Câmara.** Na proposta de orçamento (F2), o `EXE` pode oferecer o bloco operacional ao `LEG`, em sigilo. Na deliberação, o `LEG` aceita ou não; não pode aceitar e rejeitar o orçamento. Aceito, o bloco é preenchido por patronagem, conta como uma emenda atendida para a pontuação do `LEG` (R-10), sem gastar emenda nem tirar legitimidade, e o `EXE` não recebe o capital político do bloco. O `risco_integridade` sobe do mesmo jeito.
+6. **Transparência encarece a patronagem.** Se `transp_fato` ≥ 6, cada nomeação por patronagem tem chance de 10% × (`transp_fato` − 5) de virar revelação pública (R-7.7), com Saliência 0,5 **[cal]**. *Base: Batista e Michener, sobre leis de acesso e contratação de servidores municipais (parâmetro a conferir com o artigo).*
+7. **Auditoria de nomeações.** O `CTL` pode auditar as nomeações do ano (R-7.3). Se houve patronagem, a auditoria pode achá-la, com a chance da R-7.3: é um achado (Saliência 0,5), que pontua para o `CTL` e obriga o `EXE` a responder (R-7.6). Sem patronagem, é auditoria sem achado (R-7.4).
+8. **Quem vê.** O `EXE` vê suas nomeações. O `LEG` só sabe da cessão. `CTL` e `SOC` veem quantos cargos do ano foram por patronagem depois de um achado ou de uma revelação, ou enquanto `transp_fato` ≥ 6. O Relatório de Mandato revela todas as nomeações (R-9.4).
+
+*Base: Dahlström e Lapuente (2017); Brierley; Lewis (2007); Tendler (1998); Rothstein (2012).*
 
 **R-6.11 Setor e forma de contratação.** Toda carta de Programa indica o setor do Estado a que pertence, pela classificação do Plano Diretor da Reforma do Aparelho do Estado: núcleo estratégico, atividade exclusiva, serviço não exclusivo ou produção para o mercado (campo `setor`). Indica também quem é contratado (campo `contratado`: ninguém, Organização Social ou empresa). A carta precisa ser coerente:
 1. carta de tipo `contrato` tem contratado; as demais, não;
@@ -140,7 +152,7 @@ O validador de dados recusa cartas incoerentes; a regra não muda o resultado da
 
 O motor revela tudo junto e resolve nesta ordem: pedidos de acesso, auditorias, denúncias. *Base: decisões seladas e resolução conjunta dos jogos de guerra; Zona de Exclusão.*
 
-**R-7.3 Auditoria.** O alvo pode ser um programa, uma área ou as contas gerais. A auditoria de programa ou área encontra o que houver (declaração a maior, gaming, risco da carta); a das contas gerais pode revelar um passivo oculto. A chance de achar, quando há algo, é 50% + 5% × `transp_fato` **[cal]**. Achado: o `CTL` pontua, e a informação passa a ser **clara** (R-7.6).
+**R-7.3 Auditoria.** O alvo pode ser um programa, uma área, as contas gerais ou as nomeações do ano (R-6.10). A auditoria de programa ou área encontra o que houver (declaração a maior, gaming, risco da carta); a das contas gerais pode revelar um passivo oculto. A chance de achar, quando há algo, é 50% + 5% × `transp_fato` **[cal]**. Achado: o `CTL` pontua, e a informação passa a ser **clara** (R-7.6).
 
 **R-7.4 Auditoria sem achado e pressão de controle.** Cada auditoria sem achado tira 1 ponto do `CTL`. Se houver 3 ou mais auditorias no ano (contam todas, com ou sem achado; o parecer sancionador de R-7.6 não conta como auditoria, embora gaste ficha), ativa-se a pressão de controle no ano seguinte: programas custam +1 de orçamento e a eficácia cai (R-6.5). *Base: Hood (2007), estratégias de evitar culpa.*
 
@@ -192,7 +204,7 @@ Crises sem foco não geram efeito. A crise do ano 4 também não gera efeito: a 
 
 **R-9.1 Ordem da apuração.**
 1. Efeitos de valor dos programas do ano anterior entram no valor real (R-3.5, R-6.5).
-2. Efeitos de transparência do ano (R-6.3), atenção pós-crise (R-8.6) e recuperação fiscal (R-9.6).
+2. Efeitos de transparência do ano (R-6.3), atenção pós-crise (R-8.6), prêmio do mérito (R-6.10) e recuperação fiscal (R-9.6).
 3. Recalcula indicadores observados (R-3.3, R-3.4).
 4. Gera o Relatório Anual por papel, respeitando a neblina (R-3.6).
 5. O `LEG` julga as contas do `EXE` (R-9.2).
@@ -203,7 +215,7 @@ Crises sem foco não geram efeito. A crise do ano 4 também não gera efeito: a 
 **R-9.3 Derrota coletiva.** Se `legitimidade` = 0 ou `fiscal` = 0 em qualquer momento, a partida termina e todos perdem. *Base: Hegemony, no guia GDE.*
 
 **R-9.4 Fim do ano 4.**
-1. Revelam-se os riscos ocultos não detectados: cada declaração a maior tira 1 de `legitimidade`; cada passivo oculto tira seu valor de `fiscal`; o gaming não detectado é revelado no Relatório de Mandato.
+1. Revelam-se os riscos ocultos não detectados: cada declaração a maior tira 1 de `legitimidade`; cada passivo oculto tira seu valor de `fiscal`; o gaming e a patronagem não detectados são revelados no Relatório de Mandato.
 2. Eleição: `legitimidade` ≥ 5 **[cal]** reelege o governo.
 3. Pontuação final por papel (R-10) e condição coletiva (R-9.5).
 
@@ -220,7 +232,7 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | Papel | Ganha pontos por |
 | --- | --- |
 | `EXE` | Entregas cumpridas; valor real final por área; reeleição |
-| `LEG` | Emendas executadas (2); julgamentos coerentes (3); CPI com achado (4); perde 1 por julgamento incoerente |
+| `LEG` | Emendas executadas, incluindo a cessão do bloco operacional (R-6.10) (2); julgamentos coerentes (3); CPI com achado (4); perde 1 por julgamento incoerente |
 | `CTL` | Achados; sanções aplicadas; ganho de `transp_fato` no mandato; perde por auditoria sem achado |
 | `SOC` | Demandas atendidas em audiência; denúncias comprovadas; programas coproduzidos |
 | `PAR` | Contratos executados sem sanção (2), mais 1 se o contrato foi ganho com preço baixo |
@@ -255,3 +267,4 @@ A pontuação de cada papel é normalizada de 0 a 100 dentro do próprio papel, 
 | 06/12/2026 | R-3.6, seção 8 | Errata: R-3.6 passa a citar R-6.3 (publicação) e R-7.3 (auditoria); R-8.4 volta para antes da R-8.5 | Alteração A8 (v1.1): referências cruzadas trocadas no v1, sem mudança de regra |
 | 06/12/2026 | R-6.11 (nova), cartas | Campos `setor` (Plano Diretor) e `contratado` em todas as cartas, com três regras de coerência no validador | Alteração A5 (v1.1): reforma gerencial de 1995; ensina por que OS cabe em serviço não exclusivo e não em atividade exclusiva |
 | 06/12/2026 | R-8.6 (nova), R-9.1, crises | Atenção pós-crise: campo `foco_atencao` em 8 crises; no ano seguinte, ±1 de legitimidade conforme o EXE atenda ao foco; crise do ano 4 sem efeito | Alteração A2 (v1.1): agenda e atenção ligam a crise às decisões do ano seguinte. Numerada R-8.6 porque a R-8.5 já existia |
+| 06/12/2026 | R-6.7, R-6.10 (nova), R-4.1, R-7.3, R-9.4, R-10 | Favorecimento restrito a contratos e alocações; nomeações por mérito ou patronagem (cargos técnicos e bloco operacional), cessão do bloco à Câmara, prêmio de capacidade pelo mérito, revelação por transparência, auditoria de nomeações | Alteração A1 (v1.1): mérito × patronagem. Decisões do autor: a cessão não dá recurso ao LEG (só pontua como emenda); o corte de eficácia vale para os programas do ano; patronagem achada em auditoria é achado; o prêmio do mérito recomeça a contagem |

@@ -60,8 +60,10 @@ export function relatorioDeMandato(estado) {
       declaracoesAMaior: riscos.filter((r) => r.tipo === 'declaracao_a_maior'),
       gaming: riscos.filter((r) => r.tipo === 'gaming'),
       irregularidades: riscos.filter((r) => r.tipo === 'irregularidade'),
+      patronagem: riscos.filter((r) => r.tipo === 'patronagem'), // R-6.10
     },
     passivos: estado.oculto.passivos.map((p) => ({ ...p })),
+    nomeacoes: structuredClone(estado.oculto.nomeacoes), // R-6.10
     evolucao: evolucao(estado),
     crises: crisesDoMandato(estado),
     programas: estado.programas.map((p) => ({

@@ -8,6 +8,16 @@ export const PERFIS_LEG = ['fisiologico', 'fiscalizador'];
 const LEGITIMIDADE_MINIMA_FISIOLOGICO = 4;
 
 function deliberacao(visao, menu, perfil) {
+  const r = deliberarOrcamento(visao, menu, perfil);
+  if (!menu.blocoOferecido) return r;
+  // R-6.10.5: o fisiológico aceita os cargos para as bases; o fiscalizador recusa a barganha.
+  if (perfil === 'fisiologico' && r.decisao.opcao !== 'rejeitar') {
+    return { decisao: { ...r.decisao, aceitarBloco: true }, explicacao: `${r.explicacao} Aceitei o bloco de cargos operacionais oferecido pelo Executivo, para as bases.` };
+  }
+  return { decisao: r.decisao, explicacao: `${r.explicacao} Recusei o bloco de cargos operacionais: cargo não é moeda de troca.` };
+}
+
+function deliberarOrcamento(visao, menu, perfil) {
   const p = menu.proposta;
   if (perfil === 'fisiologico' && menu.opcoes.includes('emendas')) {
     const cortes = {};

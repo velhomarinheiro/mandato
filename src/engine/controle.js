@@ -47,7 +47,7 @@ function validarAlvoDeAuditoria(copia, dados, alvo) {
     if (p.ano !== copia.ano) throw new RangeError(`só se auditam programas do ano: ${alvo.id}`);
   } else if (alvo?.tipo === 'area') {
     if (!dados.cenario.areas.includes(alvo.area)) throw new RangeError(`área inválida: ${alvo.area}`);
-  } else if (alvo?.tipo !== 'contas') {
+  } else if (alvo?.tipo !== 'contas' && alvo?.tipo !== 'nomeacoes') { // R-6.10: alvo "nomeações"
     throw new RangeError(`alvo de auditoria inválido: ${JSON.stringify(alvo)}`);
   }
 }
@@ -116,6 +116,7 @@ function riscosDoAlvo(copia, alvo) {
   const pendentes = copia.oculto.riscos.filter((r) => !r.detectado && r.ano === copia.ano);
   if (alvo.tipo === 'programa') return pendentes.filter((r) => r.programa === alvo.id);
   if (alvo.tipo === 'area') return pendentes.filter((r) => r.area === alvo.area);
+  if (alvo.tipo === 'nomeacoes') return pendentes.filter((r) => r.tipo === 'patronagem'); // R-6.10
   return [];
 }
 

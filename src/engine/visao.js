@@ -1,5 +1,6 @@
 // Neblina por papel (R-3.6, regra de ouro 5): o que cada papel pode ver.
 import { PARAMETROS } from './parametros.js';
+import { nomeacoesVistas } from './nomeacoes.js';
 
 /** R-3.6: programa visto pelo papel. O detalhe (custo real, risco, entregas realizadas) é restrito. */
 function programaVisto(programa, papel) {
@@ -13,6 +14,10 @@ function anoCorrenteVisto(ac, papel) {
   const copia = structuredClone(ac);
   const selada = ac.orcamento.deliberacao === null && !['EXE', 'LEG'].includes(papel);
   if (selada) copia.orcamento.proposta = null;
+  if (!['EXE', 'LEG'].includes(papel)) { // R-6.10.5: a negociação do bloco operacional é selada
+    delete copia.orcamento.blocoOferecido;
+    delete copia.orcamento.blocoCedido;
+  }
   copia.acoes = { [papel]: Object.fromEntries(Object.entries(ac.acoes).map(([f, porPapel]) => [f, porPapel[papel] ?? 0])) };
   return copia;
 }
@@ -50,6 +55,7 @@ export function visaoDoPapel(estado, papel, { incluirLog = true } = {}) {
     pendentes: estado.pendentes,
     mandato: estado.mandato,
     placar: { [papel]: estado.placar[papel] },
+    nomeacoes: nomeacoesVistas(estado, papel),
     passivosRevelados: estado.oculto.passivos
       .filter((p) => p.revelado)
       .map(({ id, valor }) => ({ id, valor })),

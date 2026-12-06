@@ -91,6 +91,16 @@ export const PARAMETROS = Object.freeze({
   EFICACIA_CAPACIDADE_BAIXA: 0.5,
   EFICACIA_PRESSAO_CONTROLE: 0.5,
 
+  // R-6.10 [cal]: nomeações por mérito ou patronagem
+  CAPITAL_PATRONAGEM_TECNICO: 1,
+  CAPITAL_PATRONAGEM_BLOCO: 2,
+  RISCO_PATRONAGEM: 1,
+  EFICACIA_PATRONAGEM: 0.5,
+  ANOS_MERITO_PARA_CAPACIDADE: 2,
+  GANHO_CAPACIDADE_MERITO: 1,
+  LIMIAR_TRANSP_REVELA_PATRONAGEM: 6,
+  CHANCE_REVELACAO_PATRONAGEM_POR_PONTO: 0.1, // chance = 0,1 × (transp_fato − 5)
+
   // R-6.6, R-6.7 [cal]
   RISCO_CONTRATACAO_EMERGENCIAL: 2,
   RISCO_FAVORECIMENTO: 1,
@@ -109,7 +119,7 @@ export const PARAMETROS = Object.freeze({
   CHANCE_ACHADO_BASE: 0.5,
   CHANCE_ACHADO_POR_TRANSP_FATO: 0.05,
   // Saliência de cada tipo de achado (R-7.7) [cal]
-  SALIENCIA_ACHADO: Object.freeze({ declaracao_a_maior: 0.6, gaming: 0.5, irregularidade: 0.7, passivo: 0.5 }),
+  SALIENCIA_ACHADO: Object.freeze({ declaracao_a_maior: 0.6, gaming: 0.5, irregularidade: 0.7, passivo: 0.5, patronagem: 0.5 }),
 
   // R-7.4 [cal]
   LIMIAR_PRESSAO_CONTROLE: 3,

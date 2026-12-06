@@ -179,3 +179,69 @@ for (const perfil of PERFIS.EXE) {
     assert.ok(r2.decisao.programas.filter((p) => p.publicacao === 'acessivel').length >= 2, `${perfil}: ${JSON.stringify(r2.decisao.programas)}`);
   });
 }
+
+/** Estado no ano 1, na etapa pedida, com ajustes (A1: nomeações e cessão do bloco, R-6.10). */
+function estadoEm(fase, etapa, ajuste = () => {}) {
+  let e = criarPartida(DADOS.cenario, 'nomeia-bot', { EXE: { controle: 'bot' }, LEG: { controle: 'bot' }, CTL: { controle: 'bot' }, SOC: { controle: 'bot' } });
+  e = comAjuste(e, (x) => { x.trilhas.fiscal = 8; ajuste(x); });
+  for (let n = 0; !(e.fase === fase && e.etapa === etapa); n++) e = resolverEtapa(e, DADOS, {}).estado;
+  return e;
+}
+
+test('R-6.10 bot do EXE prudente nomeia todos os cargos por mérito e explica', () => {
+  const r = decidirBot(visaoDoPapel(estadoEm('F3', 'execucao'), 'EXE', { incluirLog: false }), DADOS, 'prudente');
+  assert.deepEqual(r.decisao.nomeacoes, { saude: 'merito', educacao: 'merito', mobilidade: 'merito', operacional: 'merito' });
+  assert.match(r.explicacao, /mérito/);
+});
+
+test('R-6.10 bot do EXE resultadista põe aliados no bloco e nos cargos técnicos de áreas sem programa', () => {
+  const v = visaoDoPapel(estadoEm('F3', 'execucao', (x) => { x.trilhas.transp_fato = 2; }), 'EXE', { incluirLog: false });
+  const r = decidirBot(v, DADOS, 'resultadista');
+  const comPrograma = new Set(r.decisao.programas.map((p) => DADOS.cartas.find((c) => c.id === p.carta).area).filter(Boolean));
+  assert.equal(r.decisao.nomeacoes.operacional, 'patronagem');
+  for (const a of ['saude', 'educacao', 'mobilidade']) {
+    assert.equal(r.decisao.nomeacoes[a], comPrograma.has(a) ? 'merito' : 'patronagem', a);
+  }
+  assert.match(r.explicacao, /bloco operacional para aliados/);
+  // Com transparência alta (R-6.10.6), os cargos técnicos voltam ao mérito.
+  const v2 = visaoDoPapel(estadoEm('F3', 'execucao', (x) => { x.trilhas.transp_fato = 7; }), 'EXE', { incluirLog: false });
+  const r2 = decidirBot(v2, DADOS, 'resultadista');
+  assert.deepEqual(['saude', 'educacao', 'mobilidade'].map((a) => r2.decisao.nomeacoes[a]), ['merito', 'merito', 'merito']);
+  assert.match(r2.explicacao, /transparência alta/);
+});
+
+test('R-6.10.5 cessão do bloco: o resultadista oferece com legitimidade baixa; o fisiológico aceita e o fiscalizador recusa', () => {
+  const baixa = estadoEm('F2', 'proposta', (x) => { x.trilhas.legitimidade = 4; });
+  const oferta = decidirBot(visaoDoPapel(baixa, 'EXE', { incluirLog: false }), DADOS, 'resultadista');
+  assert.equal(oferta.decisao.cederBloco, true);
+  assert.match(oferta.explicacao, /bloco de cargos operacionais/);
+  assert.equal(decidirBot(visaoDoPapel(baixa, 'EXE', { incluirLog: false }), DADOS, 'prudente').decisao.cederBloco, undefined);
+  const alta = estadoEm('F2', 'proposta', (x) => { x.trilhas.legitimidade = 7; });
+  assert.equal(decidirBot(visaoDoPapel(alta, 'EXE', { incluirLog: false }), DADOS, 'resultadista').decisao.cederBloco, undefined);
+
+  let e = resolverEtapa(baixa, DADOS, { EXE: oferta.decisao }).estado;
+  for (let n = 0; e.etapa !== 'deliberacao'; n++) e = resolverEtapa(e, DADOS, {}).estado;
+  const vLeg = visaoDoPapel(e, 'LEG', { incluirLog: false });
+  const fis = decidirBot(vLeg, DADOS, 'fisiologico');
+  assert.equal(fis.decisao.aceitarBloco, true);
+  assert.match(fis.explicacao, /Aceitei o bloco/);
+  const fisc = decidirBot(vLeg, DADOS, 'fiscalizador');
+  assert.equal(fisc.decisao.aceitarBloco, undefined);
+  assert.match(fisc.explicacao, /Recusei o bloco/);
+
+  // Com o bloco cedido, o EXE não decide sobre ele, e a decisão é legal.
+  e = resolverEtapa(e, DADOS, { LEG: fis.decisao }).estado;
+  for (let n = 0; e.etapa !== 'execucao'; n++) e = resolverEtapa(e, DADOS, {}).estado;
+  const r = decidirBot(visaoDoPapel(e, 'EXE', { incluirLog: false }), DADOS, 'resultadista');
+  assert.equal(r.decisao.nomeacoes.operacional, undefined);
+  assert.doesNotThrow(() => resolverEtapa(e, DADOS, { EXE: r.decisao }));
+});
+
+test('R-6.10.7 bot do CTL rigoroso audita as nomeações quando um indicador de área despenca', () => {
+  const e = estadoEm('F4', 'acoes', (x) => { x.indicadores.mobilidade = 2; });
+  const rig = decidirBot(visaoDoPapel(e, 'CTL', { incluirLog: false }), DADOS, 'rigoroso');
+  assert.ok(rig.decisao.auditorias.some((a) => a.tipo === 'nomeacoes'), JSON.stringify(rig.decisao.auditorias));
+  assert.match(rig.explicacao, /nomeações do ano/);
+  const ori = decidirBot(visaoDoPapel(e, 'CTL', { incluirLog: false }), DADOS, 'orientador');
+  assert.ok(!ori.decisao.auditorias.some((a) => a.tipo === 'nomeacoes'), 'o orientador não audita nomeações sem patronagem sabida');
+});

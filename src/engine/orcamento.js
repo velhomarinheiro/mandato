@@ -3,6 +3,7 @@ import { PARAMETROS } from './parametros.js';
 import { calcularRecursos } from './recursos.js';
 import { publicarBoletimNaCopia } from './crises.js';
 import { anunciarTemaNaCopia } from './atencao.js';
+import { resolverCessaoNaCopia } from './nomeacoes.js';
 import { registrarNaCopia } from './log.js';
 import { aplicarDeltaSimplesNaCopia } from './efeitos.js';
 import {
@@ -93,7 +94,8 @@ export function resolverProposta(copia, dados, decisoes) {
     ? propostaPadrao(total, dados.cenario.areas)
     : validarProposta(decisoes.EXE.proposta, total);
   copia.anoCorrente.orcamento.proposta = proposta;
-  registrarNaCopia(copia, 'proposta_orcamento', { proposta }, ['EXE', 'LEG']);
+  copia.anoCorrente.orcamento.blocoOferecido = Boolean(decisoes.EXE?.cederBloco); // R-6.10.5
+  registrarNaCopia(copia, 'proposta_orcamento', { proposta, blocoOferecido: copia.anoCorrente.orcamento.blocoOferecido }, ['EXE', 'LEG']);
 
   const area = decisoes.SOC?.audiencia;
   if (area !== undefined && area !== null) {
@@ -160,6 +162,7 @@ export function resolverDeliberacao(copia, dados, decisoes) {
     throw new RangeError(`opção de deliberação inválida: ${opcao}`);
   }
 
+  resolverCessaoNaCopia(copia, decisoes.LEG, opcao); // R-6.10.5
   orc.deliberacao = opcao;
   orc.aprovado = aprovado;
   copia.recursos.EXE.reserva += aprovado.reserva;                         // R-4: a reserva acumula

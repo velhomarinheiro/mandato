@@ -78,7 +78,7 @@ export function novoAnoCorrente({ pressaoControle = false, forcaRanking = false 
     pressaoControle,
     forcaRanking,
     acoes: {},
-    orcamento: { proposta: null, deliberacao: null, aprovado: null, saldo: null },
+    orcamento: { proposta: null, deliberacao: null, aprovado: null, saldo: null, blocoOferecido: false, blocoCedido: false },
     audiencia: null,
     margem: PARAMETROS.MARGEM_ERRO_PADRAO,
     publicacoesBasicas: 0,

@@ -25,6 +25,7 @@ const MENUS = {
       envelopes: [...PARAMETROS.ENVELOPES],
       areas: [...dados.cenario.areas],
       custoMedicao: PARAMETROS.CUSTO_MEDICAO,
+      podeCederBloco: true, // R-6.10.5
     }),
     SOC: (v, dados) => {
       const pode = v.recursos.SOC.mobilizacao >= PARAMETROS.CUSTO_AUDIENCIA && acoesRestantes(v) >= 1;
@@ -46,6 +47,7 @@ const MENUS = {
       proposta: { ...v.anoCorrente.orcamento.proposta },
       opcoes: ['aprovar', ...(v.recursos.LEG.emendas >= 1 ? ['emendas'] : []), 'rejeitar'],
       emendasDisponiveis: v.recursos.LEG.emendas,
+      blocoOferecido: Boolean(v.anoCorrente.orcamento.blocoOferecido), // R-6.10.5
     }),
   },
   execucao: {
@@ -81,6 +83,10 @@ const MENUS = {
         metasAtuais: { ...v.metas },
         exigeRanking: v.anoCorrente.forcaRanking,
         capitalPolitico: v.recursos.EXE.capital_politico,
+        cargos: [...dados.cenario.areas, 'operacional'], // R-6.10
+        formasDeNomeacao: ['merito', 'patronagem'],
+        blocoCedido: Boolean(v.anoCorrente.orcamento.blocoCedido),
+        ganhoPatronagem: { tecnico: PARAMETROS.CAPITAL_PATRONAGEM_TECNICO, bloco: PARAMETROS.CAPITAL_PATRONAGEM_BLOCO },
       };
     },
     SOC: (v, dados) => ({
@@ -103,6 +109,7 @@ const MENUS = {
         ...programasDoAno(v).map((p) => ({ tipo: 'programa', id: p.id })),
         ...dados.cenario.areas.map((area) => ({ tipo: 'area', area })),
         { tipo: 'contas' },
+        { tipo: 'nomeacoes' }, // R-6.10
       ],
       maximo: Math.min(acoesRestantes(v), v.recursos.CTL.fichas_auditoria),
       limiarPressao: PARAMETROS.LIMIAR_PRESSAO_CONTROLE,
