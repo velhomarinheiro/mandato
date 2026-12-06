@@ -106,3 +106,39 @@ Há um formulário por etapa e papel, montado a partir do menu de ações legais
 - Os estados são "● conectada", "○ desconectada", "– ainda não entrou" e "⚙ bot": sempre ícone e texto, nunca só cor.
 - Duas abas do mesmo papel contam uma vez.
 - A presença só fica em memória (não é dado do jogo nem vai para o log) e é recalculada quando os navegadores reconectam.
+
+## Identidade visual e página de apresentação (dezembro de 2026)
+
+Pedido do autor: um visual menos formal, no tom de **jogo de tabuleiro**, e uma página de apresentação antes do lobby.
+
+**Rotas.**
+
+| Rota | Tela |
+| --- | --- |
+| `#/` | Apresentação |
+| `#/como-jogar` | A mesma apresentação, aberta na seção das fases |
+| `#/lobby` | Entrar, criar sala, jogar solo, retomar |
+| `#/professores` e `#/sobre` | Páginas de texto |
+| `#/jogo/...` e `#/professor/...` | Sem mudança |
+
+O cabeçalho tem navegação, com `aria-current="page"` na página atual.
+
+**Arquivos.**
+- `public/js/conteudo.js`: textos da apresentação e das páginas. Só dados, testados contra `textos.js`, os parâmetros e o livro em `test/cliente/conteudo.test.js`.
+- `public/js/telas/apresentacao.js`, `professores.js` e `sobre.js`.
+- `public/img/icones.svg`: sprite de ícones originais. Ele é usado pelo helper `icone()` de `dom.js`, que cria o SVG sem `innerHTML` e com `aria-hidden`.
+- `public/img/porto-esperanca.svg`: ilustração original e decorativa. É escondida no alto contraste.
+- `public/fontes/`: as fontes livres (OFL), servidas pelo próprio site, com as licenças. Atkinson Hyperlegible no corpo, desenhada para baixa visão; Bitter nos títulos.
+
+**Paleta "Porto Esperança".**
+- Areia, creme, azul-mar e terracota.
+- Uma cor por área e por papel, aplicada por `data-area` e `data-papel`.
+- Todo par de texto tem contraste ≥ 4,5:1, conferido com script.
+- O modo daltônico remapeia áreas e papéis para a paleta Okabe-Ito. O alto contraste continua preto e branco.
+- Área e papel aparecem sempre com ícone e nome.
+
+**Catálogo.** `catalogo().cenario` passa a trazer `descricao` e as trilhas iniciais que todos veem, sem valor real, risco de integridade, confiança cívica ou passivos. Um teste em `servico.test.js` garante isso.
+
+**Testes.**
+- O axe audita a apresentação, Professores, Sobre, o lobby, o jogo e o relatório nos quatro modos.
+- Um e2e novo percorre a apresentação, o botão "Jogar agora" (só com teclado), a navegação e "Como jogar".

@@ -53,7 +53,7 @@ async function auditar(pagina) {
 }
 
 async function comecarSolo(pagina, papel) {
-  await pagina.goto(base);
+  await pagina.goto(`${base}/#/lobby`);
   await pagina.selectOption('#titulo-solo ~ form select', papel);
   await pagina.click('#titulo-solo ~ form button');
   await pagina.waitForSelector('#tit-vez');
@@ -112,18 +112,23 @@ test('Marco 6: mão de cartas desativa o que não cabe e envia a jogada', { skip
   await pagina.close();
 });
 
-test('Marco 6: acessibilidade WCAG 2.1 AA (axe) no início, no jogo e no relatório, nos três modos', { skip: pular, timeout: 120000 }, async () => {
+test('Marco 6: acessibilidade WCAG 2.1 AA (axe) na apresentação, nas páginas de texto, no lobby, no jogo e no relatório, nos quatro modos', { skip: pular, timeout: 120000 }, async () => {
   const { pagina } = await novaPagina();
   // Controle: uma página com falha conhecida precisa ser apontada (o auditor está funcionando).
   await pagina.setContent('<html lang="pt-BR"><body><main><input type="text"><p style="color:#bbb;background:#fff">baixo contraste</p></main></body></html>');
   assert.ok((await auditar(pagina)).length >= 2, 'o axe deveria apontar campo sem rótulo e contraste baixo');
   const violacoes = [];
   for (const modo of [[], ['daltonico'], ['contraste'], ['texto-maior']]) {
-    await pagina.goto(base);
+    await pagina.goto(`${base}/#/lobby`);
     await pagina.evaluate((m) => localStorage.setItem('mandato:preferencias', JSON.stringify(Object.fromEntries(m.map((x) => [x, true])))), modo);
     await pagina.reload();
     await pagina.waitForSelector('#titulo-solo');
-    violacoes.push(...(await auditar(pagina)).map((v) => `[início ${modo}] ${v}`));
+    violacoes.push(...(await auditar(pagina)).map((v) => `[lobby ${modo}] ${v}`));
+    for (const [rota, seletor] of [['', '#tit-apresentacao'], ['professores', '#tit-pagina'], ['sobre', '#tit-pagina']]) {
+      await pagina.goto(`${base}/#/${rota}`);
+      await pagina.waitForSelector(seletor);
+      violacoes.push(...(await auditar(pagina)).map((v) => `[${rota || 'apresentação'} ${modo}] ${v}`));
+    }
     await comecarSolo(pagina, 'EXE');
     violacoes.push(...(await auditar(pagina)).map((v) => `[jogo ${modo}] ${v}`));
   }
@@ -151,7 +156,7 @@ test('Marco 6: teclado: o formulário de decisão é alcançável e enviável s�
 
 test('Marco 6: painel do professor mostra o código e permite vetar a crise', { skip: pular, timeout: 60000 }, async () => {
   const { pagina, erros } = await novaPagina();
-  await pagina.goto(base);
+  await pagina.goto(`${base}/#/lobby`);
   for (const p of ['EXE', 'LEG', 'CTL', 'SOC']) await pagina.selectOption(`select[name=controle-${p}]`, { index: 1 });
   await pagina.check('input[name=arbitra]');
   await pagina.click('#titulo-criar ~ form button[type=submit]');
@@ -170,7 +175,7 @@ test('Marco 6: painel do professor mostra o código e permite vetar a crise', { 
 
 test('cronômetro e presença: o jogador vê o prazo e as equipes conectadas; o professor estende o prazo', { skip: pular, timeout: 60000 }, async () => {
   const { pagina: prof, erros } = await novaPagina();
-  await prof.goto(base);
+  await prof.goto(`${base}/#/lobby`);
   await prof.selectOption('select[name=controle-EXE]', 'humano');
   for (const p of ['LEG', 'CTL', 'SOC']) await prof.selectOption(`select[name=controle-${p}]`, { index: 1 });
   await prof.selectOption('select[name=prazo-etapa]', '3');
@@ -181,7 +186,7 @@ test('cronômetro e presença: o jogador vê o prazo e as equipes conectadas; o 
   assert.match(await prof.textContent('#tit-papeis ~ table'), /ainda não entrou/);
 
   const { pagina: aluno } = await novaPagina();
-  await aluno.goto(base);
+  await aluno.goto(`${base}/#/lobby`);
   await aluno.fill('input[name=codigo]', codigo);
   await aluno.click('#titulo-entrar ~ form button[type=submit]');
   await aluno.click('text=Entrar no jogo');
@@ -234,6 +239,42 @@ test('R-6.10 nomeações: o EXE escolhe patronagem num cargo, envia, e o diário
   await pagina.click('.formulario-decisao button[type=submit]');
   await pagina.waitForFunction((a) => document.querySelector('.sala-topo').textContent !== a, antes);
   await pagina.waitForFunction(() => /Nomeações do ano: patronagem em bloco de cargos operacionais/.test(document.body.textContent));
+  assert.deepEqual(erros, []);
+  await pagina.close();
+});
+
+test('Apresentação: seções do jogo, botão "Jogar agora" e páginas para professores e sobre, só com teclado', { skip: pular, timeout: 60000 }, async () => {
+  const { pagina, erros } = await novaPagina();
+  await pagina.goto(base);
+  await pagina.waitForSelector('#tit-apresentacao');
+  const texto = await pagina.textContent('main');
+  for (const trecho of ['Porto Esperança', 'O objetivo', 'As equipes', 'Como se joga', 'As três tensões', 'Bevan e Hood', 'Para professores', 'Autoria e contexto acadêmico']) {
+    assert.ok(texto.includes(trecho), `faltou "${trecho}" na apresentação`);
+  }
+  for (const nome of ['Executivo', 'Legislativo', 'Controle', 'Sociedade Civil', 'Parceiros']) assert.ok(await pagina.$(`.ficha-papel h3:has-text("${nome}")`), nome);
+  assert.equal(await pagina.locator('.caminho .casa').count(), 6);
+  assert.equal(await pagina.getAttribute('.navegacao a[data-rota=""]', 'aria-current'), 'page');
+  // As trilhas iniciais vêm do catálogo, sem nada oculto.
+  assert.equal(await pagina.locator('.cenario [role=meter]').count(), 5);
+
+  // Só com teclado: foca "Jogar agora" e entra no lobby.
+  await pagina.focus('.heroi .botao');
+  await pagina.keyboard.press('Enter');
+  await pagina.waitForSelector('#titulo-solo');
+  assert.equal(await pagina.getAttribute('.navegacao a[data-rota=lobby]', 'aria-current'), 'page');
+
+  // Navegação para as páginas de texto e volta.
+  await pagina.click('.navegacao a[data-rota=professores]');
+  await pagina.waitForSelector('#tit-pagina');
+  assert.match(await pagina.textContent('main'), /Debriefing com o Relatório de Mandato/);
+  await pagina.click('.navegacao a[data-rota=sobre]');
+  await pagina.waitForFunction(() => /Autoria e contexto acadêmico/.test(document.querySelector('#tit-pagina')?.textContent ?? ''));
+  assert.match(await pagina.textContent('main'), /Governança para Resultados/);
+  await pagina.click('text=Voltar à apresentação');
+  await pagina.waitForSelector('#tit-apresentacao');
+  // "Como jogar" abre a apresentação na seção das fases, com o foco nela.
+  await pagina.click('.navegacao a[data-rota=como-jogar]');
+  await pagina.waitForFunction(() => document.activeElement?.id === 'como-jogar');
   assert.deepEqual(erros, []);
   await pagina.close();
 });

@@ -145,6 +145,13 @@ test('catálogo público: cartas e crises sem segredos de partida', () => {
   assert.equal(c.crises[0].peso_base, undefined); // pesos do sorteio não interessam ao jogador
 });
 
+test('catálogo público: o cenário traz a descrição e só as trilhas iniciais que todos veem (neblina, regra de ouro 5)', () => {
+  const c = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS }).catalogo().cenario;
+  assert.equal(c.descricao, DADOS.cenario.descricao);
+  assert.deepEqual(Object.keys(c.trilhas_iniciais), ['legitimidade', 'capacidade', 'fiscal', 'transp_direito', 'transp_fato']);
+  assert.doesNotMatch(JSON.stringify(c), /confianca_civica|risco_integridade|valor|passivos|perfis/);
+});
+
 test('R-6.11 catálogo público traz o setor do Plano Diretor e o contratado de cada carta', () => {
   const servico = criarServico({ repositorio: criarRepositorioMemoria(), dados: DADOS });
   const os = servico.catalogo().cartas.find((c) => c.id === 'saude-contrato-gestao-os');

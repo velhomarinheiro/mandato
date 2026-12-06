@@ -126,7 +126,11 @@ export function criarServico({ repositorio, dados, gerar = {}, relogio = RELOGIO
     catalogo() {
       const c = dados.cenario;
       return {
-        cenario: { id: c.id, nome: c.nome, anos: c.anos, areas: c.areas },
+        // Só o que todo papel vê no início: sem valor real, risco de integridade, confiança cívica ou passivos.
+        cenario: {
+          id: c.id, nome: c.nome, descricao: c.descricao, anos: c.anos, areas: c.areas,
+          trilhas_iniciais: Object.fromEntries(PARAMETROS.TRILHAS_VISIVEIS.map((t) => [t, c.trilhas_iniciais[t]])),
+        },
         cronometro: { opcoesMinutos: PARAMETROS.PRAZO_ETAPA_OPCOES_MINUTOS, respostaCrisePadraoMinutos: PARAMETROS.PRAZO_RESPOSTA_CRISE_MINUTOS },
         cartas: dados.cartas.map(({ id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado, exige_soc, efeitos_extras, incentivo_gaming, prevencao, na_vida_real }) => ({
           id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, setor, contratado: contratado ?? null, exige_soc, efeitos_extras, incentivo_gaming: incentivo_gaming ?? 0, prevencao: prevencao ?? null, na_vida_real,
