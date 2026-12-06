@@ -16,9 +16,28 @@ export async function iniciar({ porta = Number(process.env.PORT ?? 3000), databa
   const { http, io } = criarApp({ servico });
   await new Promise((ok) => http.listen(porta, ok));
   console.log(`MANDATO no ar na porta ${http.address().port} (repositório: ${repositorio.tipo})`);
-  return { http, io, repositorio, servico };
+
+  /** Desligamento limpo (o Render manda SIGTERM a cada deploy): para os alarmes, fecha conexões e o banco. */
+  let encerrando = null;
+  function encerrar() {
+    encerrando ??= (async () => {
+      servico.encerrar();
+      io.close();
+      await new Promise((ok) => (http.listening ? http.close(() => ok()) : ok()));
+      await repositorio.encerrar?.();
+    })();
+    return encerrando;
+  }
+  return { http, io, repositorio, servico, encerrar };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  await iniciar();
+  const servidor = await iniciar();
+  for (const sinal of ['SIGTERM', 'SIGINT']) {
+    process.once(sinal, async () => {
+      console.log(`${sinal} recebido: encerrando o MANDATO.`);
+      await servidor.encerrar();
+      process.exit(0);
+    });
+  }
 }

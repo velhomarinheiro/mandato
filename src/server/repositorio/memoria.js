@@ -23,6 +23,10 @@ export function criarRepositorioMemoria() {
       const lista = salas.get(codigo);
       return lista ? structuredClone(lista) : null;
     },
+    /** Códigos de todas as salas, em ordem alfabética (exportação). */
+    async listarSalas() {
+      return [...salas.keys()].sort();
+    },
     async encerrar() {},
   };
 }

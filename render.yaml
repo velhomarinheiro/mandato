@@ -1,0 +1,28 @@
+# Blueprint do Render (Marco 7): serviço web e Postgres para o log de eventos.
+# No Render: New > Blueprint > escolher este repositório. Veja docs/marco7-publicacao.md.
+services:
+  - type: web
+    name: mandato
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /saude
+    autoDeployTrigger: checksPass # só publica depois que os testes do GitHub Actions passarem
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mandato-db
+          property: connectionString
+
+databases:
+  - name: mandato-db
+    plan: free # expira 30 dias depois de criado: no semestre, usar plano pago ou exportar (npm run log)
+    region: virginia
+    databaseName: mandato
+    user: mandato
+    postgresMajorVersion: "16"

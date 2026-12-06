@@ -63,6 +63,7 @@ npm test                 roda todos os testes
 npm run validar-dados    valida os JSON de data/ (marco 3)
 npm run simular          roda partidas entre bots (marco 4)
 npm start                sobe o servidor (marco 5)
+npm run log -- exportar  exporta o log de eventos do Postgres (marco 7)
 ```
 
 ## Convenções

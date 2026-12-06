@@ -48,6 +48,10 @@ export function criarRepositorioPostgres({ connectionString, ssl } = {}) {
       const r = await pool.query('SELECT tipo, dados FROM sala_eventos WHERE codigo = $1 ORDER BY seq', [codigo]);
       return r.rows.length ? r.rows.map(({ tipo, dados }) => ({ tipo, dados })) : null;
     },
+    async listarSalas() {
+      const r = await pool.query('SELECT DISTINCT codigo FROM sala_eventos ORDER BY codigo');
+      return r.rows.map((x) => x.codigo);
+    },
     async encerrar() {
       await pool.end();
     },
