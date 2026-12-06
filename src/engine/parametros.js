@@ -157,5 +157,5 @@ export const PARAMETROS = Object.freeze({
     SOC: Object.freeze({ audiencia_atendida: 2, denuncia_comprovada: 2, coproducao: 2 }),
     PAR: Object.freeze({ contrato_sem_sancao: 2, preco_baixo_sem_sancao: 1 }), // P14
   }),
-  REFERENCIA_PONTUACAO: Object.freeze({ EXE: 59, LEG: 18, CTL: 12, SOC: 12, PAR: 10 }), // P11/P15: percentil 90 do simulador (marco 4)
+  REFERENCIA_PONTUACAO: Object.freeze({ EXE: 65, LEG: 20, CTL: 12, SOC: 12, PAR: 9 }), // P11/P15/P16: percentil 90 do simulador (P16: depois da v1.1)
 });

@@ -109,7 +109,7 @@ Os empates no teto de 100 são frequentes no `LEG` e na `SOC`. Se a ideia é um 
 
 ## 8. P15 aprovada: estado final do balanceamento do Marco 4
 
-Referências de normalização: 59/18/12/12/10 (EXE/LEG/CTL/SOC/PAR). O relatório completo de `npm run simular -- --partidas 1000` (semente "sim") está em `docs/simulacao-referencia.md`.
+Referências de normalização: 59/18/12/12/10 (EXE/LEG/CTL/SOC/PAR). **Atualização da v1.1 (P16):** passaram a 65/20/12/12/9; veja `docs/marco6.5-versao-1.1.md`. O relatório completo de `npm run simular -- --partidas 1000` (semente "sim") está em `docs/simulacao-referencia.md`.
 
 | Indicador | Valor |
 | --- | ---: |
