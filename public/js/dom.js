@@ -37,3 +37,21 @@ export function anunciar(texto, urgente = false) {
   alvo.textContent = '';
   setTimeout(() => { alvo.textContent = texto; }, 50);
 }
+
+const SVG = 'http://www.w3.org/2000/svg';
+/** Ícone do sprite /img/icones.svg. Decorativo: o texto ao lado sempre diz o que ele é. */
+export function icone(nome, classe = '') {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', `icone${classe ? ` ${classe}` : ''}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const use = document.createElementNS(SVG, 'use');
+  use.setAttribute('href', `/img/icones.svg#${nome}`);
+  svg.append(use);
+  return svg;
+}
+
+/** Ícone por área (saude, educacao, mobilidade; sem área = transversal) e por papel. */
+export const ICONE_AREA = { saude: 'saude', educacao: 'educacao', mobilidade: 'mobilidade' };
+export const iconeDaArea = (area) => ICONE_AREA[area] ?? 'transversal';
+export const iconeDoPapel = (papel) => String(papel ?? '').toLowerCase();

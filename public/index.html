@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MANDATO: governança pública em jogo</title>
+<meta name="description" content="MANDATO: jogo educativo multiusuário sobre governança pública. Equipes governam Porto Esperança por quatro anos.">
+<meta name="theme-color" content="#0e5a73">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fontes/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fontes/bitter-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/estilo.css">
 <script>
   // Aplica as preferências antes de desenhar a página (evita piscar com as cores erradas).
@@ -16,11 +21,24 @@
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo">
-  <a class="marca" href="#/">MANDATO</a>
+  <div class="topo-interno">
+    <a class="marca" href="#/"><svg class="icone" aria-hidden="true" focusable="false"><use href="/img/icones.svg#porto"/></svg>MANDATO</a>
+    <nav class="navegacao" aria-label="Principal">
+      <ul>
+        <li><a href="#/" data-rota="">Início</a></li>
+        <li><a href="#/como-jogar" data-rota="como-jogar">Como jogar</a></li>
+        <li><a href="#/professores" data-rota="professores">Professores</a></li>
+        <li><a href="#/sobre" data-rota="sobre">Sobre</a></li>
+        <li><a class="jogar" href="#/lobby" data-rota="lobby"><svg class="icone" aria-hidden="true" focusable="false"><use href="/img/icones.svg#jogar"/></svg>Jogar</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="faixa-preferencias">
   <fieldset class="preferencias" id="preferencias">
     <legend>Acessibilidade</legend>
   </fieldset>
-</header>
+</div>
 <main id="conteudo" tabindex="-1">
   <p>Carregando…</p>
   <noscript>O MANDATO precisa de JavaScript ativado no navegador.</noscript>
