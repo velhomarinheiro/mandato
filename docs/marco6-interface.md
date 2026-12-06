@@ -71,7 +71,10 @@ Há um formulário por etapa e papel, montado a partir do menu de ações legais
   - mão de cartas;
   - axe nos quatro modos;
   - navegação por teclado;
-  - painel do professor com veto de crise.
+  - painel do professor com veto de crise;
+  - cronômetro e presença: prazo visível, mais 2 minutos, aviso do último minuto, equipe conectada e desconectada, axe com o cronômetro à vista.
+- `test/server/cronometro.test.js`, com relógio falso: prazo por etapa, R-8.4 (resposta padrão ao esgotar), ajustes do professor, prazo depois de reinício.
+- `test/cliente/tempo.test.js`: contas do cronômetro e situação de conexão.
 - `test/cliente/regrasCliente.test.js`: contas da proposta e da mão de cartas.
 - `test/engine/relatorio.test.js` e novos casos em `test/server/servico.test.js`: relatório, veto do árbitro, catálogo.
 
@@ -79,4 +82,27 @@ Há um formulário por etapa e papel, montado a partir do menu de ações legais
 
 1. **Relatório revela o oculto.** Ao fim da partida, o relatório mostra a todos o que era oculto: perfis, riscos, passivos, valor real, confiança cívica e as explicações dos bots. A neblina vale durante o jogo; o debriefing precisa do que estava escondido. R-9.4 já prevê revelar riscos e passivos; estendi aos perfis, ao valor real e à confiança cívica.
 2. **Veto de crise opcional.** Fica ligado só quando o professor marca "Eu arbitro as crises" ao criar a sala. Sem isso, o sorteio segue sem esperar ninguém.
-3. **Sem cronômetro por etapa.** O professor usa "Forçar avanço" quando uma equipe demora.
+3. **Cronômetro por etapa** (pedido do autor depois do Marco 6; ver a seção abaixo).
+
+## Cronômetro e presença
+
+**Cronômetro.**
+- Ao criar a sala, o professor escolhe o prazo de cada etapa (sem cronômetro, 2, 3, 5, 8, 10 ou 15 minutos) e o prazo da resposta à crise. A resposta à crise vem com 5 minutos, que é o padrão da R-8.4; também pode ficar sem prazo.
+- O jogo solo usa o padrão: etapas sem prazo, crise com 5 minutos.
+- O prazo só corre quando alguma equipe de alunos precisa decidir. O professor que arbitra a crise não tem prazo.
+- Esgotado o prazo, a etapa avança sozinha, como no "Forçar avanço". Quem decidiu fica com a decisão enviada; quem não decidiu fica com a opção padrão do motor. Na crise, a opção padrão é a pior, como manda a R-8.4.
+- No painel, o professor pode dar **mais 2 minutos** ou **tirar o prazo da etapa**.
+- O servidor conta o tempo, nunca o navegador. Cada evento leva o instante do servidor, e o prazo é refeito do log depois de um reinício. Se o prazo venceu com o servidor fora do ar (hibernação do Render), a etapa avança no primeiro acesso à sala.
+- O motor continua sem relógio (regra de ouro 1).
+
+**Acessibilidade do cronômetro:**
+- O tempo aparece escrito ("Tempo da etapa: 2:58"), num elemento `role="timer"`, fixo no topo.
+- No último minuto, a moldura muda e o texto passa a "⚠ Último minuto da etapa". No modo daltônico e no alto contraste, o aviso ganha também listras e borda dupla.
+- O leitor de tela é avisado uma vez no último minuto e uma vez quando o prazo acaba; não há anúncio a cada segundo. Nada pisca.
+- WCAG 2.2.1 (tempo ajustável): o aluno não estende o prazo sozinho, mas o professor pode estender ou desligar, e a sala pode ser criada sem cronômetro. Num jogo em sala de aula, o prazo é parte da atividade (exceção de tempo real). A decisão fica registrada aqui para revisão.
+
+**Presença.**
+- O jogador vê, abaixo do cabeçalho, quais equipes estão conectadas. O professor vê a mesma informação na coluna "Conexão" da tabela de equipes.
+- Os estados são "● conectada", "○ desconectada", "– ainda não entrou" e "⚙ bot": sempre ícone e texto, nunca só cor.
+- Duas abas do mesmo papel contam uma vez.
+- A presença só fica em memória (não é dado do jogo nem vai para o log) e é recalculada quando os navegadores reconectam.

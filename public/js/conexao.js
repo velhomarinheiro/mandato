@@ -33,11 +33,15 @@ export function tokenDe(codigo, papel) {
   return sessoes().find((x) => x.codigo === codigo && x.papel === papel)?.token ?? null;
 }
 
-/** Conecta à sala; `aoReceber(pacote)` a cada visão nova. Devolve { decidir, avancar, fechar }. */
-export function conectarSala({ codigo, token }, { aoReceber, aoErro, aoEstado }) {
+/**
+ * Conecta à sala; `aoReceber(pacote)` a cada visão nova e `aoPresenca(conectados)` quando alguém
+ * entra ou sai. Devolve { decidir, avancar, ajustarPrazo, fechar }.
+ */
+export function conectarSala({ codigo, token }, { aoReceber, aoErro, aoEstado, aoPresenca }) {
   // eslint-disable-next-line no-undef
   const socket = io({ auth: { codigo, token } });
   socket.on('visao', aoReceber);
+  socket.on('presenca', (p) => aoPresenca?.(p.conectados));
   socket.on('connect_error', (e) => aoErro?.(e.message));
   socket.on('erro', (e) => aoErro?.(e.erro));
   socket.on('connect', () => aoEstado?.('conectado'));
@@ -50,6 +54,7 @@ export function conectarSala({ codigo, token }, { aoReceber, aoErro, aoEstado })
   return {
     decidir: (decisao) => comAck('decidir', { decisao }),
     avancar: () => comAck('avancar'),
+    ajustarPrazo: (ajuste) => comAck('prazo', ajuste),
     fechar: () => socket.close(),
   };
 }

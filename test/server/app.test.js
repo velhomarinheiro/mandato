@@ -114,3 +114,34 @@ test('Socket.IO: credencial inválida é recusada na conexão', async () => {
   assert.match(erro.message, /credencial inválida/);
   s.close();
 });
+
+/** Espera o primeiro aviso de presença que satisfaz `cond`. */
+const esperarPresenca = (s, cond) => new Promise((ok) => {
+  const fn = (p) => { if (cond(p.conectados)) { s.off('presenca', fn); ok(p.conectados); } };
+  s.on('presenca', fn);
+});
+
+test('Socket.IO: presença: a sala sabe quais papéis estão conectados agora', async () => {
+  const { corpo: { codigo, tokenProfessor } } = await api('POST', '/api/salas', { papeis: { EXE: { controle: 'humano' }, SOC: { controle: 'humano' } } });
+  const exe = (await api('POST', `/api/salas/${codigo}/entrar`, { papel: 'EXE' })).corpo.token;
+  const soc = (await api('POST', `/api/salas/${codigo}/entrar`, { papel: 'SOC' })).corpo.token;
+  const sProf = socket(codigo, tokenProfessor);
+  const soProfessor = esperarPresenca(sProf, (c) => c.includes('professor'));
+  assert.deepEqual(await soProfessor, ['professor']);
+
+  const comEquipes = esperarPresenca(sProf, (c) => c.length === 3);
+  const sExe = socket(codigo, exe);
+  const sSoc = socket(codigo, soc);
+  // Duas abas do mesmo papel contam uma vez; fechar uma não desconecta o papel.
+  const sExe2 = socket(codigo, exe);
+  try {
+    assert.deepEqual(await comEquipes, ['EXE', 'SOC', 'professor']);
+    assert.deepEqual(servidor.conectadosDa(codigo), ['EXE', 'SOC', 'professor']);
+    const semSoc = esperarPresenca(sProf, (c) => !c.includes('SOC'));
+    sExe2.close();
+    sSoc.close();
+    assert.deepEqual(await semSoc, ['EXE', 'professor']);
+  } finally {
+    for (const s of [sExe, sSoc, sExe2, sProf]) s.close();
+  }
+});

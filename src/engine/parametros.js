@@ -20,6 +20,13 @@ export const PARAMETROS = Object.freeze({
   PAPEL_ARBITRO: 'ARB',
   CONTROLES: Object.freeze(['humano', 'bot']),
 
+  // R-8.4: prazo da resposta à crise em partida ao vivo, em minutos [cal]. O motor não mede tempo:
+  // o servidor de salas conta o prazo e, esgotado, resolve a etapa com a opção padrão (a pior).
+  PRAZO_RESPOSTA_CRISE_MINUTOS: 5,
+  // Cronômetro por etapa (servidor de salas): opções oferecidas ao professor e limite, em minutos.
+  PRAZO_ETAPA_OPCOES_MINUTOS: Object.freeze([2, 3, 5, 8, 10, 15]),
+  PRAZO_MAXIMO_MINUTOS: 60,
+
   // R-2.6
   PERFIS_UNIDADE: Object.freeze(['santo', 'honesto', 'gamer_reativo', 'maniaco_racional']),
 

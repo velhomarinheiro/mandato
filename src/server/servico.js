@@ -5,18 +5,60 @@ import { gerarCodigo, gerarToken, hashToken, gerarIdAnonimo, normalizarCodigo } 
 import {
   ErroDeSala, aplicarEvento, reconstruirSala, eventoDeCriacao,
   comandoEntrar, comandoDecidir, comandoForcarAvanco, avancarAutomatico,
+  comandoPrazoEsgotado, comandoAjustarPrazo, prazoDaEtapa,
   pacoteDoJogador, pacoteDoProfessor, resumoDaSala,
 } from './sala.js';
 
+/** Relógio real. Nos testes, um relógio falso controla o tempo. */
+export const RELOGIO_DO_SISTEMA = Object.freeze({
+  agora: () => Date.now(),
+  agendar: (fn, ms) => {
+    const t = setTimeout(fn, Math.min(ms, 2 ** 31 - 1));
+    t.unref?.();
+    return t;
+  },
+  cancelar: (t) => clearTimeout(t),
+});
+
+import { PARAMETROS } from '../engine/parametros.js';
+
 const TENTATIVAS_DE_CODIGO = 20;
 
-export function criarServico({ repositorio, dados, gerar = {} }) {
+export function criarServico({ repositorio, dados, gerar = {}, relogio = RELOGIO_DO_SISTEMA, registrarErro = (err) => console.error(err) }) {
   const novoCodigo = gerar.codigo ?? gerarCodigo;
   const novoToken = gerar.token ?? gerarToken;
   const novaSemente = gerar.semente ?? (() => gerarToken().slice(0, 12));
   const cache = new Map();
   const filas = new Map();
   const ouvintes = new Set();
+  const alarmes = new Map();
+
+  /** Carimba cada evento com o instante do servidor (o relógio das etapas é refeito a partir dele). */
+  const carimbar = (eventos) => {
+    const em = relogio.agora();
+    return eventos.map((ev) => ({ ...ev, dados: { ...ev.dados, em } }));
+  };
+
+  /** Arma (ou desarma) o alarme do prazo da etapa atual da sala. */
+  function reagendar(sala) {
+    const codigo = sala.codigo;
+    if (alarmes.has(codigo)) relogio.cancelar(alarmes.get(codigo));
+    alarmes.delete(codigo);
+    const prazo = prazoDaEtapa(sala, dados);
+    if (!prazo) return;
+    alarmes.set(codigo, relogio.agendar(() => prazoEsgotado(codigo), Math.max(0, prazo.ate - relogio.agora())));
+  }
+
+  /** Prazo esgotado: resolve a etapa com o que houver; se o prazo mudou nesse meio-tempo, só reagenda. */
+  function prazoEsgotado(codigo) {
+    alarmes.delete(codigo);
+    return emFila(codigo, async () => {
+      const sala = await obterSala(codigo);
+      const eventos = comandoPrazoEsgotado(sala, dados, relogio.agora());
+      if (eventos.length) await gravar(sala, eventos);
+      else reagendar(sala);
+    }).catch(registrarErro);
+  }
 
   /** Executa `fn` em fila para a sala, um comando por vez. */
   function emFila(codigo, fn) {
@@ -34,15 +76,18 @@ export function criarServico({ repositorio, dados, gerar = {} }) {
     if (!eventos) throw new ErroDeSala(`sala ${codigo} não encontrada`, 'nao_encontrado');
     const sala = reconstruirSala(eventos, dados);
     cache.set(codigo, sala);
+    reagendar(sala); // após reinício, o prazo volta a correr (ou se esgota de imediato)
     return sala;
   }
 
   /** Persiste os eventos e só então os aplica ao cache (o banco é a fonte da verdade). */
-  async function gravar(sala, eventos) {
-    if (!eventos.length) return sala;
+  async function gravar(sala, eventosSemHora) {
+    if (!eventosSemHora.length) return sala;
+    const eventos = carimbar(eventosSemHora);
     await repositorio.anexar(sala.codigo, sala.seq, eventos);
     const nova = eventos.reduce((s, ev) => aplicarEvento(s, ev, dados), sala);
     cache.set(sala.codigo, nova);
+    reagendar(nova);
     for (const fn of ouvintes) fn(nova.codigo);
     return nova;
   }
@@ -63,11 +108,11 @@ export function criarServico({ repositorio, dados, gerar = {} }) {
 
   return {
     /** Cria a sala; devolve o código e a credencial do professor. Etapas só de bots já avançam. */
-    async criarSala({ papeis, semente, professorArbitra = false } = {}) {
+    async criarSala({ papeis, semente, professorArbitra = false, cronometro } = {}) {
       const tokenProfessor = novoToken();
       for (let i = 0; i < TENTATIVAS_DE_CODIGO; i++) {
         const codigo = novoCodigo();
-        const ev = eventoDeCriacao({ codigo, semente: semente ?? novaSemente(), papeis, cenarioId: dados.cenario.id, tokenProfessorHash: hashToken(tokenProfessor), professorArbitra });
+        const [ev] = carimbar([eventoDeCriacao({ codigo, semente: semente ?? novaSemente(), papeis, cenarioId: dados.cenario.id, tokenProfessorHash: hashToken(tokenProfessor), professorArbitra, cronometro })]);
         if (!(await repositorio.criarSala(codigo, ev))) continue;
         let sala = aplicarEvento({ codigo: null, config: null, estado: null, jogadores: {}, professor: null, intencoes: {}, seq: 0 }, ev, dados);
         cache.set(codigo, sala);
@@ -82,6 +127,7 @@ export function criarServico({ repositorio, dados, gerar = {} }) {
       const c = dados.cenario;
       return {
         cenario: { id: c.id, nome: c.nome, anos: c.anos, areas: c.areas },
+        cronometro: { opcoesMinutos: PARAMETROS.PRAZO_ETAPA_OPCOES_MINUTOS, respostaCrisePadraoMinutos: PARAMETROS.PRAZO_RESPOSTA_CRISE_MINUTOS },
         cartas: dados.cartas.map(({ id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, exige_soc, efeitos_extras, incentivo_gaming, prevencao, na_vida_real }) => ({
           id, nome, area, custo_orcamento, custo_capacidade, entregas_base, efeito_valor, risco, tipo, exige_soc, efeitos_extras, incentivo_gaming: incentivo_gaming ?? 0, prevencao: prevencao ?? null, na_vida_real,
         })),
@@ -127,10 +173,21 @@ export function criarServico({ repositorio, dados, gerar = {} }) {
       });
     },
 
+    /** Professor: acrescenta minutos ao prazo da etapa ({ acrescimoMinutos }) ou o tira ({ semPrazo: true }). */
+    async ajustarPrazo(codigo, token, ajuste) {
+      const { sala: sala0, papel } = await exigirPapel(codigo, token);
+      if (papel !== 'professor') throw new ErroDeSala('só o professor pode mudar o prazo', 'nao_autorizado');
+      return emFila(sala0.codigo, async () => {
+        const sala = await obterSala(sala0.codigo);
+        return pacoteDoProfessor(await gravar(sala, comandoAjustarPrazo(sala, dados, ajuste ?? {})), dados);
+      });
+    },
+
     /** Pacote da visão de quem tem a credencial (jogador ou professor). */
     async pacote(codigo, token) {
       const { sala, papel } = await exigirPapel(codigo, token);
-      return papel === 'professor' ? pacoteDoProfessor(sala, dados) : pacoteDoJogador(sala, papel, dados);
+      const pacote = papel === 'professor' ? pacoteDoProfessor(sala, dados) : pacoteDoJogador(sala, papel, dados);
+      return { ...pacote, agora: relogio.agora() }; // o navegador acerta o cronômetro pelo relógio do servidor
     },
 
     async identificar(codigo, token) {
@@ -146,7 +203,15 @@ export function criarServico({ repositorio, dados, gerar = {} }) {
 
     /** Só para testes e diagnóstico: esquece o cache, como num reinício. */
     esquecerCache() {
+      for (const t of alarmes.values()) relogio.cancelar(t);
+      alarmes.clear();
       cache.clear();
+    },
+
+    /** Desarma todos os alarmes (encerramento do servidor e testes). */
+    encerrar() {
+      for (const t of alarmes.values()) relogio.cancelar(t);
+      alarmes.clear();
     },
 
     /** Só para testes: a sala completa (inclui estado oculto; nunca enviar ao navegador). */

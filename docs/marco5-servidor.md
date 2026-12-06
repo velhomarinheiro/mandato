@@ -19,7 +19,10 @@
 | `sala_criada` | código, semente, papéis (humano ou bot e perfil), cenário, hash da credencial do professor |
 | `jogador_entrou` | papel, identificador anônimo (`j-xxxxxxxx`), hash da credencial |
 | `intencao_registrada` | papel e decisão de um humano (sobrevive a reinício antes de a etapa fechar) |
-| `etapa_resolvida` | decisões de todos os papéis e explicações dos bots; `forcada` quando o professor avança |
+| `etapa_resolvida` | decisões de todos os papéis e explicações dos bots; `forcada` e `motivo` (`professor` ou `prazo`) quando a etapa avança sem todos |
+| `prazo_ajustado` | professor deu mais tempo (`acrescimoSegundos`) ou tirou o prazo da etapa (`semPrazo`) |
+
+Todo evento gravado pelo serviço leva `em`, o instante do servidor. O prazo da etapa é refeito do log: começa no `em` do evento que abriu a etapa.
 
 O estado do motor é refeito da semente repetindo as decisões guardadas (regra de ouro 7). As decisões dos bots ficam gravadas: mudar o código dos bots depois não altera partidas antigas. O log interno do motor não é gravado à parte, porque é derivado; se a pesquisa precisar dele no banco, basta exportá-lo da sala reconstruída.
 
@@ -46,9 +49,12 @@ O estado do motor é refeito da semente repetindo as decisões guardadas (regra 
 | GET | `/api/salas/:codigo/visao` | `Authorization: Bearer <token>` | pacote do jogador ou do professor |
 | POST | `/api/salas/:codigo/decisoes` | `{ decisao }` + token | pacote atualizado |
 | POST | `/api/salas/:codigo/avancar` | token do professor | pacote do professor |
+| POST | `/api/salas/:codigo/prazo` | token do professor | `{ acrescimoMinutos }` ou `{ semPrazo: true }`; devolve o pacote do professor |
 | GET | `/saude` | | `{ ok: true }` (verificação do Render) |
 
-Socket.IO: conectar com `auth: { codigo, token }`. O servidor envia `visao` na conexão e a cada mudança da sala. O cliente emite `decidir` (`{ decisao }`) e `avancar`, com confirmação `{ ok, erro? }`.
+Socket.IO: conectar com `auth: { codigo, token }`. O servidor envia `visao` na conexão e a cada mudança da sala. O cliente emite `decidir` (`{ decisao }`), `avancar` e `prazo` (`{ acrescimoMinutos }` ou `{ semPrazo: true }`), com confirmação `{ ok, erro? }`. O servidor também emite `presenca` (`{ conectados: ['EXE', 'professor', ...] }`) a toda a sala quando alguém conecta ou desconecta.
+
+`POST /api/salas` aceita `cronometro: { etapaMinutos, respostaCriseMinutos }` (minutos de 1 a 60, ou `null` para sem prazo). Sem `cronometro`, as etapas não têm prazo e a resposta à crise tem 5 minutos (R-8.4). Todo pacote traz `sala.prazo` (`{ ate, totalSegundos }` ou `null`) e `agora`, o relógio do servidor, para o navegador acertar o cronômetro.
 
 Erros: 400 (decisão ou dado inválido), 401 (credencial), 404 (sala), 409 (fora da vez ou papel ocupado). As mensagens estão em português.
 

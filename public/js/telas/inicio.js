@@ -1,6 +1,6 @@
 // Tela inicial: aluno entra com o código; professor cria a sala (ou alguém joga solo com bots).
 import { h, limpar, novoId } from '../dom.js';
-import { api, guardarSessao, sessoes, esquecerSessao } from '../conexao.js';
+import { api, guardarSessao, sessoes, esquecerSessao, obterCatalogo } from '../conexao.js';
 import { PAPEIS, PERFIS_POR_PAPEL, PERFIS_BOT } from '../textos.js';
 
 const PAPEIS_JOGO = ['EXE', 'LEG', 'CTL', 'SOC', 'PAR'];
@@ -51,7 +51,16 @@ function painelEntrar() {
     erro, papeisCaixa);
 }
 
-function painelCriar() {
+/** Seletor de minutos do cronômetro (valor vazio = sem prazo). */
+function seletorMinutos(id, nome, opcoes, padrao, textoSem) {
+  const sel = h('select', { id, name: nome },
+    h('option', { value: '' }, textoSem),
+    opcoes.map((m) => h('option', { value: String(m) }, `${m} minutos`)));
+  sel.value = padrao ? String(padrao) : '';
+  return sel;
+}
+
+function painelCriar(catalogo) {
   const erro = h('div');
   const linhas = PAPEIS_JOGO.map((p) => {
     const idControle = novoId(`controle-${p}`);
@@ -63,6 +72,10 @@ function painelCriar() {
     return h('tr', {}, h('th', { scope: 'row' }, h('label', { for: idControle }, PAPEIS[p])), h('td', {}, controle));
   });
   const idArbitra = novoId('arbitra');
+  const idPrazoEtapa = novoId('prazo-etapa');
+  const idPrazoCrise = novoId('prazo-crise');
+  const cron = catalogo.cronometro;
+  const opcoesCrise = [...new Set([...cron.opcoesMinutos, cron.respostaCrisePadraoMinutos])].sort((x, y) => x - y);
 
   function lerPapeis(form) {
     const dados = new FormData(form);
@@ -72,7 +85,12 @@ function painelCriar() {
       if (v === 'fora') continue;
       papeis[p] = v === 'humano' ? { controle: 'humano' } : { controle: 'bot', perfilBot: v.slice(4) };
     }
-    return { papeis, professorArbitra: dados.get('arbitra') === 'sim' };
+    const minutos = (v) => (v ? Number(v) : null);
+    return {
+      papeis,
+      professorArbitra: dados.get('arbitra') === 'sim',
+      cronometro: { etapaMinutos: minutos(dados.get('prazo-etapa')), respostaCriseMinutos: minutos(dados.get('prazo-crise')) },
+    };
   }
 
   async function criar(e) {
@@ -91,6 +109,12 @@ function painelCriar() {
     h('form', { on: { submit: criar } },
       h('table', { class: 'config-papeis' }, h('caption', { class: 'visualmente-oculto' }, 'Quem joga cada papel'),
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Papel'), h('th', { scope: 'col' }, 'Quem joga'))), h('tbody', {}, linhas)),
+      h('fieldset', {}, h('legend', {}, 'Cronômetro'),
+        h('div', { class: 'campo' }, h('label', { for: idPrazoEtapa }, 'Prazo de cada etapa'),
+          seletorMinutos(idPrazoEtapa, 'prazo-etapa', cron.opcoesMinutos, null, 'Sem cronômetro')),
+        h('div', { class: 'campo' }, h('label', { for: idPrazoCrise }, 'Prazo para responder à crise (R-8.4)'),
+          seletorMinutos(idPrazoCrise, 'prazo-crise', opcoesCrise, cron.respostaCrisePadraoMinutos, 'Sem prazo')),
+        h('p', { class: 'ajuda' }, 'Esgotado o prazo, a etapa avança sozinha e quem não decidiu fica com a opção padrão (na crise, a pior). No painel, você pode dar mais tempo ou tirar o prazo da etapa.')),
       h('label', { class: 'opcao', for: idArbitra }, h('input', { type: 'checkbox', id: idArbitra, name: 'arbitra', value: 'sim' }),
         h('span', {}, 'Eu arbitro as crises', h('br'), h('span', { class: 'ajuda' }, 'O sorteio da crise espera você manter ou vetar a crise sorteada (R-8.2).'))),
       h('p', {}, h('button', { class: 'botao', type: 'submit' }, 'Criar sala'))),
@@ -135,10 +159,11 @@ function painelRetomar() {
 
 export async function telaInicio(main) {
   document.title = 'MANDATO: governança pública em jogo';
+  const catalogo = await obterCatalogo();
   limpar(main,
     h('h1', {}, 'MANDATO'),
     h('p', {}, 'Governem Porto Esperança por quatro anos e vivam as tensões entre resultado, transparência, controle e participação.'),
-    h('div', { class: 'inicio' }, painelEntrar(), painelCriar(), painelSolo(), painelRetomar()));
+    h('div', { class: 'inicio' }, painelEntrar(), painelCriar(catalogo), painelSolo(), painelRetomar()));
   main.querySelector('input')?.focus();
   return null;
 }

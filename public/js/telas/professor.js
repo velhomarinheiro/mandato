@@ -7,6 +7,8 @@ import { painelTrilhas } from './tabuleiro.js';
 import { formularioDeDecisao } from './decisoes.js';
 import { relatorioDeMandato } from './relatorio.js';
 import { cabecalhoDaSala, trilhaDeFases } from './jogo.js';
+import { criarCronometro, rotuloConexao } from './relogio.js';
+import { situacaoDaConexao } from '../tempo.js';
 
 export async function telaProfessor(main, codigo) {
   const token = tokenDe(codigo, 'professor');
@@ -25,20 +27,54 @@ export async function telaProfessor(main, codigo) {
   const trilhas = h('div');
   const historico = h('div');
   const relatorio = h('div');
-  limpar(main, topo, conexao, relatorio, h('div', { class: 'grade-2' }, h('div', {}, codigoPainel, papeis, controle), h('div', {}, trilhas, historico)));
+  const cronometro = criarCronometro();
+  const prazoControles = h('div');
+  limpar(main, topo, cronometro.el, conexao, relatorio, h('div', { class: 'grade-2' }, h('div', {}, codigoPainel, papeis, controle), h('div', {}, trilhas, historico)));
 
   let sala = null;
   let chaveMenu = null;
+  let chavePrazo = null;
+  let ultimo = null;
+  let conectados = [];
 
-  function desenhar(p) {
-    const s = p.sala;
-    limpar(topo, cabecalhoDaSala(s, 'Painel do professor'), trilhaDeFases(s.fase, s.status !== 'em_andamento'));
+  function desenharEquipes(s) {
     limpar(papeis, h('h2', { id: 'tit-papeis' }, 'Equipes'),
-      h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Papel'), h('th', { scope: 'col' }, 'Quem joga'), h('th', { scope: 'col' }, 'Situação'))),
+      h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Papel'), h('th', { scope: 'col' }, 'Quem joga'), h('th', { scope: 'col' }, 'Conexão'), h('th', { scope: 'col' }, 'Situação'))),
         h('tbody', {}, Object.entries(s.papeis).map(([papel, info]) => h('tr', {},
           h('th', { scope: 'row' }, PAPEIS[papel]),
           h('td', {}, info.controle === 'bot' ? `Bot ${PERFIS_BOT[info.perfilBot] ?? info.perfilBot}` : info.ocupado ? 'Equipe de alunos' : 'Aguardando a equipe entrar'),
+          h('td', {}, rotuloConexao(situacaoDaConexao(info, papel, conectados))),
           h('td', {}, s.aguardando.includes(papel) ? h('span', { class: 'etiqueta atencao' }, 'decidindo') : '—'))))));
+  }
+
+  /** Botões do cronômetro: refeitos só quando o prazo aparece ou some (não roubam o foco a cada visão). */
+  function desenharPrazo(s, chaveEtapa) {
+    const chave = `${chaveEtapa}|${s.prazo ? 'com' : 'sem'}`;
+    if (chave === chavePrazo) return;
+    chavePrazo = chave;
+    if (!s.prazo) {
+      const c = s.cronometro;
+      const partes = [c?.etapaMinutos ? `${c.etapaMinutos} min por etapa` : 'etapas sem prazo', c?.respostaCriseMinutos ? `${c.respostaCriseMinutos} min para responder à crise` : 'resposta à crise sem prazo'];
+      limpar(prazoControles, h('p', { class: 'ajuda' }, `Cronômetro desta sala: ${partes.join('; ')}.`));
+      return;
+    }
+    const msg = h('div', { role: 'status' });
+    const acao = (rotulo, ajuste, ok) => h('button', { class: 'botao secundario', type: 'button', on: { click: async () => {
+      try { await sala.ajustarPrazo(ajuste); limpar(msg, h('p', { class: 'mensagem-ok' }, ok)); } catch (err) { limpar(msg, h('p', { class: 'mensagem-erro' }, err.message)); }
+    } } }, rotulo);
+    limpar(prazoControles, h('h3', {}, 'Cronômetro'),
+      h('p', { class: 'acoes-prazo' }, acao('Mais 2 minutos', { acrescimoMinutos: 2 }, 'Prazo estendido em 2 minutos.'), ' ',
+        acao('Tirar o prazo desta etapa', { semPrazo: true }, 'Esta etapa ficou sem prazo.')),
+      h('p', { class: 'ajuda' }, 'Quando o prazo acaba, a etapa avança sozinha: quem não decidiu fica com a opção padrão (na crise, a pior, R-8.4).'),
+      msg);
+  }
+
+  function desenhar(p) {
+    const s = p.sala;
+    ultimo = p;
+    limpar(topo, cabecalhoDaSala(s, 'Painel do professor'), trilhaDeFases(s.fase, s.status !== 'em_andamento'));
+    cronometro.atualizar(s.prazo, p.agora);
+    desenharEquipes(s);
 
     const chave = `${s.status}|${s.ano}|${s.fase}|${s.etapa}|${p.menu ? 'menu' : ''}|${p.minhaDecisao ? 'enviada' : ''}`;
     if (chave !== chaveMenu) {
@@ -50,6 +86,7 @@ export async function telaProfessor(main, codigo) {
           filhos.push(h('h3', {}, 'Arbitragem da crise'), formularioDeDecisao({ ...p, visao: {}, catalogo }, (d) => sala.decidir(d)));
           anunciar('A crise do ano foi sorteada: decida se mantém ou veta.');
         }
+        filhos.push(prazoControles);
         const msg = h('div', { role: 'status' });
         filhos.push(h('p', {}, h('button', { class: 'botao perigo', type: 'button', on: { click: async () => {
           if (!confirm('Forçar o avanço? Quem ainda não decidiu fica com a opção padrão.')) return;
@@ -58,8 +95,10 @@ export async function telaProfessor(main, codigo) {
       } else {
         filhos.push(h('p', {}, 'A partida terminou.'));
       }
+      chavePrazo = null; // o bloco do cronômetro foi reinserido: redesenha
       limpar(controle, filhos);
     }
+    if (s.status === 'em_andamento') desenharPrazo(s, chave);
 
     limpar(trilhas, painelTrilhas(p.trilhas));
     if (p.historico?.length) {
@@ -74,8 +113,9 @@ export async function telaProfessor(main, codigo) {
 
   sala = conectarSala({ codigo, token }, {
     aoReceber: desenhar,
+    aoPresenca: (c) => { conectados = c; if (ultimo) desenharEquipes(ultimo.sala); },
     aoErro: (m) => limpar(conexao, h('span', { class: 'mensagem-erro' }, m)),
     aoEstado: (e) => limpar(conexao, e === 'conectado' ? '' : h('span', { class: 'mensagem-erro' }, 'Conexão perdida. Tentando reconectar…')),
   });
-  return () => sala.fechar();
+  return () => { sala.fechar(); cronometro.parar(); };
 }

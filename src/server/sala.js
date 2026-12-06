@@ -42,9 +42,36 @@ export function normalizarConfigPapeis(papeis = {}) {
   return saida;
 }
 
+/**
+ * Cronômetro da sala: minutos por etapa (null = sem prazo) e minutos da resposta à crise (R-8.4).
+ * Sem configuração, as etapas não têm prazo e a resposta à crise tem o prazo padrão da R-8.4.
+ */
+export function normalizarCronometro(cronometro = {}) {
+  const minutos = (v, rotulo) => {
+    if (v === null || v === undefined || v === 0) return null;
+    if (!Number.isInteger(v) || v < 1 || v > PARAMETROS.PRAZO_MAXIMO_MINUTOS) throw new ErroDeSala(`${rotulo} inválido: use de 1 a ${PARAMETROS.PRAZO_MAXIMO_MINUTOS} minutos ou nenhum`);
+    return v;
+  };
+  return {
+    etapaMinutos: minutos(cronometro.etapaMinutos, 'prazo por etapa'),
+    respostaCriseMinutos: cronometro.respostaCriseMinutos === undefined
+      ? PARAMETROS.PRAZO_RESPOSTA_CRISE_MINUTOS
+      : minutos(cronometro.respostaCriseMinutos, 'prazo da resposta à crise'),
+  };
+}
+
+const SEM_CRONOMETRO = Object.freeze({ etapaMinutos: null, respostaCriseMinutos: null });
+
 /** Sala vazia, antes do primeiro evento. */
 function salaVazia() {
-  return { codigo: null, config: null, estado: null, jogadores: {}, professor: null, intencoes: {}, seq: 0 };
+  return { codigo: null, config: null, estado: null, jogadores: {}, professor: null, intencoes: {}, seq: 0, etapaDesde: null, prazoExtraSegundos: 0, semPrazo: false };
+}
+
+/** Início de uma etapa nova: o relógio recomeça (o instante `em` vem do evento, carimbado pelo servidor). */
+function reiniciarRelogio(s, em) {
+  s.etapaDesde = em ?? null;
+  s.prazoExtraSegundos = 0;
+  s.semPrazo = false;
 }
 
 /** Aplica um evento da sala e devolve a sala nova (não altera a recebida). */
@@ -54,9 +81,11 @@ export function aplicarEvento(sala, evento, dados) {
   switch (evento.tipo) {
     case 'sala_criada':
       s.codigo = d.codigo;
-      s.config = { semente: d.semente, papeis: d.papeis, cenarioId: d.cenarioId, professorArbitra: Boolean(d.professorArbitra) };
+      // Salas gravadas antes do cronômetro não têm `cronometro` no evento: continuam sem prazo.
+      s.config = { semente: d.semente, papeis: d.papeis, cenarioId: d.cenarioId, professorArbitra: Boolean(d.professorArbitra), cronometro: d.cronometro ?? SEM_CRONOMETRO };
       s.professor = { tokenHash: d.tokenProfessorHash };
       s.estado = criarPartida(dados.cenario, d.semente, d.papeis);
+      reiniciarRelogio(s, d.em);
       break;
     case 'jogador_entrou':
       s.jogadores[d.papel] = { jogador: d.jogador, tokenHash: d.tokenHash };
@@ -67,6 +96,11 @@ export function aplicarEvento(sala, evento, dados) {
     case 'etapa_resolvida':
       s.estado = resolverEtapa(s.estado, dados, d.decisoes, d.explicacoes).estado;
       s.intencoes = {};
+      reiniciarRelogio(s, d.em);
+      break;
+    case 'prazo_ajustado':
+      if (d.semPrazo) s.semPrazo = true;
+      else s.prazoExtraSegundos = sala.prazoExtraSegundos + d.acrescimoSegundos;
       break;
     default:
       throw new ErroDeSala(`evento de sala desconhecido: ${evento.tipo}`);
@@ -80,8 +114,23 @@ export function reconstruirSala(eventos, dados) {
 }
 
 /** Evento de criação: semente, papéis e hash da credencial do professor. */
-export function eventoDeCriacao({ codigo, semente, papeis, cenarioId, tokenProfessorHash, professorArbitra = false }) {
-  return { tipo: 'sala_criada', dados: { codigo, semente, papeis: normalizarConfigPapeis(papeis), cenarioId, tokenProfessorHash, professorArbitra: Boolean(professorArbitra) } };
+export function eventoDeCriacao({ codigo, semente, papeis, cenarioId, tokenProfessorHash, professorArbitra = false, cronometro }) {
+  return { tipo: 'sala_criada', dados: { codigo, semente, papeis: normalizarConfigPapeis(papeis), cenarioId, tokenProfessorHash, professorArbitra: Boolean(professorArbitra), cronometro: normalizarCronometro(cronometro) } };
+}
+
+/**
+ * Prazo da etapa atual: { ate (ms desde 1970, relógio do servidor), totalSegundos } ou null.
+ * Só há prazo se alguma equipe de alunos estiver decidindo (o professor árbitro não tem prazo).
+ * Na resposta à crise vale o prazo da R-8.4; nas demais etapas, o prazo por etapa da sala.
+ */
+export function prazoDaEtapa(sala, dados) {
+  if (sala.estado.status !== 'em_andamento' || sala.etapaDesde === null || sala.semPrazo) return null;
+  if (!papeisAguardados(sala, dados).some((p) => p !== PARAMETROS.PAPEL_ARBITRO)) return null;
+  const { etapaMinutos, respostaCriseMinutos } = sala.config.cronometro;
+  const minutos = sala.estado.etapa === 'resposta' ? respostaCriseMinutos : etapaMinutos;
+  if (!minutos) return null;
+  const totalSegundos = minutos * 60 + sala.prazoExtraSegundos;
+  return { ate: sala.etapaDesde + totalSegundos * 1000, totalSegundos };
 }
 
 const ehHumano = (sala, papel) => sala.config.papeis[papel]?.controle === 'humano';
@@ -133,7 +182,7 @@ function decisoesDosBots(sala, dados) {
  * Resolve etapas enquanto nenhum humano precisar decidir (ou se `forcar`, a atual mesmo sem todos).
  * Devolve os eventos `etapa_resolvida` gerados, já aplicados em sequência a partir de `sala`.
  */
-export function avancarAutomatico(sala, dados, { forcar = false } = {}) {
+export function avancarAutomatico(sala, dados, { forcar = false, motivo = 'professor' } = {}) {
   const eventos = [];
   let s = sala;
   for (let n = 0; s.estado.status === 'em_andamento'; n++) {
@@ -141,7 +190,7 @@ export function avancarAutomatico(sala, dados, { forcar = false } = {}) {
     if (papeisAguardados(s, dados).length > 0 && !(forcar && n === 0)) break;
     const bots = decisoesDosBots(s, dados);
     const humanos = Object.fromEntries(Object.entries(s.intencoes).filter(([p]) => humanosDaEtapa(s, dados).includes(p)));
-    const ev = { tipo: 'etapa_resolvida', dados: { decisoes: { ...bots.decisoes, ...humanos }, explicacoes: bots.explicacoes, ...(forcar && n === 0 ? { forcada: true } : {}) } };
+    const ev = { tipo: 'etapa_resolvida', dados: { decisoes: { ...bots.decisoes, ...humanos }, explicacoes: bots.explicacoes, ...(forcar && n === 0 ? { forcada: true, motivo } : {}) } };
     s = aplicarEvento(s, ev, dados); // lança erro se a combinação de decisões for ilegal
     eventos.push(ev);
   }
@@ -186,6 +235,26 @@ export function comandoForcarAvanco(sala, dados) {
   return avancarAutomatico(sala, dados, { forcar: true }).eventos;
 }
 
+/**
+ * Comando do relógio: se o prazo da etapa acabou, resolve a etapa como no avanço forçado
+ * (R-8.4: na resposta à crise, quem não respondeu fica com a opção padrão, a pior). Senão, nada.
+ */
+export function comandoPrazoEsgotado(sala, dados, agora) {
+  const prazo = prazoDaEtapa(sala, dados);
+  if (!prazo || agora < prazo.ate) return [];
+  return avancarAutomatico(sala, dados, { forcar: true, motivo: 'prazo' }).eventos;
+}
+
+/** Comando do professor: acrescenta minutos ao prazo da etapa atual ou tira o prazo dela. */
+export function comandoAjustarPrazo(sala, dados, { acrescimoMinutos, semPrazo } = {}) {
+  if (!prazoDaEtapa(sala, dados)) throw new ErroDeSala('a etapa atual não tem prazo correndo', 'conflito');
+  if (semPrazo) return [{ tipo: 'prazo_ajustado', dados: { semPrazo: true } }];
+  if (!Number.isInteger(acrescimoMinutos) || acrescimoMinutos < 1 || acrescimoMinutos > PARAMETROS.PRAZO_MAXIMO_MINUTOS) {
+    throw new ErroDeSala(`acréscimo inválido: use de 1 a ${PARAMETROS.PRAZO_MAXIMO_MINUTOS} minutos`);
+  }
+  return [{ tipo: 'prazo_ajustado', dados: { acrescimoSegundos: acrescimoMinutos * 60 } }];
+}
+
 /** Resumo público da sala (sem segredos): quem é humano ou bot, quem ocupou, etapa e quem falta decidir. */
 export function resumoDaSala(sala, dados) {
   const e = sala.estado;
@@ -200,6 +269,8 @@ export function resumoDaSala(sala, dados) {
       ...(cfg.controle === 'bot' ? { perfilBot: cfg.perfilBot } : { ocupado: Boolean(sala.jogadores[p]) }),
     }])),
     aguardando: papeisAguardados(sala, dados),
+    cronometro: sala.config.cronometro,
+    prazo: prazoDaEtapa(sala, dados),
   };
 }
 

@@ -5,6 +5,7 @@ import { PAPEIS, FASES, ETAPAS, STATUS } from '../textos.js';
 import { painelTrilhas, painelAreas, painelRecursos, painelConjuntura, painelProgramas, painelDiario, rotuloPapel } from './tabuleiro.js';
 import { formularioDeDecisao } from './decisoes.js';
 import { relatorioDeMandato } from './relatorio.js';
+import { criarCronometro, listaPresenca } from './relogio.js';
 
 export function trilhaDeFases(faseAtual, encerrada) {
   const ordem = Object.keys(FASES);
@@ -36,11 +37,16 @@ export async function telaJogo(main, codigo, papel) {
   const painelVez = h('section', { class: 'painel', 'aria-labelledby': 'tit-vez' });
   const colunaDireita = h('div');
   const relatorio = h('div');
-  limpar(main, topo, conexao, relatorio, h('div', { class: 'layout-jogo' }, colunaTabuleiro, h('div', {}, painelVez, colunaDireita)));
+  const cronometro = criarCronometro();
+  const presenca = h('div');
+  limpar(main, topo, cronometro.el, conexao, presenca, relatorio, h('div', { class: 'layout-jogo' }, colunaTabuleiro, h('div', {}, painelVez, colunaDireita)));
 
   let chaveVez = null;
   let ultimo = null;
   let enviar = null;
+  let conectados = [];
+
+  const desenharPresenca = () => { if (ultimo) limpar(presenca, listaPresenca(ultimo.sala, conectados)); };
 
   function desenharVez(p) {
     const s = p.sala;
@@ -80,6 +86,8 @@ export async function telaJogo(main, codigo, papel) {
     ultimo = p;
     const v = p.visao;
     limpar(topo, cabecalhoDaSala(p.sala, PAPEIS[papel] ?? papel), trilhaDeFases(p.sala.fase, p.sala.status !== 'em_andamento'));
+    cronometro.atualizar(p.sala.prazo, p.agora);
+    desenharPresenca();
     limpar(colunaTabuleiro, painelTrilhas(v.trilhas), painelAreas(v, catalogo), painelRecursos(v));
     desenharVez(p);
     limpar(colunaDireita, painelConjuntura(v, catalogo), painelProgramas(v, catalogo), painelDiario(v, catalogo));
@@ -91,11 +99,12 @@ export async function telaJogo(main, codigo, papel) {
 
   const sala = conectarSala({ codigo, token }, {
     aoReceber: desenhar,
+    aoPresenca: (c) => { conectados = c; desenharPresenca(); },
     aoErro: (m) => limpar(conexao, h('span', { class: 'mensagem-erro' }, m)),
     aoEstado: (e) => limpar(conexao, e === 'conectado' ? '' : h('span', { class: 'mensagem-erro' }, 'Conexão perdida. Tentando reconectar…')),
   });
   enviar = sala.decidir;
-  return () => { sala.fechar(); ultimo = null; };
+  return () => { sala.fechar(); cronometro.parar(); ultimo = null; };
 }
 
 function textoAguardando(sala) {

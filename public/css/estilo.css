@@ -160,3 +160,21 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Relatório */
 .vencedores { font-size: 1.2rem; font-weight: 700; }
 .lacuna { font-weight: 700; }
+
+/* Cronômetro da etapa: tempo escrito, ícone e borda; no último minuto, cor e padrão listrado. */
+.cronometro { position: sticky; top: 0; z-index: 5; margin: 0 0 .75rem; padding: .4rem .8rem; border: 2px solid var(--primaria); border-radius: var(--raio); background: var(--superficie); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.cronometro.urgente, .cronometro.esgotado { border-color: var(--alerta); color: var(--alerta); border-width: 3px; }
+.pref-daltonico .cronometro.urgente, .pref-contraste .cronometro.urgente {
+  background: repeating-linear-gradient(135deg, var(--superficie) 0 10px, var(--trilha-fundo) 10px 14px);
+}
+.pref-contraste .cronometro.urgente { border-style: double; border-width: 5px; }
+.acoes-prazo { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Presença: ícone + texto (●/○), nunca só cor. */
+.presenca ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.presenca { margin-bottom: .75rem; }
+.presenca p { margin: .25rem 0 0; }
+.presenca-papel { font-weight: 600; }
+.conexao.conectado { color: var(--bom); font-weight: 600; }
+.conexao.desconectado { color: var(--alerta); font-weight: 600; }
+.conexao.vago, .conexao.bot { color: var(--texto-suave); }

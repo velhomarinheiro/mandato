@@ -167,3 +167,53 @@ test('Marco 6: painel do professor mostra o código e permite vetar a crise', { 
   assert.deepEqual(erros, []);
   await pagina.close();
 });
+
+test('cronômetro e presença: o jogador vê o prazo e as equipes conectadas; o professor estende o prazo', { skip: pular, timeout: 60000 }, async () => {
+  const { pagina: prof, erros } = await novaPagina();
+  await prof.goto(base);
+  await prof.selectOption('select[name=controle-EXE]', 'humano');
+  for (const p of ['LEG', 'CTL', 'SOC']) await prof.selectOption(`select[name=controle-${p}]`, { index: 1 });
+  await prof.selectOption('select[name=prazo-etapa]', '3');
+  await prof.click('#titulo-criar ~ form button[type=submit]');
+  await prof.waitForSelector('.codigo-grande');
+  const codigo = (await prof.textContent('.codigo-grande')).trim();
+  // Sem a equipe na sala, ninguém está decidindo: ainda não há prazo correndo.
+  assert.match(await prof.textContent('#tit-papeis ~ table'), /ainda não entrou/);
+
+  const { pagina: aluno } = await novaPagina();
+  await aluno.goto(base);
+  await aluno.fill('input[name=codigo]', codigo);
+  await aluno.click('#titulo-entrar ~ form button[type=submit]');
+  await aluno.click('text=Entrar no jogo');
+  await aluno.waitForSelector('#tit-vez');
+  await aluno.waitForSelector('.cronometro:not([hidden])');
+  assert.match(await aluno.textContent('.cronometro'), /Tempo da etapa: [23]:\d\d/);
+  await aluno.waitForFunction(() => /Executivo: ● conectada/.test(document.querySelector('.presenca')?.textContent ?? ''));
+  assert.match(await aluno.textContent('.presenca'), /Legislativo: ⚙ bot/);
+
+  // O professor vê a equipe conectada e o prazo, e dá mais 2 minutos.
+  await prof.waitForFunction(() => /● conectada/.test(document.querySelector('#tit-papeis ~ table').textContent));
+  await prof.waitForSelector('text=Mais 2 minutos');
+  await prof.click('text=Mais 2 minutos');
+  await aluno.waitForFunction(() => /Tempo da etapa: [45]:\d\d/.test(document.querySelector('.cronometro').textContent));
+  // Acessibilidade com cronômetro e presença à vista, nos modos padrão, daltônico e alto contraste.
+  for (const modo of [{}, { daltonico: true }, { contraste: true }]) {
+    for (const pg of [aluno, prof]) {
+      await pg.evaluate((m) => { localStorage.setItem('mandato:preferencias', JSON.stringify(m)); }, modo);
+      await pg.reload();
+      await pg.waitForSelector('.cronometro:not([hidden])');
+      assert.deepEqual(await auditar(pg), [], `axe com cronômetro (${JSON.stringify(modo)})`);
+    }
+  }
+  // Último minuto: o aviso é escrito e anunciado, não só colorido.
+  await aluno.evaluate(() => { const real = Date.now; Date.now = () => real() + 4 * 60_000 + 10_000; });
+  await aluno.waitForFunction(() => /Último minuto da etapa/.test(document.querySelector('.cronometro').textContent));
+  await aluno.waitForFunction(() => /falta/.test(document.getElementById('anuncio-urgente').textContent));
+  assert.deepEqual(await auditar(aluno), []);
+
+  // A equipe sai: o professor vê "desconectada".
+  await aluno.close();
+  await prof.waitForFunction(() => /○ desconectada/.test(document.querySelector('#tit-papeis ~ table').textContent));
+  assert.deepEqual(erros, []);
+  await prof.close();
+});

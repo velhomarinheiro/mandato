@@ -33,13 +33,14 @@ export function criarApp({ servico, registrarErro = (err) => console.error(err) 
   };
 
   app.get('/saude', (req, res) => res.json({ ok: true }));
-  app.post('/api/salas', rota(async (req) => servico.criarSala({ papeis: req.body?.papeis, semente: req.body?.semente, professorArbitra: req.body?.professorArbitra })));
+  app.post('/api/salas', rota(async (req) => servico.criarSala({ papeis: req.body?.papeis, semente: req.body?.semente, professorArbitra: req.body?.professorArbitra, cronometro: req.body?.cronometro })));
   app.get('/api/catalogo', rota(async () => servico.catalogo()));
   app.get('/api/salas/:codigo', rota((req) => servico.resumo(req.params.codigo)));
   app.post('/api/salas/:codigo/entrar', rota((req) => servico.entrar(req.params.codigo, req.body?.papel)));
   app.get('/api/salas/:codigo/visao', rota((req) => servico.pacote(req.params.codigo, tokenDoCabecalho(req))));
   app.post('/api/salas/:codigo/decisoes', rota((req) => servico.decidir(req.params.codigo, tokenDoCabecalho(req), req.body?.decisao)));
   app.post('/api/salas/:codigo/avancar', rota((req) => servico.forcarAvanco(req.params.codigo, tokenDoCabecalho(req))));
+  app.post('/api/salas/:codigo/prazo', rota((req) => servico.ajustarPrazo(req.params.codigo, tokenDoCabecalho(req), req.body)));
   app.use(express.static(PASTA_PUBLICA));
 
   const http = createServer(app);
@@ -65,8 +66,26 @@ export function criarApp({ servico, registrarErro = (err) => console.error(err) 
     }
   }
 
+  // Presença: quantos sockets cada papel (ou o professor) tem abertos em cada sala. Só em memória:
+  // é informação de momento, não do jogo, e não vai para o log de eventos.
+  const presenca = new Map();
+  function conectadosDa(codigo) {
+    return [...(presenca.get(codigo) ?? new Map()).entries()].filter(([, n]) => n > 0).map(([papel]) => papel).sort();
+  }
+  function mudarPresenca(codigo, papel, delta) {
+    if (!presenca.has(codigo)) presenca.set(codigo, new Map());
+    const mapa = presenca.get(codigo);
+    mapa.set(papel, (mapa.get(papel) ?? 0) + delta);
+    if (mapa.get(papel) <= 0) mapa.delete(papel);
+    if (!mapa.size) presenca.delete(codigo);
+    io.to(`sala:${codigo}`).emit('presenca', { conectados: conectadosDa(codigo) });
+  }
+
   io.on('connection', (socket) => {
-    socket.join(`sala:${socket.data.codigo}`);
+    const { codigo, papel } = socket.data;
+    socket.join(`sala:${codigo}`);
+    mudarPresenca(codigo, papel, +1);
+    socket.on('disconnect', () => mudarPresenca(codigo, papel, -1));
     enviarVisao(socket);
     // O callback de confirmação é sempre o último argumento (o payload pode faltar).
     const responder = (fn) => async (...args) => {
@@ -83,6 +102,7 @@ export function criarApp({ servico, registrarErro = (err) => console.error(err) 
     };
     socket.on('decidir', responder((payload) => servico.decidir(socket.data.codigo, socket.data.token, payload?.decisao)));
     socket.on('avancar', responder(() => servico.forcarAvanco(socket.data.codigo, socket.data.token)));
+    socket.on('prazo', responder((payload) => servico.ajustarPrazo(socket.data.codigo, socket.data.token, payload)));
   });
 
   // A cada mudança, cada socket da sala recebe a visão nova do seu próprio papel.
@@ -90,5 +110,5 @@ export function criarApp({ servico, registrarErro = (err) => console.error(err) 
     for (const socket of await io.in(`sala:${codigo}`).fetchSockets()) enviarVisao(socket);
   });
 
-  return { app, http, io };
+  return { app, http, io, conectadosDa };
 }
