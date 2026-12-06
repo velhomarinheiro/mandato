@@ -236,7 +236,7 @@ Se A3b for aprovada, acrescentar `transp_fato` exato à lista do que nunca vai a
 
 ## Implementação (06/12/2026)
 
-Aprovadas pelo autor: A8, A6, A7, A5, A2 e A1, implementadas nessa ordem, um commit por item. A3 e A4 seguem pendentes.
+Aprovadas pelo autor: A8, A6, A7, A5, A2 e A1, implementadas nessa ordem, um commit por item. A3 e A4 foram adiadas pelo autor para uma versão futura (decisão de 06/12/2026).
 
 ### Escolhas feitas nos pontos em aberto
 
@@ -278,6 +278,8 @@ Como a A1 aparece nas partidas:
 ### Proposta P16 (adiada)
 
 **Decisão do autor (06/12/2026):** decidir a P16 só depois da A3 e da A4. Até lá, ficam as referências 59/18/12/12/10 e os bots atuais. Quando a A3 e a A4 forem implementadas, rodar de novo o simulador e reapresentar os itens 1 e 2 abaixo com os números novos.
+
+**Atualização (06/12/2026):** o autor adiou a A3 e a A4 para uma versão futura. A P16 fica pendente junto com elas, e a v1.1 segue com as referências 59/18/12/12/10.
 
 1. **Referências de pontuação (R-10).**
    - Reaplicar o método de P11 e P15, que toma o percentil 90 dos pontos brutos dos mandatos concluídos. As referências passam de 59/18/12/12/10 para **65/20/12/12/9** (EXE/LEG/CTL/SOC/PAR).

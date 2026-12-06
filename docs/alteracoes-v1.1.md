@@ -2,7 +2,9 @@
 
 Data: 05/12/2026 · Origem: conversa de concepção no Claude (projeto "Jogo Educativo Administração Pública")
 
-> **Situação:** propostas. Implementar só o que estiver aprovado pelo autor e registrado no livro de regras. A análise do Claude Code contra o repositório está em `docs/analise-alteracoes-v1.1.md`.
+> **Situação (06/12/2026):** A1, A2, A5, A6, A7 e A8 aprovadas e implementadas. **A3 e A4 adiadas pelo autor para uma versão futura**: não implementar na v1.1.
+>
+> **Situação original:** propostas. Implementar só o que estiver aprovado pelo autor e registrado no livro de regras. A análise do Claude Code contra o repositório está em `docs/analise-alteracoes-v1.1.md`.
 
 ## Como usar este arquivo no Claude Code
 
