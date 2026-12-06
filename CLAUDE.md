@@ -16,6 +16,7 @@ Na dúvida entre uma regra mais realista e uma mais clara, prefira a mais clara.
 
 - `docs/regras-v1.md`: livro de regras, a **fonte da verdade** do motor. Regras numeradas (R-x.y).
 - `data/`: cenário, cartas de programa e catálogo de crises em JSON.
+- `docs/alteracoes-v1.1.md`: propostas da versão 1.1; implementar só o que estiver aprovado e registrado no livro de regras. Análise e decisões em `docs/analise-alteracoes-v1.1.md`.
 - Documento de concepção completo (Claude Docs): https://claude.ai/artifact/VQ4MCvWrLbFKkpT2cqVuza
 
 Se o código e o livro de regras divergirem, pare e pergunte ao autor qual deve mudar. Nunca altere uma regra em silêncio.
@@ -90,6 +91,7 @@ npm start                sobe o servidor (marco 5)
 | 4 | Bots (dois perfis por papel) e simulador | `npm run simular -- --partidas 1000` gera estatísticas: vitórias por papel, derrotas coletivas, frequência de cada carta e crise |
 | 5 | Servidor de salas | Criar sala, entrar por código de 6 letras, jogar solo com bots; estado reconstruído do log após reinício |
 | 6 | Interface | Tabuleiro, mão de cartas, painel do professor, Relatório de Mandato; acessível (contraste, teclado, modo daltônico) |
+| 6.5 | Versão 1.1 | Alterações aprovadas de `docs/alteracoes-v1.1.md` no livro, no motor, nos dados, nos bots e na interface; simulador rebalanceado; testes verdes |
 | 7 | Publicação | Deploy no Render a partir da branch `main` |
 
 ## Cuidados com o Render
@@ -105,5 +107,5 @@ Logs usam identificador anônimo por padrão. Nome de aluno só com consentiment
 
 - Não use `Math.random()`, datas do sistema ou E/S dentro de `src/engine/`.
 - Não exponha ao cliente informação que o papel não deveria ver (perfis ocultos, riscos, passivos, `confianca_civica`).
-- Não implemente expansões da versão 2 antes de o núcleo estar balanceado pelo simulador.
+- Não implemente as expansões da versão 2 listadas abaixo antes de o núcleo estar balanceado pelo simulador: diagnóstico do problema (Goldstein); avaliação de impacto (Gertler et al.); cartas de desenho comportamental (Datta e Mullainathan); burocracia representativa (Cabral, Peci e Van Ryzin); reputação dos Parceiros e captura regulatória (Menezes e Peci; Majone; Peci e Santos); doutrinas de reforma; modelo lógico com Célula Vermelha; medir, incorporar, usar; estilo do sistema de desempenho; valência da missão; escada de participação; negociação pública ou reservada; níveis de maturidade; cenários de reforma administrativa (PEC 32) e de deriva iliberal (Bauer, 2025).
 - Não use IA generativa para decidir resultados; se um dia for usada, só para texto narrativo.
