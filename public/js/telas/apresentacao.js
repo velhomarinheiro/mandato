@@ -2,6 +2,8 @@
 import { h, limpar, icone, iconeDoPapel } from '../dom.js';
 import { obterCatalogo } from '../conexao.js';
 import { medidorTrilha } from './tabuleiro.js';
+import { botaoLeituras } from './botaoLeituras.js';
+import { codigosDeRegra } from '../leituras.js';
 import {
   SLOGAN, CHAMADA, CENARIO, OBJETIVOS, PAPEIS_APRESENTACAO, ARBITRO, FASES_APRESENTACAO, DECISOES_SELADAS, TENSOES, OUTRAS_BASES,
 } from '../conteudo.js';
@@ -63,11 +65,12 @@ function comoJogar() {
     true);
 }
 
-function tensoes() {
+function tensoes(catalogo) {
   return secao('tit-tensoes', '5', 'As três tensões', 'O jogo não premia a resposta certa: ele faz a turma viver dilemas reais da administração pública, para discuti-los no fim.',
     [h('ul', { class: 'tensoes' }, TENSOES.map((t) => h('li', { class: 'tensao' },
       h('h3', {}, t.titulo), h('p', { class: 'no-jogo' }, t.pergunta), h('p', {}, t.noJogo),
-      h('p', { class: 'base' }, h('strong', {}, 'Regras: '), t.regras, h('br'), h('strong', {}, 'Base teórica: '), t.base)))),
+      h('p', { class: 'base leituras-ancora' }, h('strong', {}, 'Regras: '), t.regras, h('br'), h('strong', {}, 'Base teórica: '), t.base, ' ',
+        botaoLeituras({ regras: codigosDeRegra(t.regras), tema: t.titulo }, catalogo))))),
     h('p', { class: 'ajuda', style: 'margin-top:1rem' }, OUTRAS_BASES)]);
 }
 
@@ -76,6 +79,8 @@ function maisInformacoes() {
     h('div', { class: 'conteudo' },
       h('h2', { id: 'tit-mais', class: 'secao-titulo' }, 'Saiba mais'),
       h('ul', { class: 'cartoes-link' },
+        h('li', {}, h('a', { class: 'cartao-link', href: '#/leituras' }, icone('leituras', 'grande'),
+          h('div', {}, h('h3', {}, 'Leituras de referência'), h('p', { style: 'margin:0' }, 'As obras das disciplinas por trás de cada regra, carta e crise, agrupadas pelas três tensões.')))),
         h('li', {}, h('a', { class: 'cartao-link', href: '#/professores' }, icone('quadro', 'grande'),
           h('div', {}, h('h3', {}, 'Para professores'), h('p', { style: 'margin:0' }, 'Como criar a sala, conduzir a partida, usar o cronômetro e fazer o debriefing.')))),
         h('li', {}, h('a', { class: 'cartao-link', href: '#/sobre' }, icone('livro', 'grande'),
@@ -89,7 +94,7 @@ export function rodape() {
   return h('footer', { class: 'rodape' },
     h('div', { class: 'conteudo' },
       h('span', {}, 'MANDATO · versão 1.1 · jogo educativo de governança pública'),
-      h('span', {}, h('a', { href: '#/professores' }, 'Professores'), ' · ', h('a', { href: '#/sobre' }, 'Sobre'), ' · ',
+      h('span', {}, h('a', { href: '#/leituras' }, 'Leituras'), ' · ', h('a', { href: '#/professores' }, 'Professores'), ' · ', h('a', { href: '#/sobre' }, 'Sobre'), ' · ',
         'Fontes livres (OFL): ', h('a', { href: '/fontes/OFL-bitter.txt' }, 'Bitter'), ' e ', h('a', { href: '/fontes/OFL-atkinson-hyperlegible.txt' }, 'Atkinson Hyperlegible'))));
 }
 
@@ -97,7 +102,7 @@ export async function telaApresentacao(main, { secao: alvo } = {}) {
   document.title = 'MANDATO: governança pública em jogo';
   let catalogo = null;
   try { catalogo = await obterCatalogo(); } catch { /* a página funciona sem o catálogo */ }
-  limpar(main, h('div', { class: 'apresentacao' }, heroi(), cenario(catalogo), objetivos(), papeis(), comoJogar(), tensoes(), maisInformacoes(), rodape()));
+  limpar(main, h('div', { class: 'apresentacao' }, heroi(), cenario(catalogo), objetivos(), papeis(), comoJogar(), tensoes(catalogo), maisInformacoes(), rodape()));
   const foco = alvo ? document.getElementById(alvo) : document.getElementById('tit-apresentacao');
   foco?.focus({ preventScroll: !alvo });
   if (alvo) foco?.scrollIntoView({ block: 'start' });

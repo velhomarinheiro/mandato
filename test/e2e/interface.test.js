@@ -124,7 +124,7 @@ test('Marco 6: acessibilidade WCAG 2.1 AA (axe) na apresentação, nas páginas 
     await pagina.reload();
     await pagina.waitForSelector('#titulo-solo');
     violacoes.push(...(await auditar(pagina)).map((v) => `[lobby ${modo}] ${v}`));
-    for (const [rota, seletor] of [['', '#tit-apresentacao'], ['professores', '#tit-pagina'], ['sobre', '#tit-pagina']]) {
+    for (const [rota, seletor] of [['', '#tit-apresentacao'], ['professores', '#tit-pagina'], ['sobre', '#tit-pagina'], ['leituras', '.obra']]) {
       await pagina.goto(`${base}/#/${rota}`);
       await pagina.waitForSelector(seletor);
       violacoes.push(...(await auditar(pagina)).map((v) => `[${rota || 'apresentação'} ${modo}] ${v}`));
@@ -275,6 +275,43 @@ test('Apresentação: seções do jogo, botão "Jogar agora" e páginas para pro
   // "Como jogar" abre a apresentação na seção das fases, com o foco nela.
   await pagina.click('.navegacao a[data-rota=como-jogar]');
   await pagina.waitForFunction(() => document.activeElement?.id === 'como-jogar');
+  assert.deepEqual(erros, []);
+  await pagina.close();
+});
+
+test('Leituras de referência: o livro da carta abre pelo teclado, mostra a citação, fecha com Esc e leva à página Leituras', { skip: pular, timeout: 60000 }, async () => {
+  const { pagina, erros } = await novaPagina();
+  await comecarSolo(pagina, 'EXE');
+  // Toda decisão tem a linha de leituras da etapa.
+  assert.ok(await pagina.$('.formulario-decisao .leituras-da-etapa .botao-leituras'));
+  while (!(await pagina.textContent('#tit-vez')).includes('Execução')) {
+    const antes = await pagina.textContent('.sala-topo');
+    await pagina.click('.formulario-decisao button[type=submit]');
+    await pagina.waitForFunction((a) => document.querySelector('.sala-topo').textContent !== a, antes);
+  }
+  // Cada carta tem o seu botão; a do bônus por desempenho cita Bevan e Hood.
+  assert.equal(await pagina.locator('.mao .carta .botao-leituras').count(), await pagina.locator('.mao .carta').count());
+  const botao = pagina.locator('.mao .carta .botao-leituras[aria-label$="Bônus por desempenho das escolas"]');
+  assert.match(await botao.getAttribute('title'), /Bevan e Hood \(2006\)/);
+  await botao.focus();
+  await pagina.keyboard.press('Enter');
+  await pagina.waitForSelector('.painel-leituras');
+  assert.equal(await botao.getAttribute('aria-expanded'), 'true');
+  assert.match(await pagina.textContent('.painel-leituras'), /What's measured is what matters/);
+  assert.match(await pagina.textContent('.painel-leituras'), /Regra R-6\.11/);
+  assert.deepEqual(await auditar(pagina), [], 'axe com o painel de leituras aberto');
+  await pagina.keyboard.press('Escape');
+  await pagina.waitForSelector('.painel-leituras', { state: 'detached' });
+  assert.equal(await botao.getAttribute('aria-expanded'), 'false');
+  assert.equal(await pagina.evaluate(() => document.activeElement?.classList.contains('botao-leituras')), true);
+  // Do painel para a página Leituras, com a obra em destaque.
+  await botao.click();
+  await pagina.click('.painel-leituras a[href="#/leituras/bevan-hood-2006"]');
+  await pagina.waitForSelector('#obra-bevan-hood-2006.em-destaque');
+  assert.equal(await pagina.evaluate(() => document.activeElement?.id), 'obra-bevan-hood-2006');
+  assert.equal(await pagina.locator('.pagina-leituras [data-tensao]').count(), 4);
+  assert.match(await pagina.textContent('#obra-bevan-hood-2006'), /No jogo: regras R-2\.6, R-3\.4/);
+  assert.equal(await pagina.getAttribute('.navegacao a[data-rota=leituras]', 'aria-current'), 'page');
   assert.deepEqual(erros, []);
   await pagina.close();
 });

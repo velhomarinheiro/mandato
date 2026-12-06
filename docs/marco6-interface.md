@@ -142,3 +142,35 @@ O cabeçalho tem navegação, com `aria-current="page"` na página atual.
 **Testes.**
 - O axe audita a apresentação, Professores, Sobre, o lobby, o jogo e o relatório nos quatro modos.
 - Um e2e novo percorre a apresentação, o botão "Jogar agora" (só com teclado), a navegação e "Como jogar".
+
+## Leituras de referência (dezembro de 2026)
+
+Cada decisão, ação, carta e crise mostra um botão com o ícone de uma estante de livros. O objetivo é ligar a prática do jogo às leituras das disciplinas.
+
+- **Passar o mouse:** mostra os créditos curtos, por exemplo "Bevan e Hood (2006); Hamblin (2008)".
+- **Clicar, ou Enter/Espaço:** abre um painel com:
+  - as citações completas (ABNT);
+  - a regra de onde cada obra vem;
+  - a marca "citação a conferir", quando for o caso;
+  - um link para a página **Leituras** (`#/leituras` ou `#/leituras/ID-DA-OBRA`).
+
+  O painel fecha com Esc, com "Fechar" ou com um clique fora, e o foco volta ao botão (WCAG 1.4.13).
+
+**Dados:** ficam em `data/referencias.json`.
+- `obras`: id, crédito curto, citação, tensão e `a_conferir`.
+- `regras`: transcrição das linhas *Base* do livro de regras, que continua sendo a fonte da verdade. O teste `test/dados/referencias.test.js` confere que o mapa segue o livro.
+- Cartas e crises têm o campo `referencias`.
+- O validador (`npm run validar-dados`) recusa ids inexistentes e tensões inválidas.
+- O catálogo público do servidor expõe as leituras. Não há neblina: é a bibliografia impressa no manual.
+
+**Onde o botão aparece:**
+- **Formulários:** a linha "Leituras de referência para esta decisão", em toda etapa, com as regras daquela escolha (mapa `LEITURAS_DAS_ETAPAS` em `decisoes.js`).
+- **Cartas:** as obras próprias, mais as da R-6.11 (setor e forma de contratação) e, na coprodução, as da R-6.8.
+- **Escolhas do Executivo:** publicação (R-6.3), contratação emergencial (R-6.6), regime de metas (R-6.4 e R-3.4), nomeações (R-6.10) e favorecimento (R-6.7).
+- **Crises:** as obras da crise, mais as da R-8.6.
+- **Tabuleiro:** trilhas (R-3.1, R-9.5, R-9.3) e áreas (R-3.3, R-3.4, R-3.5, R-6.4).
+- **Apresentação:** as três tensões.
+
+**Página Leituras:** agrupa as obras pelas três tensões e por "Governança, valor público e desenho do jogo". Cada obra mostra em quais regras, cartas e crises aparece.
+
+**Pendência do autor:** conferir as citações marcadas `a_conferir: true`, sobretudo as quatro sem título conhecido: Batista e Michener, McIntosh (2016), Michener e Gaetani (2022), Brasil e Jones.

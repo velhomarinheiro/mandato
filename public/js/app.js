@@ -1,12 +1,13 @@
 // Entrada do cliente: preferências de acessibilidade e rotas por hash.
 // #/  apresentação | #/como-jogar  apresentação, na seção "Como se joga" | #/lobby  entrar, criar ou jogar solo
-// #/professores e #/sobre  páginas de texto | #/jogo/CODIGO/PAPEL  tela do jogador | #/professor/CODIGO  painel do professor
+// #/professores, #/sobre e #/leituras[/OBRA]  páginas de texto | #/jogo/CODIGO/PAPEL  tela do jogador | #/professor/CODIGO  painel do professor
 import { h, limpar } from './dom.js';
 import { OPCOES, lerPreferencias, definirPreferencia, aplicarPreferencias } from './preferencias.js';
 import { telaInicio } from './telas/inicio.js';
 import { telaApresentacao } from './telas/apresentacao.js';
 import { telaProfessores } from './telas/professores.js';
 import { telaSobre } from './telas/sobre.js';
+import { telaLeituras } from './telas/leituras.js';
 import { telaJogo } from './telas/jogo.js';
 import { telaProfessor } from './telas/professor.js';
 
@@ -46,6 +47,7 @@ async function rotear() {
     else if (partes[0] === 'lobby') desmontar = await telaInicio(main);
     else if (partes[0] === 'professores') desmontar = await telaProfessores(main);
     else if (partes[0] === 'sobre') desmontar = await telaSobre(main);
+    else if (partes[0] === 'leituras') desmontar = await telaLeituras(main, { obra: partes[1] });
     else if (partes[0] === 'como-jogar') desmontar = await telaApresentacao(main, { secao: 'como-jogar' });
     else desmontar = await telaApresentacao(main);
   } catch (err) {
